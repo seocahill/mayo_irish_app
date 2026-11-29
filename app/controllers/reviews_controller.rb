@@ -143,7 +143,7 @@ class ReviewsController < ApplicationController
     answered = QuizReview.where(user: current_user, times_correct: 1..).joins(:quiz_question)
                          .merge(QuizQuestion.meaning_cards).select("quiz_questions.source_id")
     items = VocabularyItem.where(id: answered, lesson_id: Lesson.visible_to(current_user).select(:id))
-    with_forms = items.where("COALESCE(plural, '') <> '' OR COALESCE(genitive, '') <> ''")
+    with_forms = items.where("TRIM(COALESCE(plural, '')) <> '' OR TRIM(COALESCE(genitive, '')) <> ''")
     with_gender = items.where(part_of_speech: "noun", gender: QuizQuestion::GENDERS)
     # A bounded batch per visit, so a learner who already knows many words
     # doesn't build all their cards in one request; the rest follow next time.
@@ -152,7 +152,7 @@ class ReviewsController < ApplicationController
         .or(with_gender.where.not(id: QuizQuestion.gender_cards.select(:source_id)))
         .limit(LAZY_SYNC_LIMIT)
     )
-    QuizQuestion.grammar_of_word_cards.where(source_id: items.select(:id)).where.not(id: seen_ids)
+    QuizQuestion.grammar_of_word_cards.still_answerable.where(source_id: items.select(:id)).where.not(id: seen_ids)
                 .joins(:lesson).order("lessons.position", Arel.sql("RANDOM()")).limit(n).pluck(:id)
   end
 

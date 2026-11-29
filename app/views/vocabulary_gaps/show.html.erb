@@ -43,11 +43,14 @@
         <ul class="flex flex-col gap-3 mt-2">
           <% @unclassified.each do |item| %>
             <li id="unclassified-item-<%= item.id %>" class="flex flex-col gap-1">
-              <span><span lang="ga"><%= item.irish %></span> <span class="text-muted">· <%= item.english %> · <%= link_to item.lesson.display_title, edit_lesson_path(item.lesson), class: "underline" %></span></span>
+              <span><span lang="ga"><%= item.irish %></span> <span class="text-muted">· <%= item.english %><% if item.gender_label.present? %> · <%= t(".word_list_gender", gender: item.gender_label) %><% end %> · <%= link_to item.lesson.display_title, edit_lesson_path(item.lesson), class: "underline" %></span></span>
               <span class="flex flex-wrap gap-2">
-                <% { "noun" => t(".noun"), "other" => t(".not_noun") }.each do |value, label| %>
-                  <%= button_to label, vocabulary_item_part_of_speech_path(item), method: :patch, params: { part_of_speech: value, page: @page }, class: "btn-outline min-h-12" %>
+                <%# A noun's gender is confirmed as it is marked: it comes back to learners as a review card. %>
+                <% { "m" => t(".noun_masculine"), "f" => t(".noun_feminine") }.each do |gender, label| %>
+                  <%= button_to label, vocabulary_item_part_of_speech_path(item), method: :patch, params: { part_of_speech: "noun", gender: gender, page: @page },
+                                class: "btn-outline min-h-12", form: { data: { testid: "noun-#{gender}" } } %>
                 <% end %>
+                <%= button_to t(".not_noun"), vocabulary_item_part_of_speech_path(item), method: :patch, params: { part_of_speech: "other", page: @page }, class: "btn-outline min-h-12" %>
                 <%= form_with url: vocabulary_item_part_of_speech_path(item), method: :patch, class: "flex gap-2" do |f| %>
                   <%= hidden_field_tag :page, @page %>
                   <%= select_tag :part_of_speech, options_for_select((VocabularyItem::PARTS_OF_SPEECH - %w[noun other]).map { |k| [t("lessons.parts_of_speech.#{k}"), k] }), class: "vocab-cell-input min-h-12", "aria-label": t(".other_type") %>

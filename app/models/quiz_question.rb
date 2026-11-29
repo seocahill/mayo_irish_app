@@ -45,9 +45,12 @@ class QuizQuestion < ApplicationRecord
   scope :grammar_of_word_cards, -> { where(source_type: "VocabularyItem", direction: FORM_DIRECTIONS + [ GENDER ]) }
 
   # Exercise cards whose exercise no longer has an editor's answer are left out
-  # of reviews (the card and its history stay, in case the answer comes back).
+  # of reviews (the card and its history stay, in case the answer comes back),
+  # and so are gender cards for a word no longer marked as a noun.
   scope :still_answerable, -> {
     where.not(source_type: "Exercise", source_id: Exercise.where.not(id: Exercise.answered.select(:id)).select(:id))
+      .where.not(source_type: "VocabularyItem", direction: GENDER,
+                 source_id: VocabularyItem.where.not(id: VocabularyItem.where(part_of_speech: "noun", gender: GENDERS).select(:id)).select(:id))
   }
 
   # Idempotently rebuild the question bank for a lesson from its vocabulary.
@@ -78,6 +81,9 @@ class QuizQuestion < ApplicationRecord
     end
 
     keep_ids += sync_noun_forms(items)
+    # A gender card outlives its word being unmarked as a noun, with learners'
+    # history on it; it is only left out of reviews (see still_answerable).
+    keep_ids += gender_cards.where(source_id: items.map(&:id)).pluck(:id)
     keep_ids += sync_phrases(lesson)
     keep_ids += sync_exercises(lesson)
 

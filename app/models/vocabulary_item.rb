@@ -34,7 +34,9 @@ class VocabularyItem < ApplicationRecord
   end
 
   # Keep the plural, genitive and gender review cards in step with an editor's
-  # change: a changed form updates its card, a removed one removes it.
+  # change: a changed form or gender updates its card, a removed form removes
+  # it. A gender card stays when the word stops being a noun, with learners'
+  # history on it, but drops out of reviews (QuizQuestion.still_answerable).
   after_update_commit :refresh_noun_form_cards,
                       if: -> { saved_change_to_plural? || saved_change_to_genitive? || saved_change_to_gender? || saved_change_to_part_of_speech? || saved_change_to_irish? }
 
@@ -46,7 +48,6 @@ class VocabularyItem < ApplicationRecord
   def refresh_noun_form_cards
     QuizQuestion.sync_noun_forms([ self ])
     blank = QuizQuestion::FORM_DIRECTIONS.select { |direction| public_send(direction).blank? }
-    blank << QuizQuestion::GENDER unless gender_card?
     quiz_questions.where(direction: blank).destroy_all if blank.any?
   end
 

@@ -613,6 +613,18 @@ class ReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Words to watch", response.body
   end
 
+  test "a gender card for a word no longer marked as a noun stays out of the round" do
+    sign_in_as(@user)
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun")
+    know_meaning(dog)
+    gender = QuizQuestion.find_by!(source: dog, direction: "gender")
+    dog.update!(part_of_speech: "other")
+
+    get review_path
+    assert_not_includes Array(session[ReviewsController::ROUND_KEY]&.dig("ids")), gender.id
+  end
+
   test "a noun's gender joins the round as a two-choice card once its meaning is right" do
     sign_in_as(@user)
     dog = vocabulary_items(:dog)

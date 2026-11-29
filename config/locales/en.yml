@@ -1450,7 +1450,8 @@ en:
       look_up: Look up in Abairt
       next: Next →
       not_noun: Not a noun
-      noun: Noun
+      noun_feminine: Noun, feminine
+      noun_masculine: Noun, masculine
       other_type: Another type
       page_of: Page %{page} of %{pages}
       pages: Pages of unclassified words
@@ -1488,7 +1489,8 @@ en:
       unclassified_show: Show the words to classify
       unclassified_summary: Genitive and plural gaps are only counted for words marked
         as nouns. Mark each word below, one tap at a time; you can undo it in the
-        lesson's History.
+        lesson's History. A noun's gender comes back to learners as a review card,
+        so pick the one the course gives.
       unclassified_title:
         one: 1 word still to classify
         other: "%{count} words still to classify"
@@ -1540,6 +1542,7 @@ en:
         (book and page, or speaker) yet.
       unsourced_title: Words with no source note
       untitled_recording: A recording from Abairt
+      word_list_gender: "%{gender} in the word list"
   vocabulary_item_form_acceptances:
     create:
       not_saved: Not saved. The field already has a value, or the form wasn't a single

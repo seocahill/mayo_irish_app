@@ -188,12 +188,38 @@ class QuizQuestionTest < ActiveSupport::TestCase
     assert_equal "madra rua", gender.reload.prompt
 
     dog.update!(part_of_speech: "verb")
-    assert_not QuizQuestion.exists?(gender.id), "no longer a noun, no gender card"
+    assert_not_includes QuizQuestion.still_answerable, gender, "no longer a noun: out of reviews"
+    QuizQuestion.sync_for(@lesson)
+    assert QuizQuestion.exists?(gender.id), "the card and learners' history on it stay"
 
     dog.update!(part_of_speech: "noun")
-    gender = QuizQuestion.find_by!(source: dog, direction: "gender")
+    assert_includes QuizQuestion.still_answerable, gender, "a noun again: back in reviews"
+    assert_equal gender, QuizQuestion.find_by!(source: dog, direction: "gender")
     dog.update!(gender: nil)
-    assert_not QuizQuestion.exists?(gender.id)
+    assert_not_includes QuizQuestion.still_answerable, gender
     assert QuizQuestion.exists?(source: dog, direction: "ga_en")
+  end
+
+  test "hiding a gender card leaves the word's plural, genitive and meaning cards in reviews" do
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun", plural: "madraí", genitive: "an mhadra")
+    QuizQuestion.sync_for(@lesson)
+    dog.update!(part_of_speech: "other")
+
+    visible = QuizQuestion.still_answerable.where(source: dog).pluck(:direction)
+    assert_equal %w[en_ga ga_en genitive plural], visible.sort
+  end
+
+  test "a reclassified word's learner history on its gender card is kept" do
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun")
+    gender = QuizQuestion.find_by!(source: dog, direction: "gender")
+    review = QuizReview.create!(user: users(:one), quiz_question: gender, due_at: 1.day.ago)
+
+    dog.update!(part_of_speech: "verb")
+    QuizQuestion.sync_for(@lesson)
+
+    assert QuizReview.exists?(review.id)
+    assert_equal 0, QuizReview.forecast_for(users(:one))[:today], "not due: it is out of reviews"
   end
 end
