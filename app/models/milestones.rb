@@ -29,7 +29,7 @@ class Milestones
   # Nouns whose gender (as the course gives it) the learner knows from its
   # two-choice card in the daily review. The same bar as a known word, so a
   # lucky guess between two answers doesn't count. Kept apart from the rest.
-  GENDER_STEPS = [ 5, 10, 25, 50, 100, 250, 500 ].freeze
+  GENDER_STEPS = [ 1, 5, 10, 25, 50, 100, 250 ].freeze
 
   Strand = Data.define(:key, :value, :reached, :next_step) do
     def started? = reached.present? || value.positive?

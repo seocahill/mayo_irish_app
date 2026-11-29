@@ -242,6 +242,7 @@ class MilestonesTest < ActiveSupport::TestCase
     dog.lesson.update_columns(published: false)
     assert_equal 0, noun_form_strand.value
   end
+
   def gender_strand = Milestones.new(@user, known_words: 0).strands.find { |s| s.key == :genders }
 
   test "genders known count once the course has a word marked as a noun" do
@@ -251,7 +252,7 @@ class MilestonesTest < ActiveSupport::TestCase
     dog = vocabulary_items(:dog)
     dog.update!(part_of_speech: "noun")
     assert_equal 0, gender_strand.value
-    assert_equal 5, gender_strand.next_step
+    assert_equal 1, gender_strand.next_step
 
     gender = QuizQuestion.find_by!(source: dog, direction: "gender")
     review = known_review(gender, stability: 3.0)
@@ -259,12 +260,21 @@ class MilestonesTest < ActiveSupport::TestCase
 
     review.update!(stability: QuizReview::KNOWN_STABILITY)
     assert_equal 1, gender_strand.value
-    assert_nil gender_strand.reached
+    assert_equal 1, gender_strand.reached
     assert_equal 4, gender_strand.remaining
     assert_equal 0, noun_form_strand&.value.to_i, "kept apart from plurals and genitives"
 
     dog.update!(part_of_speech: "other")
     assert_equal 0, gender_strand&.value.to_i, "a card hidden from reviews no longer counts"
+  end
+
+  test "a noun with no gender neither opens the strand nor counts" do
+    VocabularyItem.update_all(part_of_speech: nil)
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun")
+    known_review(QuizQuestion.find_by!(source: dog, direction: "gender"))
+    dog.update!(gender: nil)
+    assert_nil gender_strand
   end
 
   test "known genders in hidden lessons don't count" do

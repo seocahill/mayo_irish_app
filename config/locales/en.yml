@@ -989,7 +989,10 @@ en:
       next: 'next: %{count}'
       not_yet: A noun's gender comes back in your review once you've got the word
         right; the ones you know count here
-      reached: You know the gender of %{count} nouns from your review
+      reached:
+        one: You know the gender of 1 noun from your review, as the course gives it
+        other: You know the gender of %{count} nouns from your review, as the course
+          gives them
     grammar:
       next:
         one: 'next: %{count} lesson'
