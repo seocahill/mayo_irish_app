@@ -985,6 +985,14 @@ en:
       reached:
         one: You followed a whole conversation from Mayo speakers
         other: You followed %{count} whole conversations from Mayo speakers
+    genders:
+      next: 'next: %{count}'
+      not_yet: A noun's gender comes back in your review once you've got the word
+        right; the ones you know count here
+      reached:
+        one: You know the gender of 1 noun from your review, as the course gives it
+        other: You know the gender of %{count} nouns from your review, as the course
+          gives them
     grammar:
       next:
         one: 'next: %{count} lesson'
