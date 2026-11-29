@@ -3,10 +3,10 @@ require "test_helper"
 class QuizQuestionTest < ActiveSupport::TestCase
   setup { @lesson = lessons(:one) }
 
-  test "sync_for builds two questions per vocabulary item" do
+  test "sync_for builds two meaning questions per vocabulary item" do
     QuizQuestion.sync_for(@lesson)
-    assert_equal @lesson.vocabulary_items.count * 2, @lesson.quiz_questions.count
-    assert_equal QuizQuestion::DIRECTIONS.sort, @lesson.quiz_questions.distinct.pluck(:direction).sort
+    assert_equal @lesson.vocabulary_items.count * 2, @lesson.quiz_questions.meaning_cards.count
+    assert_equal QuizQuestion::DIRECTIONS.sort, @lesson.quiz_questions.meaning_cards.distinct.pluck(:direction).sort
   end
 
   test "sync_for is idempotent" do
@@ -16,9 +16,9 @@ class QuizQuestionTest < ActiveSupport::TestCase
     end
   end
 
-  test "each question gets distractors that exclude the answer" do
+  test "each meaning question gets distractors that exclude the answer" do
     QuizQuestion.sync_for(@lesson)
-    @lesson.quiz_questions.each do |q|
+    @lesson.quiz_questions.meaning_cards.each do |q|
       assert_equal QuizQuestion::DISTRACTOR_COUNT, q.distractors.size
       assert_not_includes q.distractors, q.answer
       assert_includes q.choices, q.answer
@@ -163,5 +163,63 @@ class QuizQuestionTest < ActiveSupport::TestCase
     dog.update!(genitive: "")
     QuizQuestion.sync_for(lessons(:one))
     assert_empty QuizQuestion.noun_form_cards.where(source: dog)
+  end
+
+  test "a word marked as a noun gets a two-choice gender card that follows the editor" do
+    dog = vocabulary_items(:dog)
+    QuizQuestion.sync_for(@lesson)
+    assert_empty QuizQuestion.gender_cards, "not until an editor marks it a noun"
+
+    dog.update!(part_of_speech: "noun")
+    gender = QuizQuestion.find_by!(source: dog, direction: "gender")
+    assert_equal [ "madra", "m", [ "f" ] ], [ gender.prompt, gender.answer, gender.distractors ]
+    assert gender.gender?
+    assert_not gender.self_rated?
+    assert_not gender.meaning?
+    assert_not_includes QuizQuestion.word_cards, gender
+    assert_not_includes QuizQuestion.meaning_cards, gender
+    assert_not_includes QuizQuestion.noun_form_cards, gender
+    assert_includes QuizQuestion.grammar_of_word_cards, gender
+
+    dog.update!(gender: "f")
+    assert_equal [ "f", [ "m" ] ], [ gender.reload.answer, gender.distractors ]
+
+    dog.update!(irish: "madra rua")
+    assert_equal "madra rua", gender.reload.prompt
+
+    dog.update!(part_of_speech: "verb")
+    assert_not_includes QuizQuestion.still_answerable, gender, "no longer a noun: out of reviews"
+    QuizQuestion.sync_for(@lesson)
+    assert QuizQuestion.exists?(gender.id), "the card and learners' history on it stay"
+
+    dog.update!(part_of_speech: "noun")
+    assert_includes QuizQuestion.still_answerable, gender, "a noun again: back in reviews"
+    assert_equal gender, QuizQuestion.find_by!(source: dog, direction: "gender")
+    dog.update!(gender: nil)
+    assert_not_includes QuizQuestion.still_answerable, gender
+    assert QuizQuestion.exists?(source: dog, direction: "ga_en")
+  end
+
+  test "hiding a gender card leaves the word's plural, genitive and meaning cards in reviews" do
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun", plural: "madraí", genitive: "an mhadra")
+    QuizQuestion.sync_for(@lesson)
+    dog.update!(part_of_speech: "other")
+
+    visible = QuizQuestion.still_answerable.where(source: dog).pluck(:direction)
+    assert_equal %w[en_ga ga_en genitive plural], visible.sort
+  end
+
+  test "a reclassified word's learner history on its gender card is kept" do
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun")
+    gender = QuizQuestion.find_by!(source: dog, direction: "gender")
+    review = QuizReview.create!(user: users(:one), quiz_question: gender, due_at: 1.day.ago)
+
+    dog.update!(part_of_speech: "verb")
+    QuizQuestion.sync_for(@lesson)
+
+    assert QuizReview.exists?(review.id)
+    assert_equal 0, QuizReview.forecast_for(users(:one))[:today], "not due: it is out of reviews"
   end
 end

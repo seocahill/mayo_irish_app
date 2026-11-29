@@ -221,6 +221,13 @@ class MilestonesTest < ActiveSupport::TestCase
     assert_equal 0, noun_form_strand.value, "a form an editor removed no longer counts"
   end
 
+  test "a known gender card doesn't count as a plural or genitive known" do
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun", plural: "dog-pl")
+    known_review(QuizQuestion.find_by!(source: dog, direction: "gender"))
+    assert_equal 0, noun_form_strand.value
+  end
+
   test "known meanings and forms in hidden lessons don't count as noun forms" do
     dog = vocabulary_items(:dog)
     dog.update!(plural: "dog-pl")

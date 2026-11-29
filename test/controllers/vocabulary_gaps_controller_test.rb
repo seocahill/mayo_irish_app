@@ -121,6 +121,33 @@ class VocabularyGapsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to vocabulary_gaps_path(page: 1, anchor: "unclassified")
   end
 
+  test "marking a noun sets the gender the editor picks" do
+    item = vocabulary_items(:house)
+    sign_in_as(users(:admin))
+    get vocabulary_gaps_path(page: 1)
+    assert_select "form[data-testid=noun-m] button", text: "Noun, masculine"
+    assert_select "form[data-testid=noun-f] button", text: "Noun, feminine"
+
+    patch vocabulary_item_part_of_speech_path(item), params: { part_of_speech: "noun", gender: "f" }
+    assert_equal [ "noun", "f" ], [ item.reload.part_of_speech, item.gender ]
+    assert_equal "f", QuizQuestion.find_by!(source: item, direction: "gender").answer
+  end
+
+  test "a gender other than masculine or feminine is refused" do
+    item = vocabulary_items(:house)
+    sign_in_as(users(:admin))
+    patch vocabulary_item_part_of_speech_path(item), params: { part_of_speech: "noun", gender: "x" }
+    assert_nil item.reload.part_of_speech
+    assert_equal "m", item.gender
+  end
+
+  test "a gender is only set with a noun" do
+    item = vocabulary_items(:house)
+    sign_in_as(users(:admin))
+    patch vocabulary_item_part_of_speech_path(item), params: { part_of_speech: "verb", gender: "f" }
+    assert_equal [ "verb", "m" ], [ item.reload.part_of_speech, item.gender ]
+  end
+
   test "an invalid type is refused" do
     item = vocabulary_items(:house)
     sign_in_as(users(:admin))
