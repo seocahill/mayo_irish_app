@@ -18,10 +18,12 @@
           </p>
           <p class="mt-1">
             <span class="text-xs text-muted"><%= t(".word_list") %></span>
-            <% if item.gender_card? %>
+            <% if item.part_of_speech != "noun" %>
+              <span class="text-muted"><%= t(".not_a_noun") %></span>
+            <% elsif item.gender_card? %>
               <span class="font-semibold"><%= item.gender == "f" ? t(".feminine") : t(".masculine") %></span>
             <% else %>
-              <span class="text-muted"><%= t(".not_a_noun") %></span>
+              <span class="text-muted"><%= t(".no_gender") %></span>
             <% end %>
           </p>
           <dl class="mt-2 grid grid-cols-3 gap-x-4 gap-y-1">

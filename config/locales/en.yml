@@ -388,6 +388,7 @@ en:
       learners: Learners who got it wrong
       lesson: Lesson
       masculine: Masculine
+      no_gender: No gender in the word list, so it is out of the review
       none: No noun's gender has been got wrong often enough yet to show here.
       not_a_noun: No longer marked as a noun, so it is out of the review
       summary: Nouns whose gender card (masculine or feminine) learners answered wrongly
@@ -395,7 +396,8 @@ en:
         starts out masculine, so a noun near the top may have the wrong gender in
         its word list; check it against the course. Only nouns answered at least %{min}
         times are shown, and the counts include answers given before the gender was
-        last changed. It only looks; nothing changes.
+        last changed, so a noun you've just corrected stays here for a while. It only
+        looks; nothing changes.
       title: Genders learners miss
       word_list: 'Word list:'
       wrong: Got it wrong

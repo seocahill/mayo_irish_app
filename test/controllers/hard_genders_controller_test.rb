@@ -51,6 +51,16 @@ class HardGendersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#hard-gender-#{@item.id}", text: /No longer marked as a noun/
   end
 
+  test "a noun with no gender in the word list says so" do
+    3.times { log(users(:two), false) }
+    @item.update!(gender: nil)
+    sign_in_as(users(:admin))
+
+    get hard_genders_path
+
+    assert_select "#hard-gender-#{@item.id}", text: /No gender in the word list/
+  end
+
   test "it is listed in the course tools" do
     sign_in_as(users(:admin))
     get course_tools_path
