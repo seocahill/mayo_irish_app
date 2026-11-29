@@ -132,6 +132,10 @@ en:
           description: The exercises learners most often rate Again in review, hardest
             first.
           name: Exercises learners find hard
+        hard_genders:
+          description: The nouns whose gender learners get wrong most often in review,
+            hardest first, to check against the word list.
+          name: Genders learners miss
         hard_recordings:
           description: The whole conversations from Mayo speakers learners most often
             said they couldn't follow yet.
@@ -375,6 +379,29 @@ en:
         at least %{min} times are shown, and the counts include answers given before
         the exercise was last edited. It only looks; nothing changes.
       title: Exercises learners find hard
+  hard_genders:
+    show:
+      draft: Draft
+      edit: Check it in the lesson editor
+      eyebrow: Course tools
+      feminine: Feminine
+      learners: Learners who got it wrong
+      lesson: Lesson
+      masculine: Masculine
+      no_gender: No gender in the word list, so it is out of the review
+      none: No noun's gender has been got wrong often enough yet to show here.
+      not_a_noun: No longer marked as a noun, so it is out of the review
+      summary: Nouns whose gender card (masculine or feminine) learners answered wrongly
+        in the daily review over the last %{days} days, hardest first. Every word
+        starts out masculine, so a noun near the top may have the wrong gender in
+        its word list; check it against the course. Only nouns answered at least %{min}
+        times are shown, and the counts include answers given before the gender was
+        last changed, so a noun you've just corrected stays here for a while. It only
+        looks; nothing changes.
+      title: Genders learners miss
+      word_list: 'Word list:'
+      wrong: Got it wrong
+      wrong_value: "%{misses} of %{answers} (%{percent}%)"
   hard_recordings:
     show:
       add_questions: Add questions to listen for
