@@ -9,7 +9,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-24.04 # Pinned: ruby/setup-ruby has no prebuilt Ruby 3.4.2 on ubuntu-26.04 (latest)
+    runs-on: ubuntu-24.04 # Pinned: ruby/setup-ruby had no prebuilt Ruby 3.4.x on ubuntu-26.04 (latest) when this was set
     env:
       RAILS_ENV: test
     steps:
@@ -24,7 +24,7 @@ jobs:
         run: bin/rails db:test:prepare test
 
   security:
-    runs-on: ubuntu-24.04 # Pinned: ruby/setup-ruby has no prebuilt Ruby 3.4.2 on ubuntu-26.04 (latest)
+    runs-on: ubuntu-24.04 # Pinned: ruby/setup-ruby had no prebuilt Ruby 3.4.x on ubuntu-26.04 (latest) when this was set
     steps:
       - uses: actions/checkout@v7
 
