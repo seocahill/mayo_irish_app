@@ -493,6 +493,8 @@ en:
     destroy:
       revoked: Invitation taken back. The link no longer works.
   js:
+    blocks:
+      failed: Reordering didn't load. Reload the page to drag blocks.
     playback:
       speed_now: Speed %{speed}
     pronounce:
