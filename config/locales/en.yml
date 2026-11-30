@@ -506,6 +506,8 @@ en:
       not_supported: Not supported
       ready: Ready
       recording: Recording…
+    rich_text_editor:
+      failed: The editor didn't load. Reload the page to try again.
     speakable:
       hear: Hear in a synthetic voice
     speech_input:

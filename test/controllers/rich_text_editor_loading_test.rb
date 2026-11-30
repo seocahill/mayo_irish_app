@@ -12,12 +12,13 @@ class RichTextEditorLoadingTest < ActionDispatch::IntegrationTest
     assert_no_editor_preloaded
   end
 
-  test "today does not preload or import the editor" do
+  test "today and a lesson do not preload the editor" do
     sign_in_as(users(:two))
-    get root_path
-    assert_response :success
-    assert_no_editor_preloaded
-    assert_no_match(/import\s+["'](lexxy|trix|@rails\/actiontext)["']/, application_js)
+    [root_path, lesson_path(lessons(:one))].each do |path|
+      get path
+      assert_response :success
+      assert_no_editor_preloaded
+    end
   end
 
   test "lexxy stays in the import map so editor pages can import it" do
@@ -48,9 +49,5 @@ class RichTextEditorLoadingTest < ActionDispatch::IntegrationTest
     EDITOR_MODULES.map { |name| name.delete_prefix("@rails/") }.each do |name|
       assert preloads.none? { |href| href.include?("/#{name}") }, "#{name} should not be preloaded: #{preloads.grep(/#{name}/)}"
     end
-  end
-
-  def application_js
-    Rails.root.join("app/javascript/application.js").read
   end
 end

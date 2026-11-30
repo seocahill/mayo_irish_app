@@ -124,9 +124,18 @@
     --lexxy-color-ink-light: var(--muted);
     --lexxy-color-ink-lighter: var(--line);
     --lexxy-color-ink-lightest: var(--canvas);
+    --lexxy-color-ink-inverted: var(--surface);
+    /* Lexxy derives these on :root, so they are set again here. */
+    --lexxy-color-text: var(--ink);
+    --lexxy-color-text-subtle: var(--muted);
+    --lexxy-color-selected: var(--ink-100);
+    --lexxy-color-selected-hover: var(--ink-200);
+    --lexxy-color-code-bg: var(--canvas);
+    --lexxy-color-table-header-bg: var(--canvas);
   }
 
-  /* The editor's box follows the page too, so its text reads in the dark scheme. */
+  /* The editor's box follows the page too, so its text, menus and table
+     controls read in the dark scheme. */
   lexxy-editor {
     --lexxy-color-canvas: var(--surface);
   }

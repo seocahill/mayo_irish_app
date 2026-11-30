@@ -10,6 +10,6 @@ pin_all_from "app/javascript/controllers", under: "controllers"
 # The rich-text editor is only for course editors: not preloaded, imported by
 # controllers/rich_text_editor_controller.js where a rich-text field is shown.
 # Lexxy imports Active Storage itself when a file is attached.
-pin "lexxy", to: "lexxy.js", preload: false
+pin "lexxy", to: "lexxy.min.js", preload: false
 pin "@rails/activestorage", to: "activestorage.esm.js", preload: false
 pin "sortablejs", to: "https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/modular/sortable.esm.js"
