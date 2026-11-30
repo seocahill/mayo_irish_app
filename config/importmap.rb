@@ -12,4 +12,7 @@ pin_all_from "app/javascript/controllers", under: "controllers"
 # Lexxy imports Active Storage itself when a file is attached.
 pin "lexxy", to: "lexxy.min.js", preload: false
 pin "@rails/activestorage", to: "activestorage.esm.js", preload: false
-pin "sortablejs", to: "https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/modular/sortable.esm.js"
+# Block reordering in the lesson editor. Served from our own address (vendored
+# from the npm package's modular/sortable.esm.js) and imported by
+# controllers/blocks_controller.js only on that page.
+pin "sortablejs", preload: false # @1.15.6
