@@ -6,7 +6,7 @@
     </div>
     <div class="px-5 py-4">
       <label class="editor-label mb-2 block"><%= t(".content") %></label>
-      <%= f.rich_text_area :body %>
+      <%= f.rich_text_area :body, data: { controller: "rich-text-editor" } %>
     </div>
     <div class="px-5 py-3 border-t border-line flex items-center justify-between bg-canvas">
       <a href="<%= edit_lesson_path(@section.grammar_rule.lesson) %>"

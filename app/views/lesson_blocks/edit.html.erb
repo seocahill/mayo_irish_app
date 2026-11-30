@@ -14,7 +14,7 @@
         </div>
       <% end %>
       <% if @block.text? %>
-        <%= f.rich_text_area :body, class: "min-h-[200px]" %>
+        <%= f.rich_text_area :body, class: "lexxy-content min-h-[200px]", data: { controller: "rich-text-editor" } %>
 
       <% elsif @block.image? %>
         <% if @block.file.attached? %>
