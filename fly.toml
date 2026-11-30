@@ -47,6 +47,5 @@ swap_size_mb = 512
   cpus = 1
   memory_mb = 512
 
-[[statics]]
-  guest_path = '/rails/public'
-  url_prefix = '/'
+# No [[statics]]: Fly's static server can't set cache headers, so the app serves
+# public/ itself and marks fingerprinted /assets files immutable (production.rb).

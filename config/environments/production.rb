@@ -18,8 +18,14 @@ Rails.application.configure do
   # Turn on fragment caching in view templates.
   config.action_controller.perform_caching = true
 
-  # Cache assets for far-future expiry since they are all digest stamped.
-  config.public_file_server.headers = { 'cache-control' => "public, max-age=#{1.year.to_i}" }
+  # The app serves public/ itself (fly.toml has no [[statics]]; Fly's proxy
+  # compresses the responses: https://fly.io/docs/reference/content-encoding/).
+  # Fingerprinted files under /assets are cached
+  # for a year and marked immutable; other public files (icons, robots.txt)
+  # for an hour, since their names don't change when they do.
+  config.public_file_server.headers = { "cache-control" => "public, max-age=#{1.hour.to_i}" }
+  require_relative "../../lib/middleware/immutable_assets"
+  config.middleware.insert_before ActionDispatch::Static, ImmutableAssets
 
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
