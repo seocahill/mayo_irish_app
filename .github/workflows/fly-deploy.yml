@@ -10,6 +10,9 @@ jobs:
     name: Deploy app
     runs-on: ubuntu-latest
     concurrency: deploy-group    # optional: ensure only one action runs at a time
+    # A deploy takes about 2 minutes. Fail a hung one rather than block every
+    # later deploy for GitHub's default of 6 hours (#324).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: superfly/flyctl-actions/setup-flyctl@master
