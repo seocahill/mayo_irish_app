@@ -16,17 +16,19 @@ class SameOriginScriptsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "sortable is vendored, pinned and only fetched by the lesson editor" do
+  test "sortable is vendored at the pinned version and not preloaded" do
     get new_session_path
-    assert import_map.key?("sortablejs")
     assert_not preloads.any? { |href| href.include?("/sortablejs") }, "sortablejs should not be preloaded"
-    assert Rails.root.join("vendor/javascript/sortablejs.js").read.include?("Sortable 1.15.6")
+    pinned = Rails.root.join("config/importmap.rb").read[/^pin "sortablejs".*# @(\S+)$/, 1]
+    assert pinned, "the sortablejs pin should carry its version (# @x.y.z)"
+    assert_includes Rails.root.join("vendor/javascript/sortablejs.js").read.lines.first(3).join, "Sortable #{pinned}"
   end
 
-  test "the lesson editor still has the reorderable block list" do
+  test "the lesson editor has the reorderable block list and resolves sortable locally" do
     sign_in_as(users(:admin))
     get edit_lesson_path(lessons(:one))
     assert_select "[data-controller~=blocks][data-blocks-reorder-url-value]"
+    assert_match %r{\A/assets/sortablejs-\h+\.js\z}, import_map["sortablejs"]
   end
 
   private
@@ -35,12 +37,18 @@ class SameOriginScriptsTest < ActionDispatch::IntegrationTest
     JSON.parse(css_select("script[type=importmap]").first.text)["imports"]
   end
 
+  # Every address in the import map, including any scoped pins.
+  def import_map_urls
+    map = JSON.parse(css_select("script[type=importmap]").first.text)
+    map.fetch("imports", {}).values + map.fetch("scopes", {}).values.flat_map(&:values)
+  end
+
   def preloads
     css_select("link[rel=modulepreload]").map { |link| link["href"] }
   end
 
   def assert_same_origin_scripts
-    off_origin = (import_map.values + preloads + css_select("script[src]").map { |s| s["src"] })
+    off_origin = (import_map_urls + preloads + css_select("script[src]").map { |s| s["src"] })
       .reject { |url| url.start_with?("/") && !url.start_with?("//") }
     assert_empty off_origin, "scripts from another host: #{off_origin}"
   end
