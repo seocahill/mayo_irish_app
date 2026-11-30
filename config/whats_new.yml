@@ -313,3 +313,8 @@
   title: Genders you know
   body: Today's "So far" now counts the nouns whose gender you know from your daily review, kept apart from your words known and from plurals and genitives. A gender counts once you've got it right over a week or more, so a lucky guess between two answers isn't enough.
   path: /
+- id: 56
+  date: 2026-11-30
+  title: Quicker to open
+  body: The app now downloads about half as much when you open it, because the course editors' text editor only loads on their editing pages. On a slow phone connection, Today and your lessons should appear noticeably sooner.
+  path: /
