@@ -2,7 +2,7 @@
 <% item = question.source %>
 <% if item.is_a?(VocabularyItem) %>
   <% if item.audio.attached? %>
-    <audio controls data-saved-speed preload="none" src="<%= rails_blob_url(item.audio) %>" class="h-8 w-48 max-w-full" aria-label="<%= t("reviews.audio.hear", word: item.irish) %>"></audio>
+    <audio controls data-saved-speed preload="none" src="<%= rails_storage_proxy_path(item.audio) %>" class="h-8 w-48 max-w-full" aria-label="<%= t("reviews.audio.hear", word: item.irish) %>"></audio>
   <% elsif item.audio_url.present? %>
     <span class="inline-flex flex-col gap-0.5">
       <audio controls data-saved-speed preload="none" src="<%= item.audio_url %>" class="h-8 w-48 max-w-full" aria-label="<%= t("reviews.audio.hear", word: item.irish) %>"></audio>
