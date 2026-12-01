@@ -53,6 +53,24 @@ class WordAudioProxyTest < ActionDispatch::IntegrationTest
     assert_equal @item.audio.blob.created_at.httpdate, response.headers["Last-Modified"]
   end
 
+  test "a range past the end is refused and not marked cacheable" do
+    get rails_storage_proxy_path(@item.audio), headers: { "Range" => "bytes=999-" }
+
+    assert_response :range_not_satisfiable
+    assert_not_includes response.headers["Cache-Control"].to_s, "public"
+    assert_nil response.headers["ETag"]
+  end
+
+  test "lesson-block audio (whole lessons, possibly large) still redirects to storage" do
+    block = lesson_blocks(:one)
+    block.update!(block_type: "audio")
+    block.file.attach(io: StringIO.new("x"), filename: "comhra.mp3", content_type: "audio/mpeg")
+
+    get lesson_path(@lesson)
+
+    assert_select "audio[src*='/rails/active_storage/blobs/redirect/'][src*='comhra.mp3']"
+  end
+
   test "a range for seeking returns just those bytes" do
     get rails_storage_proxy_path(@item.audio), headers: { "Range" => "bytes=4-6" }
 
