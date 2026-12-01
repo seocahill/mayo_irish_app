@@ -37,3 +37,6 @@ jobs:
 
       - name: Scan importmap JavaScript dependencies for known vulnerabilities
         run: bin/importmap audit
+
+      - name: Scan gems for known vulnerabilities
+        run: bundle exec bundle-audit check --update
