@@ -323,3 +323,8 @@
   title: Lessons don't download audio you haven't played
   body: Opening a lesson or your daily review no longer starts downloading every word's recording in the background. A recording loads when you press play, so pages open sooner on a slow connection and use less of your mobile data. The first press on a word may take a moment longer to start.
   path: /lessons
+- id: 58
+  date: 2026-12-01
+  title: Words you've heard stay on your phone
+  body: A word recording you've played is now kept by your browser, so when it comes back in a lesson or your daily review it plays straight away without downloading it again. That saves mobile data and works better on a weak signal.
+  path: /review
