@@ -78,7 +78,7 @@
       <% elsif lesson_block.audio? %>
         <% if lesson_block.file.attached? %>
           <figure>
-            <audio controls src="<%= rails_blob_url(lesson_block.file) %>" class="w-full"></audio>
+            <audio controls preload="none" src="<%= rails_blob_url(lesson_block.file) %>" class="w-full"></audio>
             <% if lesson_block.caption.present? %>
               <figcaption class="text-xs text-muted mt-2"><%= lesson_block.caption %></figcaption>
             <% end %>
