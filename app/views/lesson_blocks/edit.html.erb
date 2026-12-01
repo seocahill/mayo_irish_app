@@ -72,7 +72,7 @@
       <% elsif @block.audio? %>
         <% if @block.file.attached? %>
           <div class="mb-3">
-            <audio controls src="<%= rails_blob_url(@block.file) %>" class="w-full"></audio>
+            <audio controls preload="metadata" src="<%= rails_blob_url(@block.file) %>" class="w-full"></audio>
           </div>
         <% end %>
         <div>

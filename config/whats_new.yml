@@ -318,3 +318,8 @@
   title: Quicker to open
   body: The app now downloads about half as much when you open it, because the course editors' text editor only loads on their editing pages. On a slow phone connection, Today and your lessons should appear noticeably sooner.
   path: /
+- id: 57
+  date: 2026-12-01
+  title: Lessons don't download audio you haven't played
+  body: Opening a lesson or your daily review no longer starts downloading every word's recording in the background. A recording loads when you press play, so pages open sooner on a slow connection and use less of your mobile data. The first press on a word may take a moment longer to start.
+  path: /lessons
