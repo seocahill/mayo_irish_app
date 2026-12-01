@@ -38,8 +38,8 @@ class AudioPreloadTest < ActionDispatch::IntegrationTest
 
     get review_path
 
-    assert_select "audio[src='https://abairt.test/review.mp3']"
-    assert_select "audio[src='https://abairt.test/review.mp3']:not([preload=none])", count: 0
+    assert_select "audio[src='https://abairt.test/review.mp3'][preload=none][data-saved-speed]"
+    assert_select "audio[src]:not([preload])", count: 0
   end
 
   test "no learner player on a lesson preloads by default" do
