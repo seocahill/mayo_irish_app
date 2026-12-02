@@ -286,4 +286,39 @@ class MilestonesTest < ActiveSupport::TestCase
     dog.lesson.update_columns(published: false)
     assert_equal 0, gender_strand&.value.to_i
   end
+
+  test "minutes spoken count spoken tutor turns and recording yourself together" do
+    10.times { @chat.chat_messages.create!(role: "user", content: "a", spoken_seconds: 30) }
+    24.times { SpeakingDay.add(@user, 30, on: Date.new(2026, 11, 1)) } # 12 minutes
+    @chat.chat_messages.create!(role: "user", content: "typed")
+
+    speaking = Milestones.new(@user, known_words: 0).strands.find { |s| s.key == :speaking }
+
+    assert_equal 17, speaking.value
+    assert_equal 15, speaking.reached
+    assert_equal 30, speaking.next_step
+    assert_equal 13, speaking.remaining
+  end
+
+  test "a new learner has spoken for no minutes and 5 is next" do
+    speaking = Milestones.new(@user, known_words: 0).strands.find { |s| s.key == :speaking }
+
+    assert_nil speaking.reached
+    assert_equal 5, speaking.next_step
+  end
+
+  test "the minutes spoken can be passed in, as Today already counts them" do
+    speaking = Milestones.new(@user, known_words: 0, spoken_minutes: 61).strands.find { |s| s.key == :speaking }
+
+    assert_equal 60, speaking.reached
+    assert_equal 180, speaking.next_step
+  end
+
+  test "other learners' speaking is not counted" do
+    20.times { SpeakingDay.add(users(:admin), 30, on: Date.new(2026, 11, 1)) }
+    chat = users(:admin).chat_sessions.create!(lesson: lessons(:one), kind: :conversation)
+    20.times { chat.chat_messages.create!(role: "user", content: "x", spoken_seconds: 30) }
+
+    assert_equal 0, Milestones.new(@user, known_words: 0).strands.find { |s| s.key == :speaking }.value
+  end
 end
