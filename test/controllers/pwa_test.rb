@@ -123,4 +123,53 @@ class PwaTest < ActionDispatch::IntegrationTest
     # The lesson tells the worker it was opened, even when Turbo used a prefetch.
     assert_select "[data-controller=lesson-offline][data-lesson-offline-path-value=?]", lesson_path(lessons(:one))
   end
+
+  test "the service worker keeps a saved lesson's word recordings, capped, and forgets them on sign out" do
+    get pwa_service_worker_path(format: :js)
+    js = response.body
+
+    assert_includes js, 'const AUDIO = "gmh-audio"'
+    assert_includes js, "const MAX_AUDIO_BYTES = 25 * 1024 * 1024"
+    assert_includes js, "const MAX_AUDIO_CLIPS = 300"
+    # The lesson's recordings are listed with the saved page and fetched after it.
+    assert_includes js, "audio: lessonAudio(html)"
+    assert_includes js, "savePage(path, response.clone(), started).then(() => fillAudio(started))"
+    # Downloads are dropped when a sign-out came first, and are made without cookies.
+    assert_match(/async function fillAudio[\s\S]*if \(started !== generation\) return false/, js)
+    assert_match(/async function fillAudio[\s\S]*credentials: "omit"/, js)
+    # Signing out forgets the recordings along with the pages.
+    assert_includes js, "Promise.all([ caches.delete(PAGES), caches.delete(AUDIO) ])"
+    # Recordings of lessons no longer saved are dropped with them.
+    assert_includes js, "await pruneAudio(wantedAudio(keep))"
+    # Byte ranges, which audio elements ask for, are answered from the kept copy.
+    assert_includes js, "status: 206"
+    assert_includes js, 'status: 416'
+    assert_includes js, "event.respondWith(savedAudio(request).then((hit) => hit || fetch(request)))"
+  end
+
+  test "the audio path pattern matches the word recording addresses lesson pages use" do
+    item = vocabulary_items(:house)
+    item.audio.attach(io: StringIO.new("0123456789"), filename: "teach.mp3", content_type: "audio/mpeg")
+    sign_in_as users(:two)
+    get lesson_path(item.lesson)
+    src = css_select("audio").map { |a| a["src"] }.find { |s| s.include?("/proxy/") }
+    assert src, "the lesson shows the recording through the proxy"
+
+    get pwa_service_worker_path(format: :js)
+    pattern = response.body[%r{const AUDIO_PATH = /(.+)/$}, 1]
+    regex = Regexp.new(pattern.gsub("\\/", "/"))
+
+    assert_match regex, src
+    assert_no_match regex, "/rails/active_storage/blobs/redirect/abc--def/teach.mp3"
+    assert_no_match regex, "/rails/active_storage/blobs/proxy/abc--def"
+    assert_no_match regex, "/lessons/12"
+  end
+
+  test "the offline page can mark saved lessons that have their audio" do
+    get offline_path
+
+    assert_includes response.body, 'caches.open("gmh-audio")'
+    assert_includes response.body, '"with audio"'
+    assert_select "section#saved-lessons p", text: /with audio/
+  end
 end
