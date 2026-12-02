@@ -1094,12 +1094,14 @@ en:
       your_questions: Your questions
   offlines:
     show:
-      body: Your connection has dropped. Recordings and practice need to be online,
+      body: Your connection has dropped. Practice and most pages need to be online,
         so try again when you have signal.
       retry: Try again
       saved_heading: Saved on this device
       saved_note: The lessons you opened most recently still open without a connection.
+        Those marked "with audio" also play their word recordings.
       title: You're offline
+      with_audio: with audio
   onboardings:
     create:
       start_here: 'Start here: this is your first lesson. Listen first, then try the
