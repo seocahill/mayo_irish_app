@@ -27,9 +27,9 @@
         link.href = lesson.path
         link.className = "flex items-center min-h-12 px-4 py-3 bg-surface border border-line rounded-sm text-ink hover:border-ink"
         link.textContent = lesson.title || lesson.path
-        // Every one of the lesson's word recordings is kept on this device.
+        // Every one of the lesson's word recordings is an upload kept on this device.
         const audio = Array.isArray(lesson.audio) ? lesson.audio : []
-        if (audio.length > 0 && audio.every((path) => Object.prototype.hasOwnProperty.call(keptAudio, path))) {
+        if (lesson.audio_complete === true && audio.length > 0 && audio.every((path) => Object.prototype.hasOwnProperty.call(keptAudio, path))) {
           const badge = document.createElement("span")
           badge.className = "chip ml-auto text-[11px]"
           badge.dataset.test = "with-audio"

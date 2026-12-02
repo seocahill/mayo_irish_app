@@ -101,7 +101,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (sameOrigin && AUDIO_PATH.test(url.pathname) && !url.search) {
-    event.respondWith(savedAudio(request).then((hit) => hit || fetch(request)))
+    event.respondWith(savedAudio(request).catch(() => null).then((hit) => hit || fetch(request)))
   }
 })
 
@@ -111,7 +111,8 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("message", (event) => {
   const data = event.data || {}
   if (data.type !== "lesson-opened" || typeof data.path !== "string" || !LESSON_PATH.test(data.path)) return
-  event.waitUntil(saveIfStale(data.path).then(() => fillAudio(generation)))
+  const started = generation
+  event.waitUntil(saveIfStale(data.path).then(() => fillAudio(started)))
 })
 
 // Page-cache work runs one step at a time, so a save and a sign-out never
@@ -190,7 +191,8 @@ async function savePage(path, response, started) {
     const cache = await caches.open(PAGES)
     await cache.put(path, response)
     const index = (await readIndex(cache)).filter((entry) => entry.path !== path)
-    index.unshift({ path, title: lessonTitle(html), audio: lessonAudio(html), saved_at: new Date().toISOString() })
+    const audio = lessonAudio(html)
+    index.unshift({ path, title: lessonTitle(html), audio: audio.paths, audio_complete: audio.complete, saved_at: new Date().toISOString() })
     const keep = index.slice(0, MAX_PAGES)
     await cache.put(INDEX_URL, new Response(JSON.stringify(keep), { headers: { "Content-Type": "application/json" } }))
     // Evict by what is actually stored, so nothing outlives the index.
@@ -218,15 +220,21 @@ function lessonTitle(html) {
     .replace(/\s+/g, " ").trim().slice(0, 120)
 }
 
-// The uploaded word recordings on a lesson page, in page order. Only same-site
-// proxy addresses inside <audio> tags; nothing else on the page is fetched.
+// The uploaded word recordings on a lesson page (<audio data-word-audio>), in
+// page order. Only same-site proxy addresses are kept; nothing else on the
+// page is fetched. "complete" is false when some word recordings live
+// elsewhere (an external link), so the lesson isn't called "with audio".
 function lessonAudio(html) {
   const paths = []
-  for (const match of html.matchAll(/<audio\b[^>]*\ssrc="([^"]+)"/gi)) {
-    const path = match[1].replace(/&amp;/g, "&")
-    if (AUDIO_PATH.test(path) && !paths.includes(path)) paths.push(path)
+  let complete = true
+  for (const match of html.matchAll(/<audio\b[^>]*>/gi)) {
+    if (!/\sdata-word-audio[\s>=]/i.test(match[0])) continue
+    const src = match[0].match(/\ssrc="([^"]+)"/i)
+    const path = src ? src[1].replace(/&amp;/g, "&") : ""
+    if (!AUDIO_PATH.test(path)) { complete = false; continue }
+    if (!paths.includes(path)) paths.push(path)
   }
-  return paths
+  return { paths, complete }
 }
 
 // Every saved lesson's recordings, the most recently opened lesson first.
@@ -273,22 +281,50 @@ async function pruneAudio(wanted) {
   await writeAudioIndex(cache, keep)
 }
 
+// One fill at a time: a lesson load and the page's "lesson-opened" message
+// both ask for one, and the second just asks the running one to go again.
+let filling = null
+let fillAgain = false
+
+function fillAudio(started) {
+  if (started !== generation) return Promise.resolve()
+  if (filling) { fillAgain = true; return filling }
+  filling = (async () => {
+    do {
+      fillAgain = false
+      await fillAudioOnce(generation)
+    } while (fillAgain)
+  })().catch(() => {}).finally(() => { filling = null })
+  return filling
+}
+
 // Fetches the saved lessons' recordings that aren't kept yet, newest lesson
 // first, one at a time, without cookies. Downloads happen outside the page
 // queue so a sign-out never waits on them; each one is stored inside it, and
-// dropped if a sign-out came first or the lesson is no longer saved.
-async function fillAudio(started) {
+// dropped if a sign-out came first or the lesson is no longer saved. Nothing
+// is fetched when the phone asks to save data, or once the recordings of
+// newer lessons already fill the cap.
+async function fillAudioOnce(started) {
+  if (self.navigator.connection && self.navigator.connection.saveData) return
   let wanted
   try { wanted = wantedAudio(await readIndex(await caches.open(PAGES))) } catch (error) { return }
-  for (const path of wanted) {
+  for (const [rank, path] of wanted.entries()) {
     if (started !== generation) return
     const cache = await caches.open(AUDIO)
     const sizes = await readAudioIndex(cache)
     if (path in sizes) continue
+    const newer = wanted.slice(0, rank).filter((p) => p in sizes)
+    const used = newer.reduce((sum, p) => sum + sizes[p], 0)
+    if (used >= MAX_AUDIO_BYTES || newer.length >= MAX_AUDIO_CLIPS) return
     let response, body
     try {
       response = await fetch(path, { credentials: "omit" })
       if (!response.ok || response.redirected || response.type !== "basic" || response.status !== 200) continue
+      const length = Number(response.headers.get("Content-Length"))
+      if (length && used + length > MAX_AUDIO_BYTES) {
+        if (response.body) response.body.cancel().catch(() => {})
+        return
+      }
       body = await response.blob()
     } catch (error) {
       return // Offline or dropped: try again next time a lesson is opened.
@@ -299,6 +335,7 @@ async function fillAudio(started) {
       if (!current.includes(path)) return true
       const audio = await caches.open(AUDIO)
       const kept = await readAudioIndex(audio)
+      if (path in kept) return true
       // Make room by dropping recordings of lessons opened longer ago than
       // this one; if that isn't enough, this one isn't kept.
       const rank = (p) => { const i = current.indexOf(p); return i < 0 ? Infinity : i }
@@ -351,6 +388,10 @@ function rangeResponse(blob, range, type) {
   } else {
     start = Number(match[1])
     end = match[2] === "" ? size - 1 : Math.min(Number(match[2]), size - 1)
+  }
+  if (match[1] !== "" && match[2] !== "" && Number(match[1]) > Number(match[2])) {
+    // An invalid range is ignored: the whole clip.
+    return new Response(blob, { status: 200, headers: { ...headers, "Content-Length": String(size) } })
   }
   if (start >= size || start > end) {
     return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${size}` } })

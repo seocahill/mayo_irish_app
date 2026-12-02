@@ -132,11 +132,16 @@ class PwaTest < ActionDispatch::IntegrationTest
     assert_includes js, "const MAX_AUDIO_BYTES = 25 * 1024 * 1024"
     assert_includes js, "const MAX_AUDIO_CLIPS = 300"
     # The lesson's recordings are listed with the saved page and fetched after it.
-    assert_includes js, "audio: lessonAudio(html)"
+    assert_includes js, "const audio = lessonAudio(html)"
+    assert_includes js, "audio_complete: audio.complete"
     assert_includes js, "savePage(path, response.clone(), started).then(() => fillAudio(started))"
     # Downloads are dropped when a sign-out came first, and are made without cookies.
-    assert_match(/async function fillAudio[\s\S]*if \(started !== generation\) return false/, js)
-    assert_match(/async function fillAudio[\s\S]*credentials: "omit"/, js)
+    assert_includes js, "const stored = await queuePages(async () => {\n      if (started !== generation) return false"
+    assert_includes js, 'response = await fetch(path, { credentials: "omit" })'
+    # One fill at a time, nothing on Data Saver, and a clip already kept is not counted twice.
+    assert_includes js, "if (filling) { fillAgain = true; return filling }"
+    assert_includes js, "self.navigator.connection.saveData"
+    assert_includes js, "if (path in kept) return true"
     # Signing out forgets the recordings along with the pages.
     assert_includes js, "Promise.all([ caches.delete(PAGES), caches.delete(AUDIO) ])"
     # Recordings of lessons no longer saved are dropped with them.
@@ -144,7 +149,7 @@ class PwaTest < ActionDispatch::IntegrationTest
     # Byte ranges, which audio elements ask for, are answered from the kept copy.
     assert_includes js, "status: 206"
     assert_includes js, 'status: 416'
-    assert_includes js, "event.respondWith(savedAudio(request).then((hit) => hit || fetch(request)))"
+    assert_includes js, "event.respondWith(savedAudio(request).catch(() => null).then((hit) => hit || fetch(request)))"
   end
 
   test "the audio path pattern matches the word recording addresses lesson pages use" do
@@ -169,6 +174,7 @@ class PwaTest < ActionDispatch::IntegrationTest
     get offline_path
 
     assert_includes response.body, 'caches.open("gmh-audio")'
+    assert_includes response.body, "lesson.audio_complete === true"
     assert_includes response.body, '"with audio"'
     assert_select "section#saved-lessons p", text: /with audio/
   end
