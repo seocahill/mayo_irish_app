@@ -7,7 +7,7 @@ class SpokenTime
     @days = user.speaking_days
   end
 
-  def minutes = in_minutes(@turns.sum(:spoken_seconds) + @days.sum(:seconds))
+  def minutes = @minutes ||= in_minutes(@turns.sum(:spoken_seconds) + @days.sum(:seconds))
 
   def minutes_this_week
     starts = Time.current.beginning_of_week

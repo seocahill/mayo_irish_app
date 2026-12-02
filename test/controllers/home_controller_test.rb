@@ -127,14 +127,16 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     sign_in_as(users(:two))
     get root_path
 
-    assert_select "li", text: /Spoken Irish for 5 minutes, to the tutor and recording yourself.*next: 15 minutes/m
+    assert_select "li", text: /You've spoken Irish for 5 minutes, with the tutor or recording yourself.*next: 15 minutes/m do
+      assert_select "a[href=?]", lessons_path, text: "next: 15 minutes"
+    end
   end
 
   test "a learner who hasn't spoken yet sees where speaking time starts" do
     sign_in_as(users(:two))
     get root_path
 
-    assert_select "li", text: /Speaking time starts when you record yourself or answer the tutor aloud/
+    assert_select "li", text: /Minutes you speak, to the tutor or recording yourself, count here/
   end
 
   test "shows the phrases from Mayo speakers the learner made out, and links to their listening" do

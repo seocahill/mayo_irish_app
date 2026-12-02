@@ -1,8 +1,9 @@
 # Honest markers of how far a learner has got, from what they have actually done:
 # words known, time spent listening, sentences made out, whole conversations
-# followed, speaking (the longest conversation and minutes spoken in all), grammar used, exercises known, noun forms and genders known. Each
-# strand is a short ladder; a learner sees the last step they reached and the
-# next one, never points or streaks.
+# followed, speaking (the longest conversation and minutes spoken in all),
+# grammar used, exercises known, noun forms and genders known. Each strand is a
+# short ladder; a learner sees the last step they reached and the next one,
+# never points or streaks.
 class Milestones
   WORD_STEPS = [ 10, 25, 50, 100, 250, 500, 1000 ].freeze
   LISTENING_MINUTE_STEPS = [ 5, 15, 30, 60, 180, 600 ].freeze

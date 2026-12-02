@@ -316,6 +316,8 @@ class MilestonesTest < ActiveSupport::TestCase
 
   test "other learners' speaking is not counted" do
     20.times { SpeakingDay.add(users(:admin), 30, on: Date.new(2026, 11, 1)) }
+    chat = users(:admin).chat_sessions.create!(lesson: lessons(:one), kind: :conversation)
+    20.times { chat.chat_messages.create!(role: "user", content: "x", spoken_seconds: 30) }
 
     assert_equal 0, Milestones.new(@user, known_words: 0).strands.find { |s| s.key == :speaking }.value
   end
