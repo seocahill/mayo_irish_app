@@ -16,7 +16,8 @@ class HomeController < ApplicationController
     @answers_this_week = week_logs.count
     @correct_this_week = week_logs.where(correct: true).count
     @course_words = @daily_path.course_words
-    @milestones = Milestones.new(current_user, known_words: @daily_path.known_words, listening_minutes: @listening_minutes)
+    @milestones = Milestones.new(current_user, known_words: @daily_path.known_words, listening_minutes: @listening_minutes,
+                                                spoken_minutes: @spoken_time.minutes)
   end
 
   private

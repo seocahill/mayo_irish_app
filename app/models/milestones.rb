@@ -1,6 +1,6 @@
 # Honest markers of how far a learner has got, from what they have actually done:
 # words known, time spent listening, sentences made out, whole conversations
-# followed, speaking, grammar used, exercises known, noun forms and genders known. Each
+# followed, speaking (the longest conversation and minutes spoken in all), grammar used, exercises known, noun forms and genders known. Each
 # strand is a short ladder; a learner sees the last step they reached and the
 # next one, never points or streaks.
 class Milestones
@@ -17,6 +17,9 @@ class Milestones
   FOLLOWED_RECORDING_STEPS = [ 1, 3, 5, 10, 25, 50 ].freeze
   # The longest single conversation, in minutes of the learner's own speech.
   CONVERSATION_MINUTE_STEPS = [ 1, 3, 5, 10, 20 ].freeze
+  # Minutes of Irish spoken in all (SpokenTime): spoken tutor turns plus time
+  # recording themselves, the number Today already shows. Same steps as listening.
+  SPOKEN_MINUTE_STEPS = [ 5, 15, 30, 60, 180, 600 ].freeze
   # Lessons whose grammar the learner has shown they can use in conversation with the tutor.
   GRAMMAR_LESSON_STEPS = [ 1, 3, 5, 10, 20, 40 ].freeze
   # Exercises (answered by editors) the learner knows from the daily review:
@@ -37,10 +40,11 @@ class Milestones
     def remaining = next_step && (next_step - value)
   end
 
-  def initialize(user, known_words: nil, listening_minutes: nil)
+  def initialize(user, known_words: nil, listening_minutes: nil, spoken_minutes: nil)
     @user = user
     @known_words = known_words
     @listening_minutes = listening_minutes
+    @spoken_minutes = spoken_minutes
   end
 
   def strands
@@ -49,6 +53,7 @@ class Milestones
       strand(:understood, understood_clips, UNDERSTOOD_CLIP_STEPS),
       strand(:followed, followed_recordings, FOLLOWED_RECORDING_STEPS),
       strand(:conversation, longest_conversation_minutes, CONVERSATION_MINUTE_STEPS),
+      strand(:speaking, @spoken_minutes || SpokenTime.new(@user).minutes, SPOKEN_MINUTE_STEPS),
       strand(:grammar, grammar_lessons, GRAMMAR_LESSON_STEPS),
       (strand(:exercises, known_exercises, EXERCISE_STEPS) if exercises_offered?),
       noun_form_strand,

@@ -1044,6 +1044,10 @@ en:
         one: You know 1 plural or genitive from your review, by your own rating
         other: You know %{count} plurals and genitives from your review, by your own
           rating
+    speaking:
+      next: 'next: %{count} minutes'
+      not_yet: Speaking time starts when you record yourself or answer the tutor aloud
+      reached: Spoken Irish for %{count} minutes, to the tutor and recording yourself
     understood:
       next: 'next: %{count}'
       not_yet: Phrases you make out on listening clips count here

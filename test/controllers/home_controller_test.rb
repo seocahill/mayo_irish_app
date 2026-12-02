@@ -122,6 +122,21 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "li", text: /No spoken conversation yet/
   end
 
+  test "shows the minutes the learner has spoken as a milestone, with the next step" do
+    14.times { SpeakingDay.add(users(:two), 30) } # 7 minutes of recording yourself
+    sign_in_as(users(:two))
+    get root_path
+
+    assert_select "li", text: /Spoken Irish for 5 minutes, to the tutor and recording yourself.*next: 15 minutes/m
+  end
+
+  test "a learner who hasn't spoken yet sees where speaking time starts" do
+    sign_in_as(users(:two))
+    get root_path
+
+    assert_select "li", text: /Speaking time starts when you record yourself or answer the tutor aloud/
+  end
+
   test "shows the phrases from Mayo speakers the learner made out, and links to their listening" do
     5.times do |i|
       clip = ListeningClip.create!(vocabulary_item: vocabulary_items(:dog), abairt_entry_id: 200 + i, irish: "one madra two",

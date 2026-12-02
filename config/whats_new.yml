@@ -333,3 +333,8 @@
   title: Saved lessons keep their recordings offline
   body: The lessons kept on your phone for when you lose signal now keep their words' recordings too, so you can still hear the speaker on a train or in a dead spot. Open a lesson while you're online and it's saved, recordings and all. Lessons saved like this say "with audio" on the offline page.
   path: /lessons
+- id: 60
+  date: 2026-12-02
+  title: A milestone for minutes spoken
+  body: Your progress on Today now has a step for all the time you've spent speaking Irish, from answering the tutor aloud to recording yourself on Say it, shadowing and the word list. It counts the same minutes you already see on Today, and shows the next step plainly.
+  path: /
