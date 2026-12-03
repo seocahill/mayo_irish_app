@@ -72,15 +72,11 @@ class DialectSubstitutionTest < ActiveSupport::TestCase
     assert_match "deacair", @lesson.reload.vocabulary_notes_content.to_plain_text
   end
 
-  test "finds the other form in reading passages and lists those lessons" do
+  test "lists a lesson whose only hit is in its vocabulary notes" do
     @lesson.vocabulary_items.destroy_all
-    passage = @lesson.text_passages.create!(title: "An scoil", body: "<p>Bhí an obair deacair.</p>", position: 1)
+    @lesson.update!(vocabulary_notes_content: "<p>Bhí an obair deacair.</p>")
 
-    hit = DialectSubstitution.hits_in(@lesson).find { |h| h.place.start_with?("Reading text") }
-
-    assert_equal "Reading text: An scoil", hit.place
     assert_includes DialectSubstitution.lessons_by_pair[@pair], @lesson
-    assert_match "deacair", passage.reload.body.to_plain_text
   end
 
   test "empty vocabulary notes add no hit" do

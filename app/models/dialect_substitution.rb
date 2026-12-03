@@ -12,8 +12,8 @@ class DialectSubstitution < ApplicationRecord
   Hit = Struct.new(:substitution, :place, :text, :path, keyword_init: true)
 
   # Where the other forms appear in a lesson: its vocabulary, vocabulary notes,
-  # grammar rules, text blocks, reading passages, exercises, phrases and intro
-  # transcript. Proposals only; nothing is changed.
+  # grammar rules, text blocks, exercises, phrases (which include each sentence
+  # of the reading texts) and intro transcript. Proposals only; nothing is changed.
   def self.hits_in(lesson, substitutions = ordered.to_a)
     return [] if substitutions.empty?
 
@@ -33,8 +33,7 @@ class DialectSubstitution < ApplicationRecord
     result = substitutions.index_with { [] }
     return result if result.empty?
 
-    Lesson.ordered.includes(:vocabulary_items, :exercises, :phrases, :rich_text_vocabulary_notes_content,
-                           text_passages: :rich_text_body).each do |lesson|
+    Lesson.ordered.includes(:vocabulary_items, :exercises, :phrases, :rich_text_vocabulary_notes_content).each do |lesson|
       hits_in(lesson, substitutions).map(&:substitution).uniq.each { |s| result[s] << lesson }
     end
     result
@@ -54,10 +53,6 @@ class DialectSubstitution < ApplicationRecord
     end
     lesson.lesson_blocks.where(block_type: "text").with_rich_text_body.each do |block|
       yield "#{I18n.t('dialect_substitutions.places.text')}: #{block.caption.presence || block.id}", block.body.to_plain_text, Rails.application.routes.url_helpers.edit_lesson_block_path(block)
-    end
-    lesson.text_passages.each do |passage|
-      yield "#{I18n.t('dialect_substitutions.places.passage')}: #{passage.title.presence || passage.position}",
-            [ passage.title, passage.body&.to_plain_text ].compact.join(" "), nil
     end
     lesson.exercises.each do |e|
       yield "#{I18n.t('dialect_substitutions.places.exercise')}: #{e.number}", [ e.prompt, e.answer ].compact.join(" "), nil
