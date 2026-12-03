@@ -233,9 +233,11 @@ en:
       exercise: Exercise
       grammar: Grammar
       intro: Intro transcript
+      passage: Reading text
       phrase: Phrase
       text: Text block
       vocabulary: Vocabulary
+      vocabulary_notes: Vocabulary notes
     update:
       updated: Saved.
   dictations:
