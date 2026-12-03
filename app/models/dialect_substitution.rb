@@ -40,27 +40,32 @@ class DialectSubstitution < ApplicationRecord
   end
 
   def self.each_text(lesson)
+    routes = Rails.application.routes.url_helpers
+    on_editor = ->(anchor) { routes.edit_lesson_path(lesson, anchor: anchor) }
+    # An unsaved row (a failed save re-rendering the editor) has no id on the page.
+    on_row = ->(record) { on_editor.call(ActionView::RecordIdentifier.dom_id(record)) if record.persisted? }
     lesson.vocabulary_items.each do |v|
-      yield "#{I18n.t('dialect_substitutions.places.vocabulary')}: #{v.irish}", [ v.irish, v.plural, v.genitive, v.notes ].compact.join(" "), nil
+      yield "#{I18n.t('dialect_substitutions.places.vocabulary')}: #{v.irish}", [ v.irish, v.plural, v.genitive, v.notes ].compact.join(" "),
+            on_row.call(v)
     end
     notes = lesson.vocabulary_notes_content&.to_plain_text
     if notes.present?
-      yield I18n.t("dialect_substitutions.places.vocabulary_notes"), notes,
-            Rails.application.routes.url_helpers.edit_lesson_path(lesson, anchor: "vocabulary-notes")
+      yield I18n.t("dialect_substitutions.places.vocabulary_notes"), notes, on_editor.call("vocabulary-notes")
     end
     lesson.grammar_rules.with_rich_text_body.includes(grammar_sections: :rich_text_body).each do |rule|
-      yield "#{I18n.t('dialect_substitutions.places.grammar')}: #{rule.title}", [ rule.body.to_plain_text, *rule.grammar_sections.map { |s| s.body.to_plain_text } ].join(" "), Rails.application.routes.url_helpers.edit_grammar_rule_path(rule)
+      yield "#{I18n.t('dialect_substitutions.places.grammar')}: #{rule.title}", [ rule.body.to_plain_text, *rule.grammar_sections.map { |s| s.body.to_plain_text } ].join(" "), routes.edit_grammar_rule_path(rule)
     end
     lesson.lesson_blocks.where(block_type: "text").with_rich_text_body.each do |block|
-      yield "#{I18n.t('dialect_substitutions.places.text')}: #{block.caption.presence || block.id}", block.body.to_plain_text, Rails.application.routes.url_helpers.edit_lesson_block_path(block)
+      yield "#{I18n.t('dialect_substitutions.places.text')}: #{block.caption.presence || block.id}", block.body.to_plain_text, routes.edit_lesson_block_path(block)
     end
     lesson.exercises.each do |e|
-      yield "#{I18n.t('dialect_substitutions.places.exercise')}: #{e.number}", [ e.prompt, e.answer ].compact.join(" "), nil
+      yield "#{I18n.t('dialect_substitutions.places.exercise')}: #{e.number}", [ e.prompt, e.answer ].compact.join(" "),
+            on_row.call(e)
     end
     lesson.phrases.each do |ph|
       yield "#{I18n.t('dialect_substitutions.places.phrase')}: #{ph.irish.to_s.truncate(40)}", [ ph.irish, ph.notes ].compact.join(" "), nil
     end
-    yield I18n.t("dialect_substitutions.places.intro"), lesson.intro_video_transcript.to_s, nil
+    yield I18n.t("dialect_substitutions.places.intro"), lesson.intro_video_transcript.to_s, on_editor.call("lesson_intro_video_transcript")
   end
 
   # Prompt lines for the AI conversation: use the Mayo form, not the other.

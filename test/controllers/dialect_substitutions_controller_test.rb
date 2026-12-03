@@ -63,6 +63,22 @@ class DialectSubstitutionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form#vocabulary-notes"
   end
 
+  test "each linked hit on the lesson editor lands on an element with that id" do
+    lesson = lessons(:one)
+    item = lesson.vocabulary_items.create!(irish: "deacair", english: "difficult", gender: "m")
+    exercise = lesson.exercises.create!(number: 3, prompt: "Tá sé deacair", answer: nil)
+    lesson.update!(intro_video_transcript: "deacair")
+    DialectSubstitution.create!(other_form: "deacair", mayo_form: "doiligh")
+    sign_in_as(users(:admin))
+
+    get edit_lesson_path(lesson)
+
+    %W[vocabulary_item_#{item.id} exercise_#{exercise.id} lesson_intro_video_transcript].each do |anchor|
+      assert_select "#dialect-hits-heading ~ ul a[href=?]", edit_lesson_path(lesson, anchor: anchor)
+      assert_select "##{anchor}"
+    end
+  end
+
   test "learners and visitors are kept out" do
     get dialect_substitutions_path
     assert_redirected_to new_session_path

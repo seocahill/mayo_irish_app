@@ -84,4 +84,27 @@ class DialectSubstitutionTest < ActiveSupport::TestCase
 
     assert_not DialectSubstitution.hits_in(@lesson).any? { |h| h.place == "Vocabulary notes" }
   end
+
+  test "vocabulary, exercise and intro hits link to their place on the lesson editor" do
+    item = @lesson.vocabulary_items.find_by!(irish: "deacair")
+    exercise = @lesson.exercises.create!(number: 7, prompt: "Is deacair é", answer: nil)
+    @lesson.update!(intro_video_transcript: "Bhí sé deacair.")
+    routes = Rails.application.routes.url_helpers
+
+    paths = DialectSubstitution.hits_in(@lesson).to_h { |h| [ h.place.split(":").first, h.path ] }
+
+    assert_equal routes.edit_lesson_path(@lesson, anchor: "vocabulary_item_#{item.id}"), paths["Vocabulary"]
+    assert_equal routes.edit_lesson_path(@lesson, anchor: "exercise_#{exercise.id}"), paths["Exercise"]
+    assert_equal routes.edit_lesson_path(@lesson, anchor: "lesson_intro_video_transcript"), paths["Intro transcript"]
+  end
+
+  test "an unsaved vocabulary row gets no link, since it has no id on the page" do
+    @lesson.vocabulary_items.destroy_all
+    @lesson.vocabulary_items.build(irish: "deacair", english: "difficult")
+
+    hit = DialectSubstitution.hits_in(@lesson).find { |h| h.place.start_with?("Vocabulary") }
+
+    assert hit
+    assert_nil hit.path
+  end
 end
