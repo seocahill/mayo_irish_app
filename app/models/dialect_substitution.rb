@@ -42,9 +42,11 @@ class DialectSubstitution < ApplicationRecord
   def self.each_text(lesson)
     routes = Rails.application.routes.url_helpers
     on_editor = ->(anchor) { routes.edit_lesson_path(lesson, anchor: anchor) }
+    # An unsaved row (a failed save re-rendering the editor) has no id on the page.
+    on_row = ->(record) { on_editor.call(ActionView::RecordIdentifier.dom_id(record)) if record.persisted? }
     lesson.vocabulary_items.each do |v|
       yield "#{I18n.t('dialect_substitutions.places.vocabulary')}: #{v.irish}", [ v.irish, v.plural, v.genitive, v.notes ].compact.join(" "),
-            on_editor.call(ActionView::RecordIdentifier.dom_id(v))
+            on_row.call(v)
     end
     notes = lesson.vocabulary_notes_content&.to_plain_text
     if notes.present?
@@ -58,7 +60,7 @@ class DialectSubstitution < ApplicationRecord
     end
     lesson.exercises.each do |e|
       yield "#{I18n.t('dialect_substitutions.places.exercise')}: #{e.number}", [ e.prompt, e.answer ].compact.join(" "),
-            on_editor.call(ActionView::RecordIdentifier.dom_id(e))
+            on_row.call(e)
     end
     lesson.phrases.each do |ph|
       yield "#{I18n.t('dialect_substitutions.places.phrase')}: #{ph.irish.to_s.truncate(40)}", [ ph.irish, ph.notes ].compact.join(" "), nil

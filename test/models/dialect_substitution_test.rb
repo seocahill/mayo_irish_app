@@ -97,4 +97,14 @@ class DialectSubstitutionTest < ActiveSupport::TestCase
     assert_equal routes.edit_lesson_path(@lesson, anchor: "exercise_#{exercise.id}"), paths["Exercise"]
     assert_equal routes.edit_lesson_path(@lesson, anchor: "lesson_intro_video_transcript"), paths["Intro transcript"]
   end
+
+  test "an unsaved vocabulary row gets no link, since it has no id on the page" do
+    @lesson.vocabulary_items.destroy_all
+    @lesson.vocabulary_items.build(irish: "deacair", english: "difficult")
+
+    hit = DialectSubstitution.hits_in(@lesson).find { |h| h.place.start_with?("Vocabulary") }
+
+    assert hit
+    assert_nil hit.path
+  end
 end
