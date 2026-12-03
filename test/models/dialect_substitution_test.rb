@@ -61,4 +61,27 @@ class DialectSubstitutionTest < ActiveSupport::TestCase
     assert places.any? { |p| p.start_with?("Exercise") }
     assert places.any? { |p| p.start_with?("Phrase") }
   end
+
+  test "finds the other form in the lesson's vocabulary notes, linking to them" do
+    @lesson.update!(vocabulary_notes_content: "<p>Ná habair <em>deacair</em> anseo.</p>")
+
+    hit = DialectSubstitution.hits_in(@lesson).find { |h| h.place == "Vocabulary notes" }
+
+    assert hit
+    assert_equal Rails.application.routes.url_helpers.edit_lesson_path(@lesson, anchor: "vocabulary-notes"), hit.path
+    assert_match "deacair", @lesson.reload.vocabulary_notes_content.to_plain_text
+  end
+
+  test "lists a lesson whose only hit is in its vocabulary notes" do
+    @lesson.vocabulary_items.destroy_all
+    @lesson.update!(vocabulary_notes_content: "<p>Bhí an obair deacair.</p>")
+
+    assert_includes DialectSubstitution.lessons_by_pair[@pair], @lesson
+  end
+
+  test "empty vocabulary notes add no hit" do
+    @lesson.update!(vocabulary_notes_content: "")
+
+    assert_not DialectSubstitution.hits_in(@lesson).any? { |h| h.place == "Vocabulary notes" }
+  end
 end

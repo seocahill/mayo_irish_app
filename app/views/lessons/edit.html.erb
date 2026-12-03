@@ -114,7 +114,7 @@
     </div>
 
     <%# Vocab notes %>
-    <%= form_with model: @lesson, class: "bg-surface rounded-sm border border-line overflow-hidden" do |f| %>
+    <%= form_with model: @lesson, id: "vocabulary-notes", class: "scroll-mt-4 bg-surface rounded-sm border border-line overflow-hidden" do |f| %>
       <div class="px-6 py-4 border-b border-line">
         <h3 class="font-semibold text-ink"><%= t(".vocabulary_notes") %></h3>
       </div>

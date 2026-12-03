@@ -51,6 +51,18 @@ class DialectSubstitutionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#dialect-hits-heading"
   end
 
+  test "a hit in the vocabulary notes links to the notes on the lesson editor" do
+    lesson = lessons(:one)
+    lesson.update!(vocabulary_notes_content: "<p>deacair</p>")
+    DialectSubstitution.create!(other_form: "deacair", mayo_form: "doiligh")
+    sign_in_as(users(:admin))
+
+    get edit_lesson_path(lesson)
+
+    assert_select "a[href=?]", edit_lesson_path(lesson, anchor: "vocabulary-notes")
+    assert_select "form#vocabulary-notes"
+  end
+
   test "learners and visitors are kept out" do
     get dialect_substitutions_path
     assert_redirected_to new_session_path

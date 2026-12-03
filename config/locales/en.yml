@@ -236,6 +236,7 @@ en:
       phrase: Phrase
       text: Text block
       vocabulary: Vocabulary
+      vocabulary_notes: Vocabulary notes
     update:
       updated: Saved.
   dictations:

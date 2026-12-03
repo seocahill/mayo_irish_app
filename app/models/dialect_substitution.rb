@@ -11,8 +11,9 @@ class DialectSubstitution < ApplicationRecord
 
   Hit = Struct.new(:substitution, :place, :text, :path, keyword_init: true)
 
-  # Where the other forms appear in a lesson: its vocabulary, grammar rules,
-  # text blocks, exercises, phrases and intro transcript. Proposals only; nothing is changed.
+  # Where the other forms appear in a lesson: its vocabulary, vocabulary notes,
+  # grammar rules, text blocks, exercises, phrases (which include each sentence
+  # of the reading texts) and intro transcript. Proposals only; nothing is changed.
   def self.hits_in(lesson, substitutions = ordered.to_a)
     return [] if substitutions.empty?
 
@@ -32,7 +33,7 @@ class DialectSubstitution < ApplicationRecord
     result = substitutions.index_with { [] }
     return result if result.empty?
 
-    Lesson.ordered.includes(:vocabulary_items, :exercises, :phrases).each do |lesson|
+    Lesson.ordered.includes(:vocabulary_items, :exercises, :phrases, :rich_text_vocabulary_notes_content).each do |lesson|
       hits_in(lesson, substitutions).map(&:substitution).uniq.each { |s| result[s] << lesson }
     end
     result
@@ -41,6 +42,11 @@ class DialectSubstitution < ApplicationRecord
   def self.each_text(lesson)
     lesson.vocabulary_items.each do |v|
       yield "#{I18n.t('dialect_substitutions.places.vocabulary')}: #{v.irish}", [ v.irish, v.plural, v.genitive, v.notes ].compact.join(" "), nil
+    end
+    notes = lesson.vocabulary_notes_content&.to_plain_text
+    if notes.present?
+      yield I18n.t("dialect_substitutions.places.vocabulary_notes"), notes,
+            Rails.application.routes.url_helpers.edit_lesson_path(lesson, anchor: "vocabulary-notes")
     end
     lesson.grammar_rules.with_rich_text_body.includes(grammar_sections: :rich_text_body).each do |rule|
       yield "#{I18n.t('dialect_substitutions.places.grammar')}: #{rule.title}", [ rule.body.to_plain_text, *rule.grammar_sections.map { |s| s.body.to_plain_text } ].join(" "), Rails.application.routes.url_helpers.edit_grammar_rule_path(rule)
