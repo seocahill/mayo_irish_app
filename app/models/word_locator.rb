@@ -1,8 +1,8 @@
 # Where a word is taught, heard and practised in the course: the vocabulary
 # items that match it, with their recordings, listening clips and review
 # questions, the lessons that use it in a phrase or exercise, and the grammar
-# rules that mention it. Read-only;
-# shared by the "Where is it taught" page and the where_is_taught MCP tool.
+# rules that mention it. Read-only; shared by the "Where is it taught" page
+# and the where_is_taught MCP tool.
 class WordLocator
   LIMIT = 10
   MIN_LENGTH = 2
@@ -78,7 +78,9 @@ class WordLocator
   end
 
   # Matched in the search index, which holds each rule's and section's text as
-  # plain text (so markup in the rich text can't match or split a word).
+  # plain text (so markup in the rich text can't match or split a word). Only
+  # the body is matched: it starts with the rule's title or the section's label,
+  # and a section's index title can still carry its rule's old title.
   def all_grammar_rules
     return [] unless valid?
 
@@ -94,10 +96,9 @@ class WordLocator
   def grammar_index_hits
     return {} unless SearchIndex.table_exists?
 
-    sql = ApplicationRecord.sanitize_sql_array([ <<~SQL, like, like ])
+    sql = ApplicationRecord.sanitize_sql_array([ <<~SQL, like ])
       SELECT record_type, record_id FROM search_documents
-      WHERE record_type IN ('GrammarRule', 'GrammarSection')
-        AND (title LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\')
+      WHERE record_type IN ('GrammarRule', 'GrammarSection') AND body LIKE ? ESCAPE '\\'
     SQL
     ApplicationRecord.connection.select_rows(sql).group_by(&:first).transform_values { |rows| rows.map { |row| row.last.to_i } }
   end

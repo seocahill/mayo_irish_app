@@ -46,6 +46,21 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
     assert_select "#grammar-rule-#{rule.id}"
   end
 
+  test "marks a rule in a draft lesson and says when only the first rules are shown" do
+    sign_in_as(users(:admin))
+    draft = Lesson.create!(number: 900, title: "Draft lesson", published: false)
+    rule = GrammarRule.create!(lesson: draft, number: 1, position: 1, title: "Verb class draft")
+    WordLocator::LIMIT.times { |i| GrammarRule.create!(lesson: lessons(:one), number: 10 + i, position: 10 + i, title: "Verb class #{i}") }
+
+    get where_taught_path(q: "verb class")
+
+    assert_select "#where-taught-grammar-rules li", WordLocator::LIMIT
+    assert_select "#where-taught-grammar-rules-more"
+
+    get where_taught_path(q: "verb class draft")
+    assert_select "#where-taught-rule-#{rule.id} .chip", text: "Draft"
+  end
+
   test "an empty page shows only the form, a short or unmatched word says so" do
     sign_in_as(users(:admin))
 
