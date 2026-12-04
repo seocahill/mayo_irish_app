@@ -40,11 +40,16 @@ class Mcp::WhereIsTaughtTest < ActiveSupport::TestCase
   end
 
   test "lists clips that say the word, with the word each was found for" do
-    ListeningClip.create!(vocabulary_item: vocabulary_items(:dog), abairt_entry_id: 1, irish: "tá an madra mór", english: "the dog is big",
-                          audio_url: "https://clips.test/1", word_count: 4, speaker_name: "Máire")
+    listed = ListeningClip.create!(vocabulary_item: vocabulary_items(:dog), abairt_entry_id: 1, irish: "tá an madra mór", english: "the dog is big",
+                                   audio_url: "https://clips.test/1", word_count: 4, speaker_name: "Máire")
     clip = call("mór").last["heard_in_clips"].sole
-    assert_equal({ "irish" => "tá an madra mór", "english" => "the dog is big", "speaker" => "Máire", "hidden" => false,
+    assert_equal({ "id" => listed.id, "audio_url" => "https://clips.test/1", "irish" => "tá an madra mór", "english" => "the dog is big", "speaker" => "Máire", "hidden" => false,
                    "found_for" => { "irish" => "madra", "lesson" => { "number" => 1, "title" => lessons(:one).title } } }, clip)
+
+    ListeningClip.create!(vocabulary_item: vocabulary_items(:dog), abairt_entry_id: 2, irish: "an madra beag", english: "the small dog",
+                          audio_url: "http://insecure.test/2", word_count: 3, status: "hidden")
+    hidden = call("beag").last["heard_in_clips"].sole
+    assert_equal [ true, nil, nil ], hidden.values_at("hidden", "speaker", "audio_url")
   end
 
   test "rejects blank input and treats wildcards literally" do

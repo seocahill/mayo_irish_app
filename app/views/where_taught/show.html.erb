@@ -66,6 +66,7 @@
               <p class="mt-1 text-xs text-muted flex flex-wrap gap-x-3 gap-y-1">
                 <% if clip.speaker_name.present? %><span><%= clip.speaker_name %></span><% end %>
                 <span><%= t(".found_for_html", word: tag.span(item.irish, lang: "ga", class: "text-ink"), lesson: link_to(item.lesson.display_title, lesson_path(item.lesson), class: "underline")) %></span>
+                <% unless item.lesson.published? %><span class="chip text-[10px]"><%= t(".draft") %></span><% end %>
               </p>
             </li>
           <% end %>

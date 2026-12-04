@@ -43,7 +43,8 @@ module Mcp
       private_class_method :describe
 
       def self.clip_json(clip)
-        { irish: clip.irish, english: clip.english, speaker: clip.speaker_name, hidden: clip.hidden?,
+        { id: clip.id, irish: clip.irish, english: clip.english, speaker: clip.speaker_name, hidden: clip.hidden?,
+          audio_url: (clip.audio_url if clip.audio_url.to_s.start_with?("https://")),
           found_for: { irish: clip.vocabulary_item.irish, lesson: lesson_json(clip.vocabulary_item.lesson) } }
       end
       private_class_method :clip_json
