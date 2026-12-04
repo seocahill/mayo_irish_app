@@ -86,4 +86,37 @@ class WordLocatorTest < ActiveSupport::TestCase
     assert locator.more_clips?
     assert_empty WordLocator.new("%_").clips
   end
+
+  def lesson(number) = Lesson.create!(number: number, title: "Lesson #{number}", position: number)
+
+  test "finds lessons whose reading texts, blocks, introduction or vocabulary notes use the word, in lesson order" do
+    by_passage = lesson(901).tap { |l| l.text_passages.create!(title: "Scéal", body: "<p>Bhí an <b>madra</b> ag rith.</p>") }
+    by_block = lesson(902).tap { |l| l.lesson_blocks.create!(block_type: "text", position: 1, body: "<p>madra</p>") }
+    by_intro = lesson(903).tap { |l| l.update!(intro_video_transcript: "Today: madra and more") }
+    by_notes = lesson(904).tap { |l| l.update!(vocabulary_notes_content: "<p>Note on <em>madra</em></p>") }
+    both = lesson(905).tap { |l| l.update!(intro_video_transcript: "madra"); l.text_passages.create!(title: "T", body: "<p>madra</p>") }
+
+    assert_equal [ by_passage, by_block, by_intro, by_notes, both ], WordLocator.new("madra").text_lessons
+    assert_empty WordLocator.new("<b>").text_lessons
+    assert_empty WordLocator.new("em>").text_lessons
+  end
+
+  test "a lesson's hidden book text, title and grammar don't count as its text" do
+    hidden = lesson(906)
+    hidden.update_columns(grammar: "scáthán in the raw book text", texts: "scáthán", content_html: "<p>scáthán</p>")
+    hidden.update!(title: "Scáthán lesson")
+    GrammarRule.create!(lesson: hidden, number: 1, position: 1, title: "scáthán rule")
+
+    assert_empty WordLocator.new("scáthán").text_lessons
+    assert_empty WordLocator.new("Scáthán lesson").text_lessons
+  end
+
+  test "says when there are more lessons with the word in their text" do
+    (WordLocator::LIMIT + 1).times do |i|
+      Lesson.create!(number: 800 + i, title: "Extra #{i}", position: 800 + i).text_passages.create!(title: "T", body: "<p>scáthán</p>")
+    end
+    locator = WordLocator.new("scáthán")
+    assert_equal WordLocator::LIMIT, locator.text_lessons.size
+    assert locator.more_text_lessons?
+  end
 end

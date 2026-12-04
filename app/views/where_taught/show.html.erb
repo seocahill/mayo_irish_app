@@ -51,6 +51,11 @@
       <%= render "where_taught/lessons", lessons: @locator.exercise_lessons, more: @locator.more_exercise_lessons?, id: "where-taught-exercise-lessons" %>
     </section>
 
+    <section aria-labelledby="where-taught-texts">
+      <h2 id="where-taught-texts" class="eyebrow mb-3"><%= t(".texts_heading") %></h2>
+      <%= render "where_taught/lessons", lessons: @locator.text_lessons, more: @locator.more_text_lessons?, id: "where-taught-text-lessons" %>
+    </section>
+
     <section aria-labelledby="where-taught-clips">
       <h2 id="where-taught-clips" class="eyebrow mb-3"><%= t(".clips_heading") %></h2>
       <% if @locator.clips.empty? %>
