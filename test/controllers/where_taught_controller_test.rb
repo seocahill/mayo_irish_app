@@ -92,6 +92,15 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "lists the lessons whose texts use the word" do
+    sign_in_as(users(:admin))
+    lessons(:one).text_passages.create!(title: "Scéal", body: "<p>Bhí an madra ag rith.</p>")
+
+    get where_taught_path(q: "ag rith")
+
+    assert_select "#where-taught-text-lessons a[href='#{lesson_path(lessons(:one))}']"
+  end
+
   test "an empty page shows only the form, a short or unmatched word says so" do
     sign_in_as(users(:admin))
 
@@ -108,6 +117,7 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
     assert_select "#where-taught-phrase-lessons", text: "None."
     assert_select "#where-taught-grammar-rules", text: "None."
     assert_select "#where-taught-clip-list", text: "None."
+    assert_select "#where-taught-text-lessons", text: "None."
   end
 
   test "looking up writes nothing" do

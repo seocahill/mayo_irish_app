@@ -1,7 +1,8 @@
 # Where a word is taught, heard and practised in the course: the vocabulary
 # items that match it, with their recordings, listening clips and review
-# questions, the lessons that use it in a phrase or exercise, the grammar
-# rules that mention it, and the Mayo speakers' listening clips that say it.
+# questions, the lessons that use it in a phrase, an exercise or their own
+# text, the grammar rules that mention it, and the Mayo speakers' listening
+# clips that say it.
 # Read-only; shared by the "Where is it taught" page and the where_is_taught
 # MCP tool.
 class WordLocator
@@ -67,8 +68,15 @@ class WordLocator
     all_clips.first(LIMIT)
   end
 
+  # Lessons whose own text uses the term: the reading texts, content blocks,
+  # introduction (the video transcript) and vocabulary notes.
+  def text_lessons
+    all_text_lessons.first(LIMIT)
+  end
+
   def more_phrase_lessons? = all_phrase_lessons.size > LIMIT
   def more_exercise_lessons? = all_exercise_lessons.size > LIMIT
+  def more_text_lessons? = all_text_lessons.size > LIMIT
   def more_grammar_rules? = all_grammar_rules.size > LIMIT
   def more_clips? = all_clips.size > LIMIT
 
@@ -84,6 +92,32 @@ class WordLocator
     return [] unless valid?
 
     @all_exercise_lessons ||= lessons_for(Exercise.where("prompt LIKE :q ESCAPE '\\' OR answer LIKE :q ESCAPE '\\'", q: like).distinct.pluck(:lesson_id))
+  end
+
+  # Reading texts and content blocks are matched on the search index's plain
+  # text, like the grammar below. A lesson's own index entry isn't used: it
+  # also holds the book's raw OCR columns and an import note, which learners
+  # never see. Its introduction and vocabulary notes are matched directly.
+  def all_text_lessons
+    return [] unless valid?
+
+    @all_text_lessons ||= begin
+      hits = index_hits(%w[TextPassage LessonBlock])
+      lessons_for(lesson_ids_of(TextPassage, hits["TextPassage"]) + lesson_ids_of(LessonBlock, hits["LessonBlock"]) +
+                  Lesson.where("intro_video_transcript LIKE ? ESCAPE '\\'", like).pluck(:id) + notes_lesson_ids)
+    end
+  end
+
+  def lesson_ids_of(model, ids)
+    ids.present? ? model.where(id: ids).pluck(:lesson_id) : []
+  end
+
+  # Vocabulary notes are rich text: narrowed in SQL, then checked against the
+  # plain text so markup can't match.
+  def notes_lesson_ids
+    ActionText::RichText.where(record_type: "Lesson", name: "vocabulary_notes_content")
+                        .where("body LIKE ? ESCAPE '\\'", like)
+                        .select { |text| text.to_plain_text.downcase.include?(term.downcase) }.map(&:record_id)
   end
 
   def all_clips
@@ -102,7 +136,7 @@ class WordLocator
     return [] unless valid?
 
     @all_grammar_rules ||= begin
-      hits = grammar_index_hits
+      hits = index_hits(%w[GrammarRule GrammarSection])
       rule_ids = hits.fetch("GrammarRule", []) +
                  GrammarSection.where(id: hits.fetch("GrammarSection", [])).pluck(:grammar_rule_id)
       GrammarRule.joins(:lesson).includes(:lesson).where(id: rule_ids.uniq)
@@ -110,12 +144,14 @@ class WordLocator
     end
   end
 
-  def grammar_index_hits
+  # The ids of the records of these types whose indexed text contains the
+  # term, by type.
+  def index_hits(types)
     return {} unless SearchIndex.table_exists?
 
-    sql = ApplicationRecord.sanitize_sql_array([ <<~SQL, like ])
+    sql = ApplicationRecord.sanitize_sql_array([ <<~SQL, types, like ])
       SELECT record_type, record_id FROM search_documents
-      WHERE record_type IN ('GrammarRule', 'GrammarSection') AND body LIKE ? ESCAPE '\\'
+      WHERE record_type IN (?) AND body LIKE ? ESCAPE '\\'
     SQL
     ApplicationRecord.connection.select_rows(sql).group_by(&:first).transform_values { |rows| rows.map { |row| row.last.to_i } }
   end

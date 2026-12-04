@@ -52,6 +52,11 @@ class Mcp::WhereIsTaughtTest < ActiveSupport::TestCase
     assert_equal [ true, nil, nil ], hidden.values_at("hidden", "speaker", "audio_url")
   end
 
+  test "lists lessons whose texts use the word" do
+    lessons(:one).text_passages.create!(title: "Scéal", body: "<p>Bhí an madra ag rith.</p>")
+    assert_equal [ 1 ], call("ag rith").last["used_in_texts"].map { |l| l["number"] }
+  end
+
   test "rejects blank input and treats wildcards literally" do
     assert call("").first.error?
     _, data = call("%%")
