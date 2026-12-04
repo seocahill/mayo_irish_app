@@ -32,6 +32,35 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
     assert_select "#where-taught-exercise-lessons a[href='#{lesson_path(lesson)}']"
   end
 
+  test "lists the grammar rules that mention the word, linking to the rule in its lesson" do
+    sign_in_as(users(:admin))
+    rule = GrammarRule.create!(lesson: lessons(:one), number: 2, position: 2, title: "Possessives", body: "<p>mo mhadra</p>")
+
+    get where_taught_path(q: "mhadra")
+
+    assert_select "#where-taught-rule-#{rule.id}" do
+      assert_select "a[href='#{lesson_path(lessons(:one), anchor: "grammar-rule-#{rule.id}")}']", text: "Possessives"
+    end
+
+    get lesson_path(lessons(:one))
+    assert_select "#grammar-rule-#{rule.id}"
+  end
+
+  test "marks a rule in a draft lesson and says when only the first rules are shown" do
+    sign_in_as(users(:admin))
+    draft = Lesson.create!(number: 900, title: "Draft lesson", published: false)
+    rule = GrammarRule.create!(lesson: draft, number: 1, position: 1, title: "Verb class draft")
+    WordLocator::LIMIT.times { |i| GrammarRule.create!(lesson: lessons(:one), number: 10 + i, position: 10 + i, title: "Verb class #{i}") }
+
+    get where_taught_path(q: "verb class")
+
+    assert_select "#where-taught-grammar-rules li", WordLocator::LIMIT
+    assert_select "#where-taught-grammar-rules-more"
+
+    get where_taught_path(q: "verb class draft")
+    assert_select "#where-taught-rule-#{rule.id} .chip", text: "Draft"
+  end
+
   test "an empty page shows only the form, a short or unmatched word says so" do
     sign_in_as(users(:admin))
 
@@ -46,6 +75,7 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
     get where_taught_path(q: "zzqx")
     assert_select "#where-taught-none"
     assert_select "#where-taught-phrase-lessons", text: "None."
+    assert_select "#where-taught-grammar-rules", text: "None."
   end
 
   test "looking up writes nothing" do

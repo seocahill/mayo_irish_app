@@ -8,7 +8,7 @@ module Mcp
       description "Find where a word is taught, heard and reviewed. Give an Irish or English word; " \
                   "returns each matching vocabulary item with its lesson, whether it has a recording, " \
                   "how many Abairt listening clips and quiz questions use it, and which lessons " \
-                  "use it in a phrase or exercise. Shows up to #{LIMIT} matches (substring, case-insensitive for plain letters). Returns the course's own text only."
+                  "use it in a phrase or exercise, and the grammar rules whose title, text or section labels mention it. Shows up to #{LIMIT} matches (substring, case-insensitive for plain letters). Returns the course's own text only."
       annotations(
         title: "Where is it taught",
         read_only_hint: true,
@@ -25,7 +25,8 @@ module Mcp
 
         json_response(word: locator.term, matches: locator.matches.map { |m| describe(m) },
                       used_in_phrases: locator.phrase_lessons.map { |l| lesson_json(l) },
-                      used_in_exercises: locator.exercise_lessons.map { |l| lesson_json(l) })
+                      used_in_exercises: locator.exercise_lessons.map { |l| lesson_json(l) },
+                      grammar_rules: locator.grammar_rules.map { |r| { title: r.title, lesson: lesson_json(r.lesson) } })
       end
 
       def self.describe(match)
