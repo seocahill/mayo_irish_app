@@ -32,6 +32,20 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
     assert_select "#where-taught-exercise-lessons a[href='#{lesson_path(lesson)}']"
   end
 
+  test "lists the grammar rules that mention the word, linking to the rule in its lesson" do
+    sign_in_as(users(:admin))
+    rule = GrammarRule.create!(lesson: lessons(:one), number: 2, position: 2, title: "Possessives", body: "<p>mo mhadra</p>")
+
+    get where_taught_path(q: "mhadra")
+
+    assert_select "#where-taught-rule-#{rule.id}" do
+      assert_select "a[href='#{lesson_path(lessons(:one), anchor: "grammar-rule-#{rule.id}")}']", text: "Possessives"
+    end
+
+    get lesson_path(lessons(:one))
+    assert_select "#grammar-rule-#{rule.id}"
+  end
+
   test "an empty page shows only the form, a short or unmatched word says so" do
     sign_in_as(users(:admin))
 
@@ -46,6 +60,7 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
     get where_taught_path(q: "zzqx")
     assert_select "#where-taught-none"
     assert_select "#where-taught-phrase-lessons", text: "None."
+    assert_select "#where-taught-grammar-rules", text: "None."
   end
 
   test "looking up writes nothing" do

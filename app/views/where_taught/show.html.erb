@@ -50,5 +50,25 @@
       <h2 id="where-taught-exercises" class="eyebrow mb-3"><%= t(".exercises_heading") %></h2>
       <%= render "where_taught/lessons", lessons: @locator.exercise_lessons, more: @locator.more_exercise_lessons?, id: "where-taught-exercise-lessons" %>
     </section>
+
+    <section aria-labelledby="where-taught-grammar">
+      <h2 id="where-taught-grammar" class="eyebrow mb-3"><%= t(".grammar_heading") %></h2>
+      <% if @locator.grammar_rules.empty? %>
+        <p class="text-sm text-muted" id="where-taught-grammar-rules"><%= t(".no_lessons") %></p>
+      <% else %>
+        <ul class="card divide-y divide-line text-sm" id="where-taught-grammar-rules">
+          <% @locator.grammar_rules.each do |rule| %>
+            <li class="flex flex-wrap items-center gap-x-2 gap-y-1 min-h-12 px-4 py-2" id="where-taught-rule-<%= rule.id %>">
+              <%= link_to rule.title, lesson_path(rule.lesson, anchor: "grammar-rule-#{rule.id}"), class: "underline" %>
+              <span class="text-muted">· <%= rule.lesson.display_title %></span>
+              <% unless rule.lesson.published? %><span class="chip text-[10px]"><%= t(".draft") %></span><% end %>
+            </li>
+          <% end %>
+        </ul>
+        <% if @locator.more_grammar_rules? %>
+          <p class="text-xs text-muted mt-2" id="where-taught-grammar-rules-more"><%= t(".first_rules_only", count: WordLocator::LIMIT) %></p>
+        <% end %>
+      <% end %>
+    </section>
   <% end %>
 </div>

@@ -32,6 +32,13 @@ class Mcp::WhereIsTaughtTest < ActiveSupport::TestCase
     assert_equal [ 1 ], call("madra").last["used_in_exercises"].map { |l| l["number"] }
   end
 
+  test "lists grammar rules that mention the word, with their lesson" do
+    GrammarRule.create!(lesson: lessons(:one), number: 2, position: 2, title: "Possessives", body: "<p>mo mhadra</p>")
+    assert_equal [ { "title" => "Possessives", "lesson" => { "number" => 1, "title" => lessons(:one).title } } ],
+                 call("mhadra").last["grammar_rules"]
+    assert_empty call("zzqx").last["grammar_rules"]
+  end
+
   test "rejects blank input and treats wildcards literally" do
     assert call("").first.error?
     _, data = call("%%")
