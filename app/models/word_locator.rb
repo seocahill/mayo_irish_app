@@ -1,8 +1,9 @@
 # Where a word is taught, heard and practised in the course: the vocabulary
 # items that match it, with their recordings, listening clips and review
-# questions, the lessons that use it in a phrase or exercise, and the grammar
-# rules that mention it. Read-only; shared by the "Where is it taught" page
-# and the where_is_taught MCP tool.
+# questions, the lessons that use it in a phrase or exercise, the grammar
+# rules that mention it, and the Mayo speakers' listening clips that say it.
+# Read-only; shared by the "Where is it taught" page and the where_is_taught
+# MCP tool.
 class WordLocator
   LIMIT = 10
   MIN_LENGTH = 2
@@ -59,9 +60,17 @@ class WordLocator
     all_grammar_rules.first(LIMIT)
   end
 
+  # Listening clips whose phrase (Irish or its English) contains the term,
+  # whichever course word they were found for, shortest first. Hidden ones are
+  # included, for the page to mark.
+  def clips
+    all_clips.first(LIMIT)
+  end
+
   def more_phrase_lessons? = all_phrase_lessons.size > LIMIT
   def more_exercise_lessons? = all_exercise_lessons.size > LIMIT
   def more_grammar_rules? = all_grammar_rules.size > LIMIT
+  def more_clips? = all_clips.size > LIMIT
 
   private
 
@@ -75,6 +84,14 @@ class WordLocator
     return [] unless valid?
 
     @all_exercise_lessons ||= lessons_for(Exercise.where("prompt LIKE :q ESCAPE '\\' OR answer LIKE :q ESCAPE '\\'", q: like).distinct.pluck(:lesson_id))
+  end
+
+  def all_clips
+    return [] unless valid?
+
+    @all_clips ||= ListeningClip.includes(vocabulary_item: :lesson)
+                                .where("listening_clips.irish LIKE :q ESCAPE '\\' OR listening_clips.english LIKE :q ESCAPE '\\'", q: like)
+                                .shortest_first.limit(LIMIT + 1).to_a
   end
 
   # Matched in the search index, which holds each rule's and section's text as

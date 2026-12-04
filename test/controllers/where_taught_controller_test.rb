@@ -61,6 +61,37 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
     assert_select "#where-taught-rule-#{rule.id} .chip", text: "Draft"
   end
 
+  test "lists the Mayo speakers' clips that say the word, with the word they were found for" do
+    sign_in_as(users(:admin))
+    clip = ListeningClip.create!(vocabulary_item: vocabulary_items(:dog), abairt_entry_id: 1, irish: "tá an madra mór", english: "the dog is big",
+                                 audio_url: "https://clips.test/1", word_count: 4, speaker_name: "Máire", status: "hidden")
+
+    get where_taught_path(q: "mór")
+
+    assert_select "#where-taught-clip-#{clip.id}" do
+      assert_select "a[href='#{listening_clip_path(clip)}'][lang=ga]", text: "tá an madra mór"
+      assert_select ".chip", text: "Hidden from learners"
+      assert_select "p", text: /Máire/
+      assert_select "span[lang=ga]", text: "madra"
+      assert_select "a[href='#{lesson_path(lessons(:one))}']"
+    end
+  end
+
+  test "a clip with no speaker, found for a word in a draft lesson" do
+    sign_in_as(users(:admin))
+    draft = Lesson.create!(number: 900, title: "Draft lesson", position: 900, published: false)
+    item = draft.vocabulary_items.create!(irish: "bord", english: "table", position: 1)
+    clip = ListeningClip.create!(vocabulary_item: item, abairt_entry_id: 2, irish: "ar an mbord mór", english: "on the big table",
+                                 audio_url: "https://clips.test/2", word_count: 4)
+
+    get where_taught_path(q: "mbord")
+
+    assert_select "#where-taught-clip-#{clip.id}" do
+      assert_select ".chip", text: "Draft"
+      assert_select "a[href='#{lesson_path(draft)}']"
+    end
+  end
+
   test "an empty page shows only the form, a short or unmatched word says so" do
     sign_in_as(users(:admin))
 
@@ -76,11 +107,12 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
     assert_select "#where-taught-none"
     assert_select "#where-taught-phrase-lessons", text: "None."
     assert_select "#where-taught-grammar-rules", text: "None."
+    assert_select "#where-taught-clip-list", text: "None."
   end
 
   test "looking up writes nothing" do
     sign_in_as(users(:admin))
-    assert_no_changes(-> { [ VocabularyItem.count, Phrase.count, QuizQuestion.count ] }) do
+    assert_no_changes(-> { [ VocabularyItem.count, Phrase.count, QuizQuestion.count, ListeningClip.count, Listen.count ] }) do
       get where_taught_path(q: "madra")
     end
   end

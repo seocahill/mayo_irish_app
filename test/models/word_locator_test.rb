@@ -63,4 +63,27 @@ class WordLocatorTest < ActiveSupport::TestCase
     assert_equal WordLocator::LIMIT, locator.grammar_rules.size
     assert locator.more_grammar_rules?
   end
+
+  def clip(irish, english: "a phrase", entry: 1, words: 3, item: vocabulary_items(:dog), **attrs)
+    ListeningClip.create!(vocabulary_item: item, abairt_entry_id: entry, irish: irish, english: english,
+                          audio_url: "https://clips.test/#{entry}", word_count: words, **attrs)
+  end
+
+  test "finds clips that say the word, whichever word they were found for, shortest first" do
+    long = clip("tá an madra mór ansin", entry: 1, words: 5)
+    short = clip("an madra beag", entry: 2, words: 3)
+    hidden = clip("is é an madra", entry: 3, words: 4, status: "hidden")
+    clip("bean an tí", entry: 4, words: 3)
+
+    assert_equal [ short, hidden, long ], WordLocator.new("madra").clips
+    assert_equal [ long ], WordLocator.new("mór").clips
+  end
+
+  test "finds clips by their English and says when there are more" do
+    (WordLocator::LIMIT + 1).times { |i| clip("abairt #{i}", english: "the big dog #{i}", entry: 10 + i) }
+    locator = WordLocator.new("BIG DOG")
+    assert_equal WordLocator::LIMIT, locator.clips.size
+    assert locator.more_clips?
+    assert_empty WordLocator.new("%_").clips
+  end
 end

@@ -1681,15 +1681,19 @@ en:
         one: 1 listening clip
         other: "%{count} listening clips"
         zero: No listening clips
+      clips_heading: Heard in clips from Mayo speakers
       draft: Draft
       edit: Edit lesson
       exercises_heading: In exercises
       eyebrow: Course tools
+      first_clips_only: Showing the first %{count} clips, shortest first.
       first_lessons_only: Showing the first %{count} lessons.
       first_only: Showing the first %{count} matches. Type more of the word to narrow
         it down.
       first_rules_only: Showing the first %{count} rules.
+      found_for_html: found for %{word} in %{lesson}
       grammar_heading: In grammar
+      hidden: Hidden from learners
       label: Word to look up
       look_up: Look up
       no_lessons: None.
@@ -1702,8 +1706,9 @@ en:
         other: "%{count} review questions"
         zero: No review questions yet
       recorded: Recorded
-      summary: Where a word is taught, heard and practised across the course, and
-        which grammar rules mention it. Matches part of a word, in Irish or English.
+      summary: Where a word is taught, heard and practised across the course, which
+        Mayo speakers' clips say it, and which grammar rules mention it. Matches part
+        of a word, in Irish or English.
       title: Where is it taught
       too_short: Type at least %{count} letters.
       words_heading: In lesson word lists
