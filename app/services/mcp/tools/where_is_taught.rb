@@ -8,7 +8,7 @@ module Mcp
       description "Find where a word is taught, heard and reviewed. Give an Irish or English word; " \
                   "returns each matching vocabulary item with its lesson, whether it has a recording, " \
                   "how many Abairt listening clips and quiz questions use it, and which lessons " \
-                  "use it in a phrase or exercise, and the grammar rules whose title, text or section labels mention it. Shows up to #{LIMIT} matches (substring, case-insensitive for plain letters). Returns the course's own text only."
+                  "use it in a phrase or exercise, the Abairt listening clips whose phrase contains it (with the course word each was found for), and the grammar rules whose title, text or section labels mention it. Shows up to #{LIMIT} matches (substring, case-insensitive for plain letters). Returns the course's own text only."
       annotations(
         title: "Where is it taught",
         read_only_hint: true,
@@ -26,6 +26,7 @@ module Mcp
         json_response(word: locator.term, matches: locator.matches.map { |m| describe(m) },
                       used_in_phrases: locator.phrase_lessons.map { |l| lesson_json(l) },
                       used_in_exercises: locator.exercise_lessons.map { |l| lesson_json(l) },
+                      heard_in_clips: locator.clips.map { |c| clip_json(c) },
                       grammar_rules: locator.grammar_rules.map { |r| { title: r.title, lesson: lesson_json(r.lesson) } })
       end
 
@@ -40,6 +41,12 @@ module Mcp
         }
       end
       private_class_method :describe
+
+      def self.clip_json(clip)
+        { irish: clip.irish, english: clip.english, speaker: clip.speaker_name, hidden: clip.hidden?,
+          found_for: { irish: clip.vocabulary_item.irish, lesson: lesson_json(clip.vocabulary_item.lesson) } }
+      end
+      private_class_method :clip_json
 
       def self.lesson_json(lesson)
         { number: lesson.number, title: lesson.title }

@@ -39,6 +39,14 @@ class Mcp::WhereIsTaughtTest < ActiveSupport::TestCase
     assert_empty call("zzqx").last["grammar_rules"]
   end
 
+  test "lists clips that say the word, with the word each was found for" do
+    ListeningClip.create!(vocabulary_item: vocabulary_items(:dog), abairt_entry_id: 1, irish: "tá an madra mór", english: "the dog is big",
+                          audio_url: "https://clips.test/1", word_count: 4, speaker_name: "Máire")
+    clip = call("mór").last["heard_in_clips"].sole
+    assert_equal({ "irish" => "tá an madra mór", "english" => "the dog is big", "speaker" => "Máire", "hidden" => false,
+                   "found_for" => { "irish" => "madra", "lesson" => { "number" => 1, "title" => lessons(:one).title } } }, clip)
+  end
+
   test "rejects blank input and treats wildcards literally" do
     assert call("").first.error?
     _, data = call("%%")
