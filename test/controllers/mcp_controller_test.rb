@@ -61,6 +61,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     post mcp_path, params: rpc("tools/list").to_json, headers: auth_headers
     assert_response :unauthorized
     assert_match "invalid_token", @response.body
+    assert_match(/Bearer resource_metadata=/, @response.headers["WWW-Authenticate"])
   end
 
   test "lists tools with a valid token" do
