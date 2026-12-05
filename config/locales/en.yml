@@ -136,6 +136,10 @@ en:
           description: The nouns whose gender learners get wrong most often in review,
             hardest first, to check against the word list.
           name: Genders learners miss
+        hard_noun_forms:
+          description: The plurals and genitives learners most often can't produce
+            in review, hardest first, to see which need more help in the lesson.
+          name: Plurals and genitives learners miss
         hard_recordings:
           description: The whole conversations from Mayo speakers learners most often
             said they couldn't follow yet.
@@ -403,6 +407,26 @@ en:
       word_list: 'Word list:'
       wrong: Got it wrong
       wrong_value: "%{misses} of %{answers} (%{percent}%)"
+  hard_noun_forms:
+    show:
+      again: Rated Again
+      again_value: "%{misses} of %{answers} (%{percent}%)"
+      draft: Draft
+      edit: Check it in the lesson editor
+      eyebrow: Course tools
+      genitive: 'Genitive in the word list:'
+      learners: Learners who rated it Again
+      lesson: Lesson
+      no_form: Removed from the word list, so it is out of the review
+      none: No plural or genitive has been rated Again often enough yet to show here.
+      plural: 'Plural in the word list:'
+      summary: Plurals and genitives that learners rated Again (couldn't produce it)
+        in the daily review over the last %{days} days, hardest first. These cards
+        are self-rated, so Again is the learner's own word. A form near the top may
+        be irregular and worth a recording, a note or a mention in the lesson, or
+        worth checking against its source. Only forms answered at least %{min} times
+        are shown. It only looks; nothing changes.
+      title: Plurals and genitives learners miss
   hard_recordings:
     show:
       add_questions: Add questions to listen for
