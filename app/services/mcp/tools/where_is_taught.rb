@@ -7,8 +7,8 @@ module Mcp
       tool_name "where_is_taught"
       description "Find where a word is taught, heard and reviewed. Give an Irish or English word; " \
                   "returns each matching vocabulary item with its lesson, whether it has a recording, " \
-                  "how many Abairt listening clips and quiz questions use it, and which lessons " \
-                  "use it in a phrase, an exercise or their own text (reading texts, content blocks, introduction transcript, vocabulary notes), the Abairt listening clips whose phrase contains it (with the course word each was found for), and the grammar rules whose title, text or section labels mention it. Shows up to #{LIMIT} matches (substring, case-insensitive for plain letters). Returns the course's own text only."
+                  "how many Abairt listening clips and quiz questions use it, how learners (not admins) are reviewing it (learners with it in their daily review, how many know it, their answers and misses on its meaning cards in all; counts only, no names), and which lessons " \
+                  "use it in a phrase, an exercise or their own text (reading texts, content blocks, introduction transcript, vocabulary notes), the Abairt listening clips whose phrase contains it (with the course word each was found for), and the grammar rules whose title, text or section labels mention it. Shows up to #{LIMIT} matches (substring, case-insensitive for plain letters). Returns the course's own text and learner counts only."
       annotations(
         title: "Where is it taught",
         read_only_hint: true,
@@ -38,7 +38,11 @@ module Mcp
           lesson: lesson_json(item.lesson),
           has_recording: match.has_recording,
           listening_clips: match.listening_clips,
-          quiz_questions: match.quiz_questions
+          quiz_questions: match.quiz_questions,
+          learners_reviewing: match.reviewing,
+          learners_who_know_it: match.known_by,
+          review_answers: match.answers,
+          review_misses: match.misses
         }
       end
       private_class_method :describe

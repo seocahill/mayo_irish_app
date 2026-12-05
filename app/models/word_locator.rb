@@ -1,15 +1,21 @@
 # Where a word is taught, heard and practised in the course: the vocabulary
 # items that match it, with their recordings, listening clips and review
-# questions, the lessons that use it in a phrase, an exercise or their own
-# text, the grammar rules that mention it, and the Mayo speakers' listening
-# clips that say it.
+# questions and how learners are reviewing them, the lessons that use it in a
+# phrase, an exercise or their own text, the grammar rules that mention it,
+# and the Mayo speakers' listening clips that say it.
 # Read-only; shared by the "Where is it taught" page and the where_is_taught
 # MCP tool.
 class WordLocator
   LIMIT = 10
   MIN_LENGTH = 2
 
-  Match = Data.define(:item, :has_recording, :listening_clips, :quiz_questions)
+  # reviewing: how many learners (approved, not admins) have the word's
+  # meaning cards in their daily review; known_by: how many know it (every
+  # meaning card known, the bar Today uses); answers and misses: all their
+  # answers on those cards ever, and how many were wrong (the all-time
+  # counters, unlike the 90-day "Words learners miss" report).
+  Match = Data.define(:item, :has_recording, :listening_clips, :quiz_questions,
+                      :reviewing, :known_by, :answers, :misses)
 
   attr_reader :term
 
@@ -33,9 +39,11 @@ class WordLocator
       ids = items.map(&:id)
       clips = ListeningClip.where(vocabulary_item_id: ids).group(:vocabulary_item_id).count
       quizzes = QuizQuestion.meaning_cards.where(source_id: ids).group(:source_id).count
+      reviews = review_stats(ids, quizzes)
       items.map do |item|
+        stats = reviews.fetch(item.id, { reviewing: 0, known_by: 0, answers: 0, misses: 0 })
         Match.new(item: item, has_recording: item.audio.attached? || item.audio_url.present?,
-                  listening_clips: clips[item.id].to_i, quiz_questions: quizzes[item.id].to_i)
+                  listening_clips: clips[item.id].to_i, quiz_questions: quizzes[item.id].to_i, **stats)
       end
     end
   end
@@ -81,6 +89,29 @@ class WordLocator
   def more_clips? = all_clips.size > LIMIT
 
   private
+
+  # Learners' reviews of these words' meaning cards, in one grouped query
+  # (a row per word and learner), summed per word. Counts only.
+  def review_stats(ids, cards_per_word)
+    known_sql = ApplicationRecord.sanitize_sql_array(
+      [ "SUM(CASE WHEN quiz_reviews.fsrs_state = ? AND quiz_reviews.stability >= ? THEN 1 ELSE 0 END)",
+        QuizReview::REVIEW_STATE, QuizReview::KNOWN_STABILITY ]
+    )
+    rows = QuizReview.joins(:quiz_question).merge(QuizQuestion.meaning_cards)
+                     .where(quiz_questions: { source_id: ids })
+                     .where(user_id: User.where(approved: true, admin: false).select(:id))
+                     .group("quiz_questions.source_id", "quiz_reviews.user_id")
+                     .pluck(Arel.sql("quiz_questions.source_id"), Arel.sql(known_sql),
+                            Arel.sql("SUM(quiz_reviews.times_correct)"), Arel.sql("SUM(quiz_reviews.times_wrong)"))
+
+    rows.each_with_object({}) do |(item_id, known, right, wrong), acc|
+      stats = acc[item_id] ||= { reviewing: 0, known_by: 0, answers: 0, misses: 0 }
+      stats[:reviewing] += 1
+      stats[:known_by] += 1 if known.to_i >= cards_per_word[item_id].to_i
+      stats[:answers] += right.to_i + wrong.to_i
+      stats[:misses] += wrong.to_i
+    end
+  end
 
   def all_phrase_lessons
     return [] unless valid?

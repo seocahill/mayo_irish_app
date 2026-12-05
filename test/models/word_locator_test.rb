@@ -12,6 +12,35 @@ class WordLocatorTest < ActiveSupport::TestCase
     assert_not match.has_recording
   end
 
+  test "says how learners are reviewing a word, counting only approved non-admins" do
+    item = vocabulary_items(:dog)
+    ga = QuizQuestion.create!(lesson: item.lesson, source: item, direction: "ga_en", prompt: "madra", answer: "dog", distractors: [])
+    en = QuizQuestion.create!(lesson: item.lesson, source: item, direction: "en_ga", prompt: "dog", answer: "madra", distractors: [])
+    plural = QuizQuestion.create!(lesson: item.lesson, source: item, direction: "plural", prompt: "madra", answer: "madraí", distractors: [])
+    known = { fsrs_state: QuizReview::REVIEW_STATE, stability: QuizReview::KNOWN_STABILITY }
+
+    # two knows both directions of the meaning: known.
+    QuizReview.create!(user: users(:two), quiz_question: ga, times_correct: 3, times_wrong: 1, **known)
+    QuizReview.create!(user: users(:two), quiz_question: en, times_correct: 2, **known)
+    # newcomer knows one direction only: reviewing, not known.
+    QuizReview.create!(user: users(:newcomer), quiz_question: ga, times_correct: 1, times_wrong: 2, **known)
+    # Plural cards, admins and unapproved users don't count.
+    QuizReview.create!(user: users(:newcomer), quiz_question: plural, times_wrong: 5)
+    QuizReview.create!(user: users(:admin), quiz_question: ga, times_wrong: 4, **known)
+    QuizReview.create!(user: users(:one), quiz_question: ga, times_wrong: 4)
+
+    match = WordLocator.new("madra").matches.sole
+    assert_equal 2, match.reviewing
+    assert_equal 1, match.known_by
+    assert_equal 9, match.answers
+    assert_equal 3, match.misses
+  end
+
+  test "a word nobody reviews has zero review counts" do
+    match = WordLocator.new("madra").matches.sole
+    assert_equal [ 0, 0, 0, 0 ], [ match.reviewing, match.known_by, match.answers, match.misses ]
+  end
+
   test "matches part of an Irish word" do
     assert_equal [ vocabulary_items(:dog) ], WordLocator.new("adr").matches.map(&:item)
   end

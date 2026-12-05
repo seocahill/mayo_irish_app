@@ -23,6 +23,17 @@ class Mcp::WhereIsTaughtTest < ActiveSupport::TestCase
     assert_equal [ 1 ], data["used_in_phrases"].map { |l| l["number"] }
   end
 
+  test "reports how learners are reviewing each word, as counts" do
+    item = vocabulary_items(:dog)
+    card = QuizQuestion.create!(lesson: item.lesson, source: item, direction: "ga_en", prompt: "madra", answer: "dog", distractors: [])
+    QuizReview.create!(user: users(:two), quiz_question: card, times_correct: 1, times_wrong: 2)
+    match = call("madra").last["matches"].first
+    assert_equal 1, match["learners_reviewing"]
+    assert_equal 0, match["learners_who_know_it"]
+    assert_equal 3, match["review_answers"]
+    assert_equal 2, match["review_misses"]
+  end
+
   test "reports recordings, clips and exercise matches" do
     item = vocabulary_items(:dog)
     assert_not call("madra").last["matches"].first["has_recording"]
