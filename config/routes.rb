@@ -65,6 +65,7 @@ Rails.application.routes.draw do
   resource :hard_words, only: :show
   resource :hard_exercises, only: :show
   resource :hard_genders, only: :show
+  resource :hard_noun_forms, only: :show
   resource :hard_clips, only: :show
   resource :hard_recordings, only: :show
   resources :learner_questions, only: :index do
