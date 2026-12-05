@@ -18,11 +18,7 @@
           </p>
           <p class="mt-1">
             <span class="text-xs text-muted"><%= row.direction == "genitive" ? t(".genitive") : t(".plural") %></span>
-            <% if row.form %>
-              <span lang="ga" class="font-semibold"><%= row.form %></span>
-            <% else %>
-              <span class="text-muted"><%= t(".no_form") %></span>
-            <% end %>
+            <span lang="ga" class="font-semibold"><%= row.form %></span>
           </p>
           <dl class="mt-2 grid grid-cols-3 gap-x-4 gap-y-1">
             <div>

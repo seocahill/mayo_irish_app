@@ -3,8 +3,9 @@
 # learners most often rate Again in the daily review, hardest first. A form
 # card is self-rated, so Again is the learner's own word that they couldn't
 # produce it. One row per card, so a word's plural and genitive are listed
-# apart. Same rules as HardWords: approved learners only (not admins), the
-# last DAYS days, at least MIN_ANSWERS answers.
+# apart; a full tie lists the genitive before the plural. Same rules as
+# HardWords: approved learners only (not admins), the last DAYS days, at
+# least MIN_ANSWERS answers.
 class HardNounForms
   DAYS = HardWords::DAYS
   MIN_ANSWERS = HardWords::MIN_ANSWERS
@@ -13,8 +14,10 @@ class HardNounForms
   Row = Data.define(:item, :direction, :answers, :misses, :learners) do
     def miss_percent = (misses * 100.0 / answers).round
 
-    # The form the word list gives now, or nil once it has been removed.
-    def form = item.public_send(direction).presence
+    # The form the word list gives now. Removing a form deletes its card, so
+    # its answers drop out of the report; editing it keeps the card and its
+    # history, shown beside the new form.
+    def form = item.public_send(direction)
   end
 
   def initialize(now: Time.current, limit: LIMIT)

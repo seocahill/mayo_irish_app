@@ -43,14 +43,18 @@ class HardNounFormsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#hard-noun-forms", false
   end
 
-  test "a form removed from the word list still shows, marked as out of the review" do
+  test "an edited form keeps its answers and shows the new form; a removed one drops out" do
     3.times { log(users(:two), false) }
-    @item.update_columns(plural: nil)
+    @item.update!(plural: "[edited plural]")
     sign_in_as(users(:admin))
 
     get hard_noun_forms_path
+    assert_select "#hard-noun-form-#{@item.id}-plural span[lang=ga]", text: "[edited plural]"
+    assert_select "#hard-noun-form-#{@item.id}-plural dd", text: "3 of 3 (100%)"
 
-    assert_select "#hard-noun-form-#{@item.id}-plural", text: /Removed from the word list/
+    @item.update!(plural: nil)
+    get hard_noun_forms_path
+    assert_select "#hard-noun-forms-none"
   end
 
   test "it is listed in the course tools" do

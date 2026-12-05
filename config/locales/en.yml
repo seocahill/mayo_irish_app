@@ -417,7 +417,6 @@ en:
       genitive: 'Genitive in the word list:'
       learners: Learners who rated it Again
       lesson: Lesson
-      no_form: Removed from the word list, so it is out of the review
       none: No plural or genitive has been rated Again often enough yet to show here.
       plural: 'Plural in the word list:'
       summary: Plurals and genitives that learners rated Again (couldn't produce it)
@@ -425,7 +424,9 @@ en:
         are self-rated, so Again is the learner's own word. A form near the top may
         be irregular and worth a recording, a note or a mention in the lesson, or
         worth checking against its source. Only forms answered at least %{min} times
-        are shown. It only looks; nothing changes.
+        are shown. The counts include answers given before the form was last changed,
+        so a form you've just corrected stays here for a while; removing a form takes
+        it off the list. It only looks; nothing changes.
       title: Plurals and genitives learners miss
   hard_recordings:
     show:

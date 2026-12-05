@@ -32,6 +32,19 @@ class HardNounFormsTest < ActiveSupport::TestCase
     assert_equal "madraí", rows.first.form
   end
 
+  test "a tie in share goes to more misses, then to the word, then genitive before plural" do
+    [ false, true, true ].each { |correct| answer(@learner, @dog, "plural", correct: correct) }
+    [ false, false, true, true, true, true ].each { |correct| answer(@learner, @house, "plural", correct: correct) }
+    assert_equal [ @house, @dog ], HardNounForms.new.rows.map(&:item)
+
+    ReviewLog.delete_all
+    [ false, true, true ].each { |correct| answer(@learner, @house, "plural", correct: correct) }
+    [ false, true, true ].each { |correct| answer(@learner, @dog, "genitive", correct: correct) }
+    [ false, true, true ].each { |correct| answer(@learner, @dog, "plural", correct: correct) }
+    assert_equal [ [ @dog, "genitive" ], [ @dog, "plural" ], [ @house, "plural" ] ],
+                 HardNounForms.new.rows.map { |row| [ row.item, row.direction ] }, "madra before teach"
+  end
+
   test "a word's plural and genitive are listed apart" do
     3.times { answer(@learner, @dog, "plural", correct: false) }
     [ false, true, true ].each { |correct| answer(@learner, @dog, "genitive", correct: correct) }
