@@ -17,6 +17,39 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
       assert_select "p", text: /Recorded/
       assert_select "p", text: /No listening clips/
       assert_select "p", text: /1 review question/
+      assert_select "#where-taught-reviewing-#{item.id}", text: /No learner is reviewing it yet/
+    end
+  end
+
+  test "shows how learners are reviewing each word" do
+    sign_in_as(users(:admin))
+    item = vocabulary_items(:dog)
+    card = QuizQuestion.create!(lesson: item.lesson, source: item, direction: "ga_en", prompt: "madra", answer: "dog", distractors: [])
+    QuizReview.create!(user: users(:two), quiz_question: card, times_correct: 3, times_wrong: 1,
+                       fsrs_state: QuizReview::REVIEW_STATE, stability: QuizReview::KNOWN_STABILITY)
+    QuizReview.create!(user: users(:newcomer), quiz_question: card, times_correct: 2)
+
+    get where_taught_path(q: "madra")
+
+    assert_select "#where-taught-reviewing-#{item.id}" do
+      assert_select "span", text: "In 2 learners' daily review"
+      assert_select "span", text: "known by 1"
+      assert_select "span", text: "6 answers in all, 1 missed"
+    end
+  end
+
+  test "one learner, one answer reads in the singular" do
+    sign_in_as(users(:admin))
+    item = vocabulary_items(:dog)
+    card = QuizQuestion.create!(lesson: item.lesson, source: item, direction: "ga_en", prompt: "madra", answer: "dog", distractors: [])
+    QuizReview.create!(user: users(:two), quiz_question: card, times_correct: 1)
+
+    get where_taught_path(q: "madra")
+
+    assert_select "#where-taught-reviewing-#{item.id}" do
+      assert_select "span", text: "In 1 learner's daily review"
+      assert_select "span", text: "known by 0"
+      assert_select "span", text: "1 answer in all, 0 missed"
     end
   end
 

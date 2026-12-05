@@ -32,6 +32,15 @@
                 <span><%= t(".clips", count: match.listening_clips) %></span>
                 <span><%= t(".questions", count: match.quiz_questions) %></span>
               </p>
+              <p class="mt-1 text-xs text-muted flex flex-wrap gap-x-3 gap-y-1" id="where-taught-reviewing-<%= item.id %>">
+                <% if match.reviewing.zero? %>
+                  <span><%= t(".not_reviewed") %></span>
+                <% else %>
+                  <span><%= t(".reviewing", count: match.reviewing) %></span>
+                  <span><%= t(".known_by", count: match.known_by) %></span>
+                  <span><%= t(".answers", count: match.answers, misses: match.misses) %></span>
+                <% end %>
+              </p>
             </li>
           <% end %>
         </ul>

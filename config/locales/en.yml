@@ -1677,6 +1677,9 @@ en:
       try_it: Try it
   where_taught:
     show:
+      answers:
+        one: 1 answer in all, %{misses} missed
+        other: "%{count} answers in all, %{misses} missed"
       clips:
         one: 1 listening clip
         other: "%{count} listening clips"
@@ -1694,11 +1697,15 @@ en:
       found_for_html: found for %{word} in %{lesson}
       grammar_heading: In grammar
       hidden: Hidden from learners
+      known_by:
+        one: known by 1
+        other: known by %{count}
       label: Word to look up
       look_up: Look up
       no_lessons: None.
       no_words: No word in the course lists matches “%{query}”.
       not_recorded: No recording
+      not_reviewed: No learner is reviewing it yet
       phrases_heading: In phrases
       placeholder: An Irish or English word
       questions:
@@ -1706,9 +1713,13 @@ en:
         other: "%{count} review questions"
         zero: No review questions yet
       recorded: Recorded
-      summary: Where a word is taught, heard and practised across the course, which
-        lesson texts use it, which Mayo speakers' clips say it, and which grammar
-        rules mention it. Matches part of a word, in Irish or English.
+      reviewing:
+        one: In 1 learner's daily review
+        other: In %{count} learners' daily review
+      summary: Where a word is taught, heard and practised across the course, how
+        learners are reviewing it, which lesson texts use it, which Mayo speakers'
+        clips say it, and which grammar rules mention it. Matches part of a word,
+        in Irish or English.
       texts_heading: In lesson texts, introductions and vocabulary notes
       title: Where is it taught
       too_short: Type at least %{count} letters.
