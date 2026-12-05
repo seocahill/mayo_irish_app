@@ -35,6 +35,34 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "rejects a token whose owner is no longer an admin" do
+    @admin.update!(admin: false)
+    post mcp_path, params: rpc("tools/list").to_json, headers: auth_headers
+    assert_response :unauthorized
+    assert_match "invalid_token", @response.body
+    assert_match(/Bearer resource_metadata=/, @response.headers["WWW-Authenticate"])
+  end
+
+  test "a non-admin's token cannot call tools" do
+    @admin.update!(admin: false)
+    assert_no_difference -> { CourseProposal.count } do
+      post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+        name: "capture_idea", arguments: { text: "Should not be saved" }
+      }).to_json
+    end
+    assert_response :unauthorized
+  end
+
+  test "rejects a token whose owner no longer exists" do
+    # The foreign key normally stops this; the check is a second line of defence.
+    ActiveRecord::Base.connection.disable_referential_integrity do
+      @token.update_columns(resource_owner_id: User.maximum(:id).to_i + 1)
+    end
+    post mcp_path, params: rpc("tools/list").to_json, headers: auth_headers
+    assert_response :unauthorized
+    assert_match "invalid_token", @response.body
+  end
+
   test "lists tools with a valid token" do
     post mcp_path, params: rpc("tools/list").to_json, headers: auth_headers
     assert_response :success
