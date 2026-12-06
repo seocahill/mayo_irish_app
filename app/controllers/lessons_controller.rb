@@ -51,6 +51,10 @@ class LessonsController < ApplicationController
     @quiz_progress = @lesson.progress_for(current_user, known_ids: @known_word_ids)
     # Admins can see the page as a learner would, without the admin controls.
     @preview = current_user&.admin? && params[:preview].present?
+    # In preview, an admin sees the links a learner would (no drafts).
+    reader = @preview ? nil : current_user
+    @previous_lesson = @lesson.previous_lesson(reader)
+    @next_lesson = @lesson.next_lesson(reader)
 
     if current_user
       LessonVisit.record(user: current_user, lesson: @lesson)

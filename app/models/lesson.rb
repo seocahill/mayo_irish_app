@@ -52,7 +52,7 @@ class Lesson < ApplicationRecord
 
   TYPES = %w[curriculum thematic_vocab dias_material].freeze
 
-  scope :ordered,      -> { order(:position) }
+  scope :ordered,      -> { order(:position, :id) }
   scope :curriculum,   -> { where(lesson_type: "curriculum") }
   scope :thematic_vocab, -> { where(lesson_type: "thematic_vocab") }
   scope :dias_material,  -> { where(lesson_type: "dias_material") }
@@ -110,12 +110,17 @@ class Lesson < ApplicationRecord
     "Lesson #{number}: #{title}"
   end
 
-  def next_lesson
-    Lesson.where("position > ?", position).order(:position).first
+  # The neighbouring lessons for the Next and Previous links: only lessons this
+  # user can see (no drafts for learners), in the same part of the course.
+  # Lessons sharing a position are ordered by id, as on the course page.
+  def next_lesson(user)
+    neighbours_for(user).where("position > :p OR (position = :p AND id > :id)", p: position, id: id)
+                        .order(:position, :id).first
   end
 
-  def previous_lesson
-    Lesson.where("position < ?", position).order(position: :desc).first
+  def previous_lesson(user)
+    neighbours_for(user).where("position < :p OR (position = :p AND id < :id)", p: position, id: id)
+                        .order(position: :desc, id: :desc).first
   end
 
   # The ids of this lesson's words the user knows: every question on the word
@@ -146,6 +151,10 @@ class Lesson < ApplicationRecord
   end
 
   private
+
+  def neighbours_for(user)
+    Lesson.visible_to(user).where(lesson_type: lesson_type)
+  end
 
   def intro_video_must_be_embeddable
     return if intro_video_url.blank? || intro_video

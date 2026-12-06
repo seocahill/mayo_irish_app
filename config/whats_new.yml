@@ -343,3 +343,8 @@
   title: The course page shows where you are
   body: The lesson you're working on now says "You're here" on the course page, and a link at the top takes you straight to it, so you don't have to scroll through every lesson to find your place.
   path: /lessons
+- id: 62
+  date: 2026-12-06
+  title: Next lesson stays on the course
+  body: The Next and Previous links at the foot of a lesson now skip lessons that are still being written, so they no longer send you back to Today, and the last Learning Irish lesson no longer jumps into the word lists.
+  path: /lessons
