@@ -19,7 +19,7 @@ class LessonsController < ApplicationController
         )
       end
       # The lesson Today's path is working on, marked "You're here".
-      @current_lesson = DailyPath.new(current_user).current_lesson
+      @current_lesson = DailyPath.new(current_user, word_counts: @word_counts, known_by_lesson: known).current_lesson
     end
   end
 

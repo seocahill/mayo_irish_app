@@ -24,7 +24,7 @@ class LessonsCurrentLessonTest < ActionDispatch::IntegrationTest
     get lessons_path
 
     assert_response :success
-    assert_select "##{ActionView::RecordIdentifier.dom_id(@one)}[aria-current=step]" do
+    assert_select "#lesson_#{@one.id} a[aria-current=step]" do
       assert_select "[data-test=you-are-here]", text: "You're here"
     end
     assert_select "[data-test=you-are-here]", 1
@@ -37,15 +37,44 @@ class LessonsCurrentLessonTest < ActionDispatch::IntegrationTest
 
     get lessons_path
 
-    assert_select "#lesson_#{@two.id}[aria-current=step] [data-test=you-are-here]"
-    assert_select "#lesson_#{@one.id}[aria-current]", 0
+    assert_select "#lesson_#{@two.id} a[aria-current=step] [data-test=you-are-here]"
+    assert_select "#lesson_#{@one.id} [aria-current]", 0
     assert_select "a[data-test=jump-to-current][href=?]", "#lesson_#{@two.id}"
   end
 
-  test "it matches the lesson Today's path works on" do
+  test "the page marks the same lesson Today's path works on" do
     know_all(@one)
+    sign_in_as(@user)
 
-    assert_equal @two, DailyPath.new(@user).current_lesson
+    get lessons_path
+
+    expected = DailyPath.new(@user).current_lesson
+    assert_equal @two, expected
+    assert_select "a[data-test=jump-to-current][href=?]", "#lesson_#{expected.id}"
+  end
+
+  test "a learner is never placed on a draft lesson" do
+    know_all(@one)
+    @two.update!(published: false)
+    three = Lesson.create!(number: 3, title: "Lesson Three", position: 3)
+    three.vocabulary_items.create!(irish: "cat", english: "cat", position: 1)
+    QuizQuestion.sync_for(three)
+    sign_in_as(@user)
+
+    get lessons_path
+
+    assert_select "#lesson_#{@two.id}", 0
+    assert_select "#lesson_#{three.id} a[aria-current=step] [data-test=you-are-here]"
+  end
+
+  test "an admin sees the marker beside the edit links" do
+    sign_in_as(users(:admin))
+
+    get lessons_path
+
+    assert_response :success
+    assert_select "#lesson_#{@one.id} [data-test=you-are-here]"
+    assert_select "#lesson_#{@one.id} a[href=?]", edit_lesson_path(@one)
   end
 
   test "nothing is marked once every lesson is known" do
