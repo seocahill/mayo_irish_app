@@ -338,6 +338,10 @@
   title: A milestone for minutes spoken
   body: Today's "So far" now has a step for the minutes you've spoken Irish in the app, answering the tutor aloud or recording yourself on Say it, shadowing and the word list. It counts the same minutes Today already shows, and shows the next step plainly.
   path: /
+- id: 61
+  date: 2026-12-06
+  title: The course page shows where you are
+  body: The lesson you're working on now says "You're here" on the course page, and a link at the top takes you straight to it, so you don't have to scroll through every lesson to find your place.
 - id: 62
   date: 2026-12-06
   title: Next lesson stays on the course
