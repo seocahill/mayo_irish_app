@@ -37,7 +37,7 @@ class LessonNavigationTest < ActionDispatch::IntegrationTest
 
     get lesson_path(@one, preview: 1)
     assert_select "a[href=?]", lesson_path(@draft), 0
-    assert_select "a[href=?]", lesson_path(@three), text: /Lesson 3/
+    assert_select "a[href=?]", lesson_path(@three, preview: 1), text: /Lesson 3/
   end
 
   test "the last curriculum lesson has no Next into the word lists" do
@@ -62,5 +62,34 @@ class LessonNavigationTest < ActionDispatch::IntegrationTest
     assert_equal @draft, @one.next_lesson(users(:admin))
     assert_equal @one, @three.previous_lesson(nil)
     assert_nil @three.next_lesson(users(:two))
+  end
+
+  test "the first word list has no Previous back into the curriculum" do
+    sign_in_as(users(:two))
+
+    get lesson_path(@theme)
+
+    assert_select "a[href=?]", lesson_path(@three), 0
+  end
+
+  test "DIAS material only links to DIAS material" do
+    dias = Lesson.create!(number: 901, title: "Foxford notes", position: 6, lesson_type: "dias_material")
+    dias_two = Lesson.create!(number: 902, title: "Erris notes", position: 7, lesson_type: "dias_material")
+    sign_in_as(users(:two))
+
+    get lesson_path(dias)
+
+    assert_select "a[href=?]", lesson_path(dias_two), text: /Lesson 902/
+    assert_select "a[href=?]", lesson_path(@theme_two), 0
+  end
+
+  test "lessons sharing a position are still reachable, in id order" do
+    tied = Lesson.create!(number: 4, title: "Tied", position: @three.position)
+
+    assert_equal tied, @three.next_lesson(users(:two))
+    assert_equal @three, tied.previous_lesson(users(:two))
+    assert_equal @one, @three.previous_lesson(users(:two))
+    assert_nil tied.next_lesson(users(:two))
+    assert_equal [ @three, tied ], Lesson.curriculum.ordered.where(position: @three.position).to_a
   end
 end
