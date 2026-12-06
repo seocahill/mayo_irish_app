@@ -4,7 +4,13 @@
     <div>
       <p class="eyebrow"><%= t(".course") %></p>
       <h1 class="font-display text-3xl leading-tight"><%= t("app_name") %></h1>
-      <p class="text-muted mt-1"><%= t(".summary", count: @lessons.count) %></p>
+      <p class="text-muted mt-1"><%= t(".summary", count: @lessons.size) %></p>
+      <% if @current_lesson %>
+        <%= link_to "##{dom_id(@current_lesson)}", class: "inline-flex items-center gap-1 mt-3 min-h-11 text-sm underline underline-offset-4 decoration-line hover:decoration-ink", data: { test: "jump-to-current" } do %>
+          <%= t(".jump_to_current", number: @current_lesson.number, title: @current_lesson.title) %>
+          <span aria-hidden="true">↓</span>
+        <% end %>
+      <% end %>
     </div>
     <% if current_user&.admin? %>
       <div class="flex flex-wrap justify-end gap-2 shrink-0">
@@ -34,13 +40,17 @@
         <% group.each do |lesson| %>
           <% lp = @quiz_progress&.fetch(lesson.id, nil) %>
           <% level = level_classes(lesson_level(lesson)) %>
-          <li class="flex items-stretch hover:bg-canvas transition-colors">
-            <a href="<%= lesson_path(lesson) %>" class="flex-1 min-w-0 grid grid-cols-[6px_2rem_1fr_auto] items-center gap-3 pl-4 pr-3 py-4">
+          <% current = lesson == @current_lesson %>
+          <li id="<%= dom_id(lesson) %>" class="flex items-stretch hover:bg-canvas transition-colors scroll-mt-4">
+            <a href="<%= lesson_path(lesson) %>"<% if current %> aria-current="step"<% end %> class="flex-1 min-w-0 grid grid-cols-[6px_2rem_1fr_auto] items-center gap-3 pl-4 pr-3 py-4">
               <span class="self-stretch rounded-sm <%= level[:stripe] %>" aria-hidden="true"></span>
               <span class="font-mono text-sm text-muted tabular-nums"><%= lesson.number %></span>
               <span class="min-w-0">
                 <span class="block leading-snug">
                   <%= lesson.title %>
+                  <% if current %>
+                    <span class="chip border-foghlaim text-foghlaim ml-1 align-middle" data-test="you-are-here"><%= t(".you_are_here") %></span>
+                  <% end %>
                   <% unless lesson.published? %>
                     <span class="chip border-labhair text-labhair ml-1 align-middle"><%= t(".draft") %></span>
                     <% if current_user&.admin? && lesson.needs_review? %>
@@ -49,7 +59,7 @@
                   <% end %>
                 </span>
                 <span class="block font-mono text-[11px] uppercase tracking-wider text-muted mt-0.5">
-                  <%= t(".word_count", count: lesson.vocabulary_items.size) %><% if lesson.grammar.present? %> · <%= t(".grammar") %><% end %><% due = @due_by_lesson.fetch(lesson.id, 0) %><% if due.positive? %> · <span class="text-foghlaim"><%= t(".due", count: due) %></span><% end %>
+                  <%= t(".word_count", count: @word_counts.fetch(lesson.id, 0)) %><% if lesson.grammar.present? %> · <%= t(".grammar") %><% end %><% due = @due_by_lesson.fetch(lesson.id, 0) %><% if due.positive? %> · <span class="text-foghlaim"><%= t(".due", count: due) %></span><% end %>
                 </span>
               </span>
               <% if lp&.started? %>

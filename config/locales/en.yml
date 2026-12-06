@@ -870,6 +870,7 @@ en:
         one: 1 flagged reply
         other: "%{count} flagged replies"
       grammar: Grammar
+      jump_to_current: 'You''re on lesson %{number}: %{title}'
       learners: Learners
       needs_review: Needs review
       new_lesson: New lesson
@@ -890,6 +891,7 @@ en:
       word_count:
         one: "%{count} word"
         other: "%{count} words"
+      you_are_here: You're here
     new:
       create: Create lesson
       eyebrow: New lesson

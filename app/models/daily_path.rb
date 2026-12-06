@@ -11,8 +11,13 @@ class DailyPath
   REVIEW_SECONDS_PER_CARD = 15
   TIME_CHOICES = [ 5, 10, 20 ].freeze
 
-  def initialize(user)
+  # word_counts and known_by_lesson can be passed in by a page that has already
+  # counted them (VocabularyItem.group(:lesson_id).count and
+  # Lesson.known_word_counts_for(user)), so they aren't counted twice.
+  def initialize(user, word_counts: nil, known_by_lesson: nil)
     @user = user
+    @words_by_lesson = word_counts
+    @known_by_lesson = known_by_lesson
   end
 
   def items
