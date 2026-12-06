@@ -110,12 +110,14 @@ class Lesson < ApplicationRecord
     "Lesson #{number}: #{title}"
   end
 
-  def next_lesson
-    Lesson.where("position > ?", position).order(:position).first
+  # The neighbouring lessons for the Next and Previous links: only lessons this
+  # user can see (no drafts for learners), in the same part of the course.
+  def next_lesson(user)
+    neighbours_for(user).where("position > ?", position).order(:position).first
   end
 
-  def previous_lesson
-    Lesson.where("position < ?", position).order(position: :desc).first
+  def previous_lesson(user)
+    neighbours_for(user).where("position < ?", position).order(position: :desc).first
   end
 
   # The ids of this lesson's words the user knows: every question on the word
@@ -146,6 +148,10 @@ class Lesson < ApplicationRecord
   end
 
   private
+
+  def neighbours_for(user)
+    Lesson.visible_to(user).where(lesson_type: lesson_type).where.not(id: id)
+  end
 
   def intro_video_must_be_embeddable
     return if intro_video_url.blank? || intro_video
