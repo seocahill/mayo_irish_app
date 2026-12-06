@@ -348,3 +348,8 @@
   title: Next lesson stays on the course
   body: The Next and Previous links at the foot of a lesson now skip lessons that are still being written, so they no longer send you back to Today, and the last Learning Irish lesson no longer jumps into the word lists.
   path: /lessons
+- id: 63
+  date: 2026-12-06
+  title: Lessons without words show once you've opened them
+  body: On the course page, lessons with nothing to learn by heart, like the introduction and the alphabet, no longer say "0 words". Once you've opened one, it shows "Opened" with a tick instead, just as Today counts it as done.
+  path: /lessons
