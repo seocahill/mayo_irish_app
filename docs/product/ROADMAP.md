@@ -4,35 +4,35 @@ Maintained by the architect (see `ARCHITECT.md`). Owner edits welcome.
 
 ## Now (building; the builder picks its own steps every three hours)
 
-- #78 Mayo forms substitution: list, lesson panel, exercises and course-wide view shipped; owner to add pairs.
-- Course designer tools and MCP (`COURSE_DESIGNER.md`): proposals, idea inbox, gaps reports, where-is-taught, duplicates, words used before they're taught, and the matching MCP tools are live; the builder keeps extending them.
+- Course designer tools and MCP (`COURSE_DESIGNER.md`): where-is-taught now shows grammar rules, lesson texts, Mayo speakers' clips and how learners review each word; "what learners miss" covers genders, plurals and genitives. The builder keeps extending them.
+- #78 Mayo forms substitution: shipped 2026-12-03 (Open links, vocabulary notes); owner to add pairs.
 
-## Next (proposed 2026-11-29, all `auto`, lens 4)
+## Next (proposed 2026-12-06, all `auto`, lens 5)
 
-1. #314 Load the rich-text editor only on editing pages (sign-in is 665 KB / 4.7 s on Fast 3G today)
-2. #315 Serve SortableJS from our own address, not jsDelivr
-3. #316 Cache fingerprinted CSS, JS and fonts for a year (Fly statics send max-age=0)
-4. #317 Lesson and review audio loads when you press play
-5. #318 Serve word recordings from a stable, cacheable app address
-6. #319 Saved lessons keep their word recordings offline (after #318)
+1. #357 Send server errors to Sentry, without learners' personal data
+2. #358 A weekly drill that proves the database backup restores
+3. #359 /up fails when the database can't be read
+4. #360 Deploy only after CI passes on main, then check the live app answers
+5. #361 Pin GitHub Actions to commit SHAs (the Fly token runs `@master` code)
+6. #362 Content-Security-Policy (report-only first) and Permissions-Policy
 
-## Shipped since the last roadmap (2026-11-22 to 2026-11-29)
+## Shipped since the last roadmap (2026-11-29 to 2026-12-06)
 
-- Last week's lens 3 proposals, all six: #236 synthetic-voice and AI labels, #237 listen first, #238 Back 5 s, #239 speeds, #240 minutes spoken, #241 type what you hear.
-- Listening and speaking: #250/#252 clips and lesson audio count as listening, #253 Heard as, #256 questions to listen for, #258 answer the tutor aloud, #274 hear any Irish in the tutor chat, #290 say whether you followed a recording.
-- Learning loop and progress: #296 answered exercises as recall cards, #302 plurals and genitives in review, #306 genders in review; milestones #276, #292, #298, #304, #310.
-- Course design: #262/#264/#268 learners' questions to native speakers and back, #270 slots on draft lessons, #280/#282/#283/#286 exercise answers, #278/#293/#299/#312 what learners miss; MCP #266, #272, #288.
-- Security: #308 Ruby 3.4.13 (CVE), #307 dependency updates. #249 a failed deploy, fixed by a re-run.
-- The builder was quiet from 2026-11-24 04:11 to 2026-11-29 09:15 UTC (no commits), then resumed.
+- Last week's lens 4 proposals, all six: #314 editor JS only on editing pages, #315 SortableJS self-hosted, #316 year-long asset caching, #317 audio loads on play, #318 stable recording addresses, #319 saved lessons keep recordings offline.
+- Reliability and security, by the builder: #324 hung deploys fail after 20 min, #326 websocket-driver fix and bundler-audit in CI, #341 MCP refuses tokens of former admins.
+- Learner: #331 minutes-spoken milestone; #351/#353/#355 course list shows where you are, Next/Previous skip drafts, empty lessons show as opened.
+- Course design: #78/#334 Mayo forms, #336/#338/#339/#344 where-is-taught, #346 plurals and genitives learners miss.
 
 ## Later (ideas not yet worth a proposal)
 
-- Daily review offline: answers given without a connection are kept on the phone and sent when it's back (after #319).
-- Error and performance monitoring for this app: Sentry has no data from it (no SDK in the Gemfile), so production speed can't be measured server-side. Lens 5 next week.
-- `solid_cache` is in the Gemfile but production has no `cache_store`; only worth it once a slow page is measured.
+- Signed-in devices: sessions are permanent cookies that never expire (`authentication.rb`); a "your devices" list with sign-out of others, plus idle expiry (expiring existing sessions would sign people out, so that part is a `data-change`).
+- Enforce the CSP once #362's report-only period is clean.
+- Background jobs run on the in-process async adapter (only the password-reset email today); move to Solid Queue once anything heavier is queued.
+- Daily review offline: answers given without a connection are kept on the phone and sent when it's back.
+- `solid_cache` is in the Gemfile but production has no `cache_store`; only worth it once a slow page is measured (Sentry tracing after #357 can measure it).
 - Grammar rules (not only exercises) in the same review queue as vocabulary and phrases.
 - Gentle reminders (web push) once installed.
-- Live-app audit of signed-in pages: the architect's sandbox still has no learner account, so only public pages were measured (2026-11-29).
+- Live-app audit of signed-in pages: the architect's sandbox still has no learner account, and the Fly connector needs the owner to sign in again, so Fly secrets (e.g. `BUCKET_NAME`) couldn't be checked (2026-12-06).
 
 ## Lens log
 
@@ -42,3 +42,4 @@ Maintained by the architect (see `ARCHITECT.md`). Owner edits welcome.
 | 2026-11-15 | 2. Mobile UX and onboarding | #95, #96, #97, #98, #99 |
 | 2026-11-22 | 3. Listening and speaking | #236, #237, #238, #239, #240, #241 |
 | 2026-11-29 | 4. Performance and offline | #314, #315, #316, #317, #318, #319 |
+| 2026-12-06 | 5. Security and reliability | #357, #358, #359, #360, #361, #362 |
