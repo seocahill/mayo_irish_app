@@ -7,16 +7,19 @@ class LessonsController < ApplicationController
     @flagged_count = ChatMessage.flagged.count if current_user&.admin?
     @quiz_progress = {}
     @due_by_lesson = {}
+    # One grouped count for every lesson's word count, not one query per row.
+    @word_counts = VocabularyItem.group(:lesson_id).count
     if current_user
       @due_by_lesson = QuizReview.due_counts_by_lesson(current_user, @lessons.map(&:id))
-      totals = VocabularyItem.group(:lesson_id).count
       known = Lesson.known_word_counts_for(current_user)
       @quiz_progress = @lessons.each_with_object({}) do |lesson, h|
         h[lesson.id] = LessonProgress.new(
           known: known.fetch(lesson.id, 0),
-          total: totals.fetch(lesson.id, 0)
+          total: @word_counts.fetch(lesson.id, 0)
         )
       end
+      # The lesson Today's path is working on, marked "You're here".
+      @current_lesson = DailyPath.new(current_user).current_lesson
     end
   end
 
