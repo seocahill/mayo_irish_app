@@ -58,9 +58,15 @@
                     <% end %>
                   <% end %>
                 </span>
-                <span class="block font-mono text-[11px] uppercase tracking-wider text-muted mt-0.5">
-                  <%= t(".word_count", count: @word_counts.fetch(lesson.id, 0)) %><% if lesson.grammar.present? %> · <%= t(".grammar") %><% end %><% due = @due_by_lesson.fetch(lesson.id, 0) %><% if due.positive? %> · <span class="text-foghlaim"><%= t(".due", count: due) %></span><% end %>
-                </span>
+                <% words = @word_counts.fetch(lesson.id, 0) %>
+                <% due = @due_by_lesson.fetch(lesson.id, 0) %>
+                <% details = [] %>
+                <% details << t(".word_count", count: words) if words.positive? %>
+                <% details << t(".grammar") if lesson.grammar.present? %>
+                <% details << tag.span(t(".due", count: due), class: "text-foghlaim") if due.positive? %>
+                <% if details.any? %>
+                  <span class="block font-mono text-[11px] uppercase tracking-wider text-muted mt-0.5"><%= safe_join(details, " · ") %></span>
+                <% end %>
               </span>
               <% if lp&.started? %>
                 <span class="flex items-center gap-2" title="<%= t(".progress_title", known: lp.known, total: lp.total) %>">
@@ -72,6 +78,11 @@
                     <span class="meter w-14 hidden sm:block"><span class="block h-full <%= level[:stripe] %>" style="width: <%= lp.pct %>%"></span></span>
                     <span class="font-mono text-xs text-muted tabular-nums"><%= lp.pct %>%</span>
                   <% end %>
+                </span>
+              <% elsif words.zero? && @opened_ids.include?(lesson.id) %>
+                <span class="flex items-center gap-1 text-muted" title="<%= t(".opened_title") %>" data-test="opened">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                  <span class="font-mono text-[11px] uppercase tracking-wider"><%= t(".opened") %></span>
                 </span>
               <% else %>
                 <span></span>

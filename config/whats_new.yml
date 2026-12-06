@@ -343,3 +343,8 @@
   title: The course page shows where you are
   body: The lesson you're working on now says "You're here" on the course page, and a link at the top takes you straight to it, so you don't have to scroll through every lesson to find your place.
   path: /lessons
+- id: 63
+  date: 2026-12-06
+  title: Lessons without words show once you've opened them
+  body: On the course page, lessons with nothing to learn by heart, like the introduction and the alphabet, no longer say "0 words". Once you've opened one, it shows a quiet "Opened" tick instead, the same way Today counts it as done.
+  path: /lessons

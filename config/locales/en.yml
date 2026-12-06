@@ -874,6 +874,8 @@ en:
       learners: Learners
       needs_review: Needs review
       new_lesson: New lesson
+      opened: Opened
+      opened_title: You've opened this lesson
       progress_title: "%{known}/%{total} words known"
       sections:
         curriculum:
