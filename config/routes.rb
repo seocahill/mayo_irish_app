@@ -114,4 +114,5 @@ Rails.application.routes.draw do
     delete :reset,  on: :member
   end
   get "up" => "rails/health#show", as: :rails_health_check
+  post "csp-reports" => "csp_reports#create", as: :csp_reports
 end
