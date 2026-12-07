@@ -15,13 +15,17 @@ concurrency: listening-clips
 env:
   APP: mayo-irish-app
 
+# Read-only token: none of these jobs writes to the repository (#361).
+permissions:
+  contents: read
+
 jobs:
   find:
     runs-on: ubuntu-latest
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
     steps:
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
       - name: Make sure production is running
         run: |

@@ -26,6 +26,10 @@ env:
   # preview needs an org token (`fly tokens create org`) saved as this secret.
   FLY_API_TOKEN: ${{ secrets.FLY_PREVIEW_TOKEN }}
 
+# Read-only token: none of these jobs writes to the repository (#361).
+permissions:
+  contents: read
+
 jobs:
   preview:
     name: Deploy preview
@@ -34,8 +38,8 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
       - name: Create the preview app and its volume if they don't exist
         id: app

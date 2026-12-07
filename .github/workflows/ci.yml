@@ -7,15 +7,19 @@ on:
   push:
     branches: [main]
 
+# Read-only token: none of these jobs writes to the repository (#361).
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-24.04 # Pinned: ruby/setup-ruby had no prebuilt Ruby 3.4.x on ubuntu-26.04 (latest) when this was set
     env:
       RAILS_ENV: test
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           bundler-cache: true
 
@@ -26,9 +30,9 @@ jobs:
   security:
     runs-on: ubuntu-24.04 # Pinned: ruby/setup-ruby had no prebuilt Ruby 3.4.x on ubuntu-26.04 (latest) when this was set
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           bundler-cache: true
 
