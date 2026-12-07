@@ -50,3 +50,7 @@ gem "doorkeeper", "~> 5.9"
 gem "paper_trail", "~> 17.0"
 
 gem "fsrs", "~> 0.9.2"
+
+# Error reporting (#357). Off unless SENTRY_DSN is set; see config/initializers/sentry.rb.
+gem "sentry-ruby", "~> 6.0"
+gem "sentry-rails", "~> 6.0"

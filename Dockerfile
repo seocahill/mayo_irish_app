@@ -72,6 +72,11 @@ USER 1000:1000
 # Deployment options
 ENV DATABASE_URL="sqlite3:///data/production.sqlite3"
 
+# The commit being deployed, so error reports name their release (#357).
+# Last, so a new commit doesn't invalidate the cached layers above.
+ARG GIT_SHA=""
+ENV GIT_SHA=$GIT_SHA
+
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
