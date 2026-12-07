@@ -10,6 +10,8 @@ module ErrorReporting
   # Request headers worth keeping to understand an error; everything else
   # (Authorization, cookies, forwarding IPs, custom headers) is dropped.
   HEADERS = %w[Accept Content-Type Host Referer Turbo-Frame User-Agent X-Request-Id].freeze
+  # Path segments that are secrets: password reset links, Active Storage disk keys.
+  SECRET_PATHS = %r{(/passwords/|/rails/active_storage/[^/]+/)[^/?#]+}
 
   module_function
 
@@ -21,7 +23,9 @@ module ErrorReporting
     config.dsn = ENV["SENTRY_DSN"]
     config.send_default_pii = false
     config.breadcrumbs_logger = []
-    config.traces_sample_rate = 0.0
+    # No performance tracing: leave traces_sample_rate unset (0.0 would still
+    # switch tracing on), and add no trace headers to calls to ABAIR or OpenAI.
+    config.propagate_traces = false
     config.enabled_environments = %w[production]
     # Errors the app reports itself with Rails.error.report go to Sentry too.
     config.rails.register_error_subscriber = true
@@ -40,18 +44,25 @@ module ErrorReporting
       request.data = nil
       request.cookies = nil
       request.query_string = nil
-      request.url = request.url&.split("?")&.first
+      request.url = clean_url(request.url)
       request.headers = (request.headers || {}).slice(*HEADERS)
+      request.headers["Referer"] = clean_url(request.headers["Referer"]) if request.headers["Referer"]
       request.env = {}
     end
     event.user = event.user&.slice(:id, "id") || {}
     event.breadcrumbs = nil
+    event.transaction = clean_url(event.transaction) if event.transaction.is_a?(String)
     event.message = mask(event.message) if event.message.is_a?(String)
     event.exception&.values&.each { |e| e.value = mask(e.value) if e.value.is_a?(String) }
     event.extra = filter(event.extra)
     event.contexts = filter(event.contexts)
     event.tags = filter(event.tags)
     event
+  end
+
+  # Drop the query string (search text, emails) and mask secret path segments.
+  def clean_url(url)
+    url&.split("?")&.first&.gsub(SECRET_PATHS, '\\1[FILTERED]')
   end
 
   def mask(text)

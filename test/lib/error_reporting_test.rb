@@ -24,7 +24,8 @@ class ErrorReportingTest < ActiveSupport::TestCase
     end
 
     assert_equal false, config.send_default_pii
-    assert_equal 0.0, config.traces_sample_rate
+    assert_not config.tracing_enabled?
+    assert_equal false, config.propagate_traces
     assert_equal [], config.breadcrumbs_logger
     assert_equal %w[production], config.enabled_environments
     assert_equal "abc123", config.release
@@ -49,15 +50,18 @@ class ErrorReportingTest < ActiveSupport::TestCase
     event.message = "Failed for #{EMAIL}"
     event.extra = { password: "secret1", note: "sent to #{EMAIL}", lesson_id: 3 }
     event.contexts = { "rails.error" => { token: "tok123", path: "/lessons/3" } }
+    event.request.headers["Referer"] = "https://mayo.example/search?q=my+private+answer"
+    event.transaction = "/passwords/resettoken456/edit"
 
     json = ErrorReporting.scrub(event).to_json_compatible.to_json
 
-    [ EMAIL, "secret1", "tok123", "session_id", "203.0.113.9", "Máire" ].each do |leak|
+    [ EMAIL, "secret1", "tok123", "session_id", "203.0.113.9", "Máire", "private", "resettoken456" ].each do |leak|
       assert_not_includes json, leak
     end
     assert_equal({ id: 7 }, event.user)
     assert_equal "https://mayo.example/session", event.request.url
-    assert_equal({ "User-Agent" => "Phone" }, event.request.headers.except("Host"))
+    assert_equal({ "User-Agent" => "Phone", "Referer" => "https://mayo.example/search" }, event.request.headers.except("Host"))
+    assert_equal "/passwords/[FILTERED]/edit", event.transaction
     assert_includes json, "No account for [email]"
     assert_equal 3, event.extra[:lesson_id]
     assert_equal "/lessons/3", event.contexts["rails.error"][:path]
