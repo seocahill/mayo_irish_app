@@ -7,6 +7,9 @@ class CspReportsController < ActionController::Base
   MAX_BODY = 16.kilobytes
 
   skip_forgery_protection
+  # Browsers send application/csp-report or application/reports+json, which
+  # Rails leaves unparsed; anything else isn't a browser report.
+  before_action -> { head :unsupported_media_type }, unless: -> { request.media_type.in?(%w[application/csp-report application/reports+json]) }
   rate_limit to: 60, within: 1.minute, with: -> { head :too_many_requests }
 
   def create
@@ -36,7 +39,7 @@ class CspReportsController < ActionController::Base
       line = report["line-number"] || report["lineNumber"]
 
       [ "directive=#{clean(directive)}", "blocked=#{origin(blocked)}", "page=#{path(page)}",
-        ("source=#{origin(source)}#{path(source) if same_site?(source)}:#{line.to_i}" if source.present?) ].compact.join(" ")
+        ("source=#{origin(source)}#{path(source) if same_site?(source)}:#{line.to_s.to_i}" if source.present?) ].compact.join(" ")
     end
 
     # A keyword like "inline" or "eval", or just the scheme and host.
@@ -61,6 +64,6 @@ class CspReportsController < ActionController::Base
     end
 
     def clean(value)
-      value.to_s.gsub(/[^\w\-.:\/'\[\] ]/, "").first(120).presence || "-"
+      value.to_s.gsub(/[^\w\-.:\/'\[\]]/, "").first(120).presence || "-"
     end
 end
