@@ -145,6 +145,10 @@ Then decide the merge path:
 Relabel the issue `shipped` once merged (or on the next run if auto-merge was
 pending).
 
+After each merge (on the next run at the latest), check the `mayo-irish-app`
+Sentry project for new issues since that release (the commit sha); a new error
+from your change is a regression to fix before other work.
+
 If you get stuck or the issue is ambiguous, comment on the issue with the
 specific question, label it `blocked`, and stop. A small correct change beats
 a large guess.
