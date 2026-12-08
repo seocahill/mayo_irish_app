@@ -1,0 +1,42 @@
+# Proves the database backup restores, once a week (#358). On the production
+# machine it restores the latest Litestream replica into a scratch file, checks
+# its integrity and compares it with the live database (read-only), then deletes
+# the copy. A red run means the backup is missing, broken or falling behind.
+# Run it by hand from the Actions tab at any time.
+
+name: Backup drill
+on:
+  schedule:
+    - cron: "23 5 * * 0" # Sundays 05:23 UTC, before the weekly architect run
+  workflow_dispatch:
+
+concurrency: backup-drill
+
+env:
+  APP: mayo-irish-app
+
+# Read-only token: this job never writes to the repository (#361).
+permissions:
+  contents: read
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
+
+      - name: Make sure production is running
+        run: |
+          machine=$(flyctl machines list -a "$APP" --json | jq -r '.[0].id')
+          flyctl machine start "$machine" -a "$APP" || true
+          flyctl machine wait "$machine" -a "$APP" --state started --wait-timeout 60s
+
+      - name: Restore the latest backup and check it
+        run: |
+          set -o pipefail
+          flyctl ssh console -a "$APP" -C "sh -c 'cd /rails && bin/rails litestream:drill 2>&1'" | tee drill.log
+          # Don't rely on ssh passing the exit code through: insist on the pass line.
+          grep -q "Backup drill passed." drill.log

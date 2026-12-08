@@ -48,6 +48,19 @@ namespace :litestream do
     end
   end
 
+  # Weekly proof that the backup restores (#358): restores the latest replica
+  # into a scratch file and compares it with the live database, read-only.
+  # Exits non-zero (and reports to Sentry when it is on) if anything is wrong.
+  desc "Restore the latest backup to a scratch file and check it against the live database"
+  task drill: [ "litestream:prepare", :environment ] do
+    result = BackupDrill.new(config: LITESTREAM_CONFIG, enabled: LITESTREAM_ENABLED).run
+    puts BackupDrill.report(result)
+    raise BackupDrill::Failed, result.problems.join("; ") unless result.ok?
+  rescue BackupDrill::Failed => error
+    Rails.error.report(error, handled: true, severity: :error, source: "backup_drill")
+    abort "Backup drill FAILED: #{error.message}"
+  end
+
   task :run do
     require "shellwords"
 
