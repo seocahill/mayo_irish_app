@@ -122,7 +122,9 @@ and cite it in proposals. Starting points, to be verified, not assumed:
    proposals as a checklist with one line each, each saying which part of
    `VISION.md` it serves; what shipped and what the builder did on its own;
    whether the roadmap has drifted from the vision, in one line; "Questions
-   for you"; anything blocked.
+   for you"; anything blocked; and the latest **Backup drill** run (the
+   `backup-drill.yml` workflow: passed or failed, and how far behind the
+   backup was).
    Keep it readable on a phone in under two minutes.
 7. Commit `ROADMAP.md` changes directly to `main` with message
    `architect: <lens> YYYY-MM-DD` (docs only — never code from this role).
