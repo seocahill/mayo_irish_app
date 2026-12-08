@@ -50,10 +50,12 @@ Steps, in order:
    next_lesson_number (or append to target_lesson_id when the entry names
    one); grammar_rules for major topics; grammar_sections (field is
    `label`, not title) for sub-patterns with compact HTML tables;
-   vocabulary_items for notable words; phrases for idioms; lesson_blocks
-   for the source/notation block and short prose asides only. Provenance
-   (§, page) in every record. Create-only: never update, never delete,
-   never publish.
+   vocabulary_items for notable words; lesson_blocks for the
+   source/notation block, short prose asides, and every proverb, idiom,
+   riddle or text as a "card" block (EXTRACTION.md §3: the lesson page does
+   not show phrases or text_passages, so content put only there is
+   invisible). Provenance (§, page) in every record. Create-only: never
+   update, never delete, never publish.
 
 6. Update the queue entry: status: done, created_lesson_id, created record
    id ranges, completed_at (ISO date). Increment next_lesson_number in the

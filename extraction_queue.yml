@@ -868,8 +868,10 @@ units:
     structure: >
       Scoped in an interactive session on 2026-12-08 (page map, chapter
       boundaries and comparison convention are in EXTRACTION.md §1 and §2a).
-      The tm-* units below are status: proposed; a person approves each by
-      changing it to pending. They are ordered by learner value (texts first,
+      The tm-* units below were proposed, then approved by the owner on
+      2026-12-08 (all set to pending). Any proverb, phrase or text is created
+      as a lesson_block card, because phrases and text_passages do not show
+      on the lesson page (EXTRACTION.md §3). They are ordered by learner value (texts first,
       then the sound system, then the historical survey), not book order.
     notes: >
       What the book is: Séan de Búrca, The Irish of Tourmakeady, Co. Mayo:
@@ -972,7 +974,7 @@ units:
       carry into notes.
 
   - id: tm-texts-folktale
-    status: proposed
+    status: pending
     lesson_title: "Tourmakeady texts II: Na Dearbh-bhráithreacha (folktale)"
     lesson_type: dias_material
     source: "TM"
@@ -980,10 +982,10 @@ units:
     pages: "96-105"
     paragraphs: "§406 paragraphs (1)-(33)"
     structure: >
-      One text_passage per run of about 4-6 numbered paragraphs (≈7
+      One lesson_block card (EXTRACTION.md §3, "What the lesson page shows") per run of about 4-6 numbered paragraphs (≈7
       passages), each titled "Na Dearbh-bhráithreacha (n-m)"; body =
       spelling text, phonetic text, English translation labelled as ours.
-      Keep paragraph numbers in the body. Up to 8 vocabulary_items for
+      Keep paragraph numbers in the body. Up to 8 vocabulary_items (these do show on the page) for
       words a learner meets here that are notably Tourmakeady (check the
       index pp.141-169 for gloss and § cross-references) with notes citing
       §406 (n) and page. lesson_block 1: source — told by M. Ó Diarmada of
@@ -993,7 +995,7 @@ units:
     notes: "Longest connected prose in the book — the best listening/reading text for a later Abairt recording."
 
   - id: tm-texts-songs
-    status: proposed
+    status: pending
     lesson_title: "Tourmakeady texts III: two songs (§§407-408)"
     lesson_type: dias_material
     source: "TM"
@@ -1001,19 +1003,19 @@ units:
     pages: "106-111"
     paragraphs: "§407 (ballad, 'Sé m'ainm an Raftery…, from S. Ó Conbaidh); §408 (song by Tomás Ó Caiside, An Caisideach Bán: Thug mé an ruaig seo go mullach na Cruaiche…)"
     structure: >
-      One text_passage per song (split a song into two passages only if it
+      One lesson_block card per song (split a song into two cards only if it
       runs past ~12 stanzas), stanza-numbered as printed, spelling +
       phonetic + English translation labelled as ours. lesson_block 1:
       source and de Búrca's introductions (his defence of verse texts as
       part of a speaker's repertory; S. Ó Conbaidh of An Chluid Raithnighe
       as author of §407 per Informants p.138; Ó Caiside as 18th-century
       adventurer-poet, footnote reference to "Na Caisidigh agus a gcuid
-      filidheachta"). Up to 5 phrases for set expressions that recur in
+      filidheachta"). Up to 5 set expressions, each as a card block (a phrase record as well is optional) that recur in
       everyday speech.
     notes: "Both texts are traditional (18th-19th c.), not modern compositions."
 
   - id: tm-intro-notation
-    status: proposed
+    status: pending
     lesson_title: "Reading de Búrca: Tourmakeady, its speakers & the notation"
     lesson_type: dias_material
     source: "TM"
@@ -1044,7 +1046,7 @@ units:
       reorder it above the texts.
 
   - id: tm-vowels-diphthongs
-    status: proposed
+    status: pending
     lesson_title: "The Sound System of Tourmakeady I: vowels & diphthongs (vs Erris)"
     lesson_type: dias_material
     source: "TM"
@@ -1069,7 +1071,7 @@ units:
     notes: "Addenda: §73 (narrow diphthongization alternating with long monophthongs, cf. §§79, 84, 89)."
 
   - id: tm-consonants-i
-    status: proposed
+    status: pending
     lesson_title: "The Sound System of Tourmakeady II: plosives & fricatives (vs Erris)"
     lesson_type: dias_material
     source: "TM"
@@ -1088,7 +1090,7 @@ units:
     notes: "Ch. III runs to p.44 (§240); split at the Nasals heading on p.34 to keep each run under ~12 pages."
 
   - id: tm-consonants-ii
-    status: proposed
+    status: pending
     lesson_title: "The Sound System of Tourmakeady III: nasals, laterals, r & affricates (vs Erris)"
     lesson_type: dias_material
     source: "TM"
@@ -1107,7 +1109,7 @@ units:
     notes: "Addenda: §176 (N/n lenition opposition: neart v. mo neart, náire v. mo náire), §200 (L/l: lá v. dhá lá, leabaidh v. do leabaidh)."
 
   - id: tm-sandhi-connected-speech
-    status: proposed
+    status: pending
     lesson_title: "Tourmakeady in connected speech: nasalization, transitions & sandhi (vs Erris)"
     lesson_type: dias_material
     source: "TM"
@@ -1126,7 +1128,7 @@ units:
     notes: "Addenda: §326 (i > u before L in an bhfuil tú réidh?), §359 (omission of vocative and preverbal a, do)."
 
   - id: tm-stress-length-intonation
-    status: proposed
+    status: pending
     lesson_title: "Tourmakeady prosody: length, stress & intonation"
     lesson_type: dias_material
     source: "TM"
@@ -1143,7 +1145,7 @@ units:
     notes: "Addenda: §381 (feasta with anoir)."
 
   - id: tm-historical-vowels
-    status: proposed
+    status: pending
     lesson_title: "Tourmakeady historical development I: vowels & diphthongs"
     lesson_type: dias_material
     source: "TM"
@@ -1161,7 +1163,7 @@ units:
     notes: "Addenda: §420 (ia = au in diabhal), §430 (i: in croidhe, oidhche), §440 (cf. §357), §444 (devoicing in dearbhtha, deilbhthe, meirbhthean, seargfaidh)."
 
   - id: tm-historical-consonants-metathesis
-    status: proposed
+    status: pending
     lesson_title: "Tourmakeady historical development II: consonants & metathesis"
     lesson_type: dias_material
     source: "TM"
@@ -1179,7 +1181,7 @@ units:
     notes: "Addenda: §§461, 465, 471, 477, 491, 493 — read p.171 for each before writing its section."
 
   - id: tm-distribution-syllable
-    status: proposed
+    status: pending
     lesson_title: "Tourmakeady phonotactics: phoneme distribution & the syllable"
     lesson_type: dias_material
     source: "TM"
