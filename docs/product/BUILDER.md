@@ -129,7 +129,10 @@ Then decide the merge path:
 - **Enable auto-merge** when the diff contains no migration or code that
   could mutate existing data (see Stop 1 in `CADENCE.md`). Auth, OAuth, MCP and
   workflow changes no longer wait for a yes; keep them small, tested and easy
-  to revert. CI then merges it and `main` deploys to Fly. In cloud sessions GraphQL is blocked, so `gh pr merge
+  to revert. CI then merges it, CI runs again on `main`, and only once that
+  passes does `main` deploy to Fly (`fly-deploy.yml`), which then checks that
+  `/up` and the sign-in page answer. A red Fly Deploy run on `main` means
+  production may be down or behind: fix it before other work. In cloud sessions GraphQL is blocked, so `gh pr merge
   --auto` fails; use REST: `gh api -X PUT
   repos/seocahill/mayo_irish_app/pulls/<n>/ccr/auto_merge -f merge_method=squash`.
   Create PRs and labels with `gh api` REST calls too.

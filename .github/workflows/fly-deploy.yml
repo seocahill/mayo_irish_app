@@ -1,26 +1,87 @@
 # See https://fly.io/docs/app-guides/continuous-deployment-with-github-actions/
+#
+# Production deploys a commit only after CI has passed on main for it (#360),
+# then checks the live app answers before the run is called done. Fly runs the
+# migrations (release_command in fly.toml) as part of the deploy, so a commit
+# whose tests fail on main never reaches the database. To redeploy main by
+# hand without waiting for CI, use Run workflow on the Actions tab.
 
 name: Fly Deploy
 on:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
 # Read-only token: none of these jobs writes to the repository (#361).
 permissions:
   contents: read
 
+env:
+  APP_URL: https://mayo-irish-app.fly.dev
+
 jobs:
   deploy:
     name: Deploy app
+    # Only CI runs for pushes to this repo's main that passed; never a pull
+    # request's run, even from a fork branch that happens to be called main.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     concurrency: deploy-group    # optional: ensure only one action runs at a time
     # A deploy takes about 2 minutes. Fail a hung one rather than block every
     # later deploy for GitHub's default of 6 hours (#324).
     timeout-minutes: 20
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # CI runs can finish out of order. Deploy only the commit that is still
+      # the tip of main, so an older commit never replaces a newer one (the
+      # newer commit deploys when its own CI passes).
+      - name: Check this is still the newest commit on main
+        id: newest
+        if: github.event_name == 'workflow_run'
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$tip" = "$SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped: $SHA is no longer the tip of main ($tip); that commit deploys after its own CI." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
+        if: steps.newest.outputs.deploy != 'false'
+
       # GIT_SHA tags error reports with the commit that is live (#357).
-      - run: flyctl deploy --remote-only --build-arg GIT_SHA=${{ github.sha }}
+      - run: flyctl deploy --remote-only --build-arg GIT_SHA="$SHA"
+        if: steps.newest.outputs.deploy != 'false'
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      # A deploy only counts once the live site answers: the health check and
+      # the sign-in page must both return 200 within a minute, or the run goes
+      # red on main.
+      - name: Check the live app answers
+        if: steps.newest.outputs.deploy != 'false'
+        run: |
+          for attempt in $(seq 1 12); do
+            up=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$APP_URL/up" || true)
+            signin=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$APP_URL/session/new" || true)
+            if [ "$up" = "200" ] && [ "$signin" = "200" ]; then
+              echo "Live app answers: /up $up, /session/new $signin" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Attempt $attempt: /up $up, /session/new $signin"
+            sleep 5
+          done
+          echo "The live app did not answer after the deploy: /up $up, /session/new $signin" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
