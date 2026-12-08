@@ -113,6 +113,6 @@ Rails.application.routes.draw do
     post   :answer, on: :member
     delete :reset,  on: :member
   end
-  get "up" => "rails/health#show", as: :rails_health_check
+  get "up" => "health#show", as: :rails_health_check
   post "csp-reports" => "csp_reports#create", as: :csp_reports
 end
