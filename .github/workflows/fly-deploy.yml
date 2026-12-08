@@ -1,26 +1,106 @@
 # See https://fly.io/docs/app-guides/continuous-deployment-with-github-actions/
+#
+# Production deploys a commit only after CI has passed on main for it (#360),
+# then checks the live app answers before the run is called done. Fly runs the
+# migrations (release_command in fly.toml) as part of the deploy, so a commit
+# whose tests fail on main never reaches the database. To redeploy main by
+# hand without waiting for CI, use Run workflow on the Actions tab (main only).
 
 name: Fly Deploy
 on:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
 # Read-only token: none of these jobs writes to the repository (#361).
 permissions:
   contents: read
 
+env:
+  APP_URL: https://mayo-irish-app.fly.dev
+
 jobs:
   deploy:
     name: Deploy app
+    # A manual run from main, or a CI run for a push to this repo's main that
+    # passed; never a pull request's run, even from a fork branch called main.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # to see whether CI passed for the tip of main
     concurrency: deploy-group    # optional: ensure only one action runs at a time
     # A deploy takes about 2 minutes. Fail a hung one rather than block every
     # later deploy for GitHub's default of 6 hours (#324).
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
-      # GIT_SHA tags error reports with the commit that is live (#357).
-      - run: flyctl deploy --remote-only --build-arg GIT_SHA=${{ github.sha }}
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # CI runs can finish out of order, and a queued deploy replaces a pending
+      # one. Always deploy the tip of main, and only once CI has passed for it:
+      # if this run's commit is older and the tip has passed, deploy the tip; if
+      # the tip hasn't passed yet, skip (its own CI completion deploys it).
+      - name: Pick the commit to deploy
+        id: pick
         env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          [ -n "$tip" ] || { echo "Could not read the tip of main"; exit 1; }
+          if [ "$tip" = "$SHA" ]; then
+            echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$tip&event=push&status=success" --jq '.total_count')
+          if [ "$passed" -gt 0 ]; then
+            git fetch --depth 1 origin "$tip"
+            git checkout --detach "$tip"
+            echo "sha=$tip" >> "$GITHUB_OUTPUT"
+            echo "$SHA is no longer the tip of main; deploying the tip $tip, whose CI has passed." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Skipped: $SHA is no longer the tip of main ($tip); the tip deploys after its own CI passes." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
+        if: steps.pick.outputs.sha
+
+      # GIT_SHA tags error reports with the commit that is live (#357).
+      - run: flyctl deploy --remote-only --build-arg GIT_SHA="$SHA"
+        if: steps.pick.outputs.sha
+        env:
+          SHA: ${{ steps.pick.outputs.sha }}
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      # A deploy only counts once the live site answers: the health check and
+      # the sign-in page must both return 200 within about a minute, or the
+      # run goes red on main. (flyctl deploy has already waited for the new
+      # machine to pass Fly's own /up check.)
+      - name: Check the live app answers
+        if: steps.pick.outputs.sha
+        run: |
+          for attempt in $(seq 1 12); do
+            up=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$APP_URL/up" || true)
+            signin=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$APP_URL/session/new" || true)
+            if [ "$up" = "200" ] && [ "$signin" = "200" ]; then
+              echo "Live app answers: /up $up, /session/new $signin" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Attempt $attempt: /up $up, /session/new $signin"
+            sleep 3
+          done
+          echo "The live app did not answer after the deploy: /up $up, /session/new $signin" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
