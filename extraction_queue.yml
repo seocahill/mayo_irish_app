@@ -858,15 +858,325 @@ units:
       next.
 
   - id: tourmakeady-scoping
-    status: needs_scoping
+    status: done
+    completed_at: "2026-12-08"
     lesson_title: null
-    source: "TM (de Búrca, The Irish of Tourmakeady) — tourmaceady_1/2/3/4.pdf, tourmaceadypart1.pdf, tourmaceady_201.docx"
-    scans: "scans/tourmakeady/ (raw, unmapped)"
-    pages: "unknown"
-    paragraphs: "unknown"
+    source: "TM (de Búrca, The Irish of Tourmakeady) — tourmaceady_1/2/3/4.pdf, tourmaceady_part1.pdf, tourmaceady_201.docx"
+    scans: "scans/tourmakeady/"
+    pages: "v-171 (whole book)"
+    paragraphs: "§§1-500"
     structure: >
-      HUMAN + interactive Claude session required: inventory the files,
-      determine format (real PDF vs ZIP-of-JPEGs), map printed page ranges
-      and chapter structure, decide unit boundaries and the #vs-erris
-      comparison tagging strategy, then append scoped T-units to this queue.
-    notes: "Routine must STOP here and report until this is scoped."
+      Scoped in an interactive session on 2026-12-08 (page map, chapter
+      boundaries and comparison convention are in EXTRACTION.md §1 and §2a).
+      The tm-* units below are status: proposed; a person approves each by
+      changing it to pending. They are ordered by learner value (texts first,
+      then the sound system, then the historical survey), not book order.
+    notes: >
+      What the book is: Séan de Búrca, The Irish of Tourmakeady, Co. Mayo:
+      A Phonemic Study (DIAS 1958, reprinted 1970). It is a sound-system
+      study only — there is NO accidence (no noun, verb or pronoun
+      chapters), so Tourmakeady units produce pronunciation lessons and
+      texts, not grammar lessons like the Erris ones. Per the project plan
+      (Erris is the teaching dialect; Foxford and Tourmakeady are comparison
+      layers), every sound-system unit names its Erris counterpart lesson
+      and marks differences with the literal tag #vs-erris (EXTRACTION.md
+      §2a). Skipped permanently: Bibliography pp.139-140 and Index
+      pp.141-169 (same decision as the Erris index; use the index only as a
+      lookup aid for spellings, glosses and § references). Addenda
+      pp.170-171 are corrections to specific §§; each unit lists the addenda
+      that touch its §§. Lesson numbering note: lessons are no longer
+      id = number+1 (thematic lessons now use numbers 800+, e.g. id 147 =
+      number 801); always take the number from next_lesson_number and check
+      it is free before creating.
+
+  - id: tm-proverbs-i
+    status: proposed
+    lesson_title: "Tourmakeady proverbs & sayings I"
+    lesson_type: dias_material
+    source: "TM (de Búrca, The Irish of Tourmakeady)"
+    scans: "scans/tourmakeady/tourmaceady_3.pdf spreads 6-8 (spread N = pp. 70+2N, 71+2N; verified: 6 = pp.82-83, 8 = pp.86-87)"
+    pages: "82-87"
+    paragraphs: "§403 items (1)-(50)"
+    structure: >
+      Layout: each spread has the phonetic transcription on the left (even)
+      page and the same items in Irish spelling on the right (odd) page,
+      matched by item number. One phrase record per proverb or saying:
+      irish = the right-page spelling as printed (do not modernise),
+      phonetic = the left-page transcription, english = a plain gloss plus
+      the literal sense in quotes where idiomatic, notes = "(§403 (n), TM
+      pp.82-83)" plus any footnote variant (e.g. footnote 1 on p.82 gives a
+      variant of (10); footnote on p.85 gives "Ceathrar cailleach gan a
+      bheith manntach" as a variant of the ceathrar verse). Multi-line items
+      such as the ceathrar verse (21) and (1) "A dhuine bhoicht..." stay one
+      record with line breaks. Where the same saying exists in the course
+      already (search_course on its key words), add "#vs-erris: also in
+      lesson N" or "#vs-foxford" to notes. One lesson_block: source note
+      (book, informant Aindriú de Búrca of Gleann Sál b.1875 who supplied
+      §403, notation key pointer to the tm-intro-notation lesson).
+    notes: >
+      ~50 phrases; the most learner-useful material in the book, so it goes
+      first. Addenda p.170 for §403 says further texts appeared in Éigse
+      vols viii-xii (mention in the source block; not in scans).
+
+  - id: tm-proverbs-ii
+    status: proposed
+    lesson_title: "Tourmakeady proverbs & sayings II"
+    lesson_type: dias_material
+    source: "TM"
+    scans: "scans/tourmakeady/tourmaceady_3.pdf spreads 9-11 (pp.88-93; item (89) ends on p.92/93 before §404)"
+    pages: "88-93 (to the start of §404)"
+    paragraphs: "§403 items (51)-(89)"
+    structure: >
+      Same as tm-proverbs-i: one phrase per item, same field rules, same
+      lesson_block pattern (short source note pointing back to part I).
+      Stop at the "404." heading on p.92/93.
+    notes: "~39 phrases."
+
+  - id: tm-texts-riddles-church-poem
+    status: proposed
+    lesson_title: "Tourmakeady texts I: riddles, the tobacco grace & the church poem of 1833"
+    lesson_type: dias_material
+    source: "TM"
+    scans: "scans/tourmakeady/tourmaceady_3.pdf spreads 11-12 (pp.92-95)"
+    pages: "92-95"
+    paragraphs: "§404 (1) Tomhaiseanna, (2) Altughadh an tobac, and any further numbered items; §405 (poem by Antoine Ó Maolalaidh)"
+    structure: >
+      §404 (1): each riddle as a phrase (irish = riddle, english = riddle
+      gloss + "Answer: ..." with the printed answer, e.g. Droichead ar an
+      loch, gan maide, gan cloch — Tuagh cheatha). §404 (2) and any other
+      prose/verse item: one text_passage each (writable fields: lesson_id,
+      position, title, body HTML; body = spelling text, then the phonetic
+      text, then an English translation clearly labelled as ours). §405:
+      one text_passage for the poem (stanza-numbered as printed) with de
+      Búrca's introduction paraphrased in a lesson_block: composed by
+      Antoine Ó Maolalaidh on the building of the new church in
+      Tourmakeady in 1833, his English loanwords, Raftery comparison.
+    notes: >
+      Phonetic and spelling versions face each other on the same spread;
+      keep both. Footnote on p.94 cites Hardiman, Description p.287 —
+      carry into notes.
+
+  - id: tm-texts-folktale
+    status: proposed
+    lesson_title: "Tourmakeady texts II: Na Dearbh-bhráithreacha (folktale)"
+    lesson_type: dias_material
+    source: "TM"
+    scans: "scans/tourmakeady/tourmaceady_3.pdf spreads 13-17 (pp.96-105)"
+    pages: "96-105"
+    paragraphs: "§406 paragraphs (1)-(33)"
+    structure: >
+      One text_passage per run of about 4-6 numbered paragraphs (≈7
+      passages), each titled "Na Dearbh-bhráithreacha (n-m)"; body =
+      spelling text, phonetic text, English translation labelled as ours.
+      Keep paragraph numbers in the body. Up to 8 vocabulary_items for
+      words a learner meets here that are notably Tourmakeady (check the
+      index pp.141-169 for gloss and § cross-references) with notes citing
+      §406 (n) and page. lesson_block 1: source — told by M. Ó Diarmada of
+      Gleann Sál (Informants, p.138); de Búrca's note on the tale's motifs
+      (cruel parents, unpromising hero, haunted-house test, lordly
+      revenant; Aarne-Thompson reference in the footnote).
+    notes: "Longest connected prose in the book — the best listening/reading text for a later Abairt recording."
+
+  - id: tm-texts-songs
+    status: proposed
+    lesson_title: "Tourmakeady texts III: two songs (§§407-408)"
+    lesson_type: dias_material
+    source: "TM"
+    scans: "scans/tourmakeady/tourmaceady_3.pdf spreads 18-20 (pp.106-111)"
+    pages: "106-111"
+    paragraphs: "§407 (ballad, 'Sé m'ainm an Raftery…, from S. Ó Conbaidh); §408 (song by Tomás Ó Caiside, An Caisideach Bán: Thug mé an ruaig seo go mullach na Cruaiche…)"
+    structure: >
+      One text_passage per song (split a song into two passages only if it
+      runs past ~12 stanzas), stanza-numbered as printed, spelling +
+      phonetic + English translation labelled as ours. lesson_block 1:
+      source and de Búrca's introductions (his defence of verse texts as
+      part of a speaker's repertory; S. Ó Conbaidh of An Chluid Raithnighe
+      as author of §407 per Informants p.138; Ó Caiside as 18th-century
+      adventurer-poet, footnote reference to "Na Caisidigh agus a gcuid
+      filidheachta"). Up to 5 phrases for set expressions that recur in
+      everyday speech.
+    notes: "Both texts are traditional (18th-19th c.), not modern compositions."
+
+  - id: tm-intro-notation
+    status: proposed
+    lesson_title: "Reading de Búrca: Tourmakeady, its speakers & the notation"
+    lesson_type: dias_material
+    source: "TM"
+    compare_with_lesson_id: 135
+    scans: "scans/tourmakeady/tourmaceady_1.pdf spreads 4-8 (preface pp.viii-x; Ch. I pp.1-6; spread N = pp. 2N-10, 2N-9 from N=6) + tourmaceady_4.pdf spread 13 (p.138 Informants). tourmaceady_part1.pdf and tourmaceady_201.docx are typed OCR of pp.v-11: reading aid only, always check against the scan."
+    pages: "viii-x, 1-6, 138"
+    paragraphs: "Preface; §§1-13; Informants list"
+    structure: >
+      Two grammar_rules: (1) The notation §1 — section with a table of de
+      Búrca's symbols vs IPA as he gives them (d t g s' x' N N' L L' etc.)
+      and a third column with the Erris (IE) equivalent from lesson 135,
+      tagged #vs-erris where they differ; section on diacritics (length
+      colon, palatal acute, tilde, stress stroke, C/V). (2) Describing
+      sounds §§2-13 — short sections on phonemes vs allophones §3 (with the
+      mín/maoin/min examples), vowel description §§5-6, consonant
+      description §§7-13 (palatal vs non-palatal "counterpoise", length).
+      lesson_blocks: block 1 source; block 2 the area — west side of Lough
+      Mask, Middle Connacht Irish, its closeness to classical Modern Irish,
+      the 1898 county-boundary change, the state of Irish there in the
+      1950s (paraphrase, preface pp.viii-x); block 3 the fifteen informants
+      and their townlands (p.138; Gleann Sál, Doire an Mhianaigh, Ceapach
+      na Creiche, Baile Uí Bhanáin, Doire Mhór, Páirc an Doire, Grianán,
+      Sean-bhaile Chathail) noting which texts each supplied.
+    notes: >
+      Should be published before or alongside the texts lessons, since the
+      texts lessons point to it for the notation. Approve it at the same
+      time as tm-proverbs-i if you want the routine to do it first — or
+      reorder it above the texts.
+
+  - id: tm-vowels-diphthongs
+    status: proposed
+    lesson_title: "The Sound System of Tourmakeady I: vowels & diphthongs (vs Erris)"
+    lesson_type: dias_material
+    source: "TM"
+    compare_with_lesson_id: 136
+    scans: "scans/tourmakeady/tourmaceady_1.pdf spreads 8-15 (pp.6-21; Chapter II heading is on p.7, verified)"
+    pages: "7-21"
+    paragraphs: "§§14-95 (Ch. II)"
+    structure: >
+      Three grammar_rules mirroring lesson 136, following the book's own
+      headings (contents: stressed and unstressed vowels pp.7-9, pure vowels
+      p.10, diphthongs p.17; read the § numbers off the headings):
+      (1) stressed vs unstressed vowels and the vowel chart (§§14-~20);
+      (2) the ten pure vowels i: i e: e a a: o o: u u: and their allophones
+      (pp.10-16) — one section per pair with example words (phonetic +
+      spelling as printed); (3) diphthongs iə, uə, əi, əu (pp.17-21, to
+      §95). In each section, a final "Erris" column or sentence giving
+      the IE form for the same word where lesson 136 or the course has it,
+      tagged #vs-erris when it differs. Up to 6 vocabulary_items for words
+      whose vowel differs strikingly from Erris. lesson_block 2: short
+      aside summarising the main Tourmakeady-vs-Erris vowel differences
+      found.
+    notes: "Addenda: §73 (narrow diphthongization alternating with long monophthongs, cf. §§79, 84, 89)."
+
+  - id: tm-consonants-i
+    status: proposed
+    lesson_title: "The Sound System of Tourmakeady II: plosives & fricatives (vs Erris)"
+    lesson_type: dias_material
+    source: "TM"
+    compare_with_lesson_id: 137
+    scans: "scans/tourmakeady/tourmaceady_1.pdf spreads 16-19 + tourmaceady_2.pdf spread 1-2 (pp.22-33; tm_2 spread N = pp. 28+2N, 29+2N)"
+    pages: "22-33"
+    paragraphs: "§§96-168"
+    structure: >
+      Two grammar_rules: (1) plosives b' b p' p d' d t' t g' g k' k
+      §§96-133 — one section per palatal/non-palatal pair with examples and
+      the commutation (minimal-pair) evidence de Búrca gives; (2) fricatives
+      v' v f' f s' s j γ x' x h §§134-168 — one section per pair, h on its
+      own. Erris comparison column per section from lesson 137, #vs-erris
+      where different. Phrases only for genuine set expressions among the
+      examples.
+    notes: "Ch. III runs to p.44 (§240); split at the Nasals heading on p.34 to keep each run under ~12 pages."
+
+  - id: tm-consonants-ii
+    status: proposed
+    lesson_title: "The Sound System of Tourmakeady III: nasals, laterals, r & affricates (vs Erris)"
+    lesson_type: dias_material
+    source: "TM"
+    compare_with_lesson_id: 137
+    scans: "scans/tourmakeady/tourmaceady_2.pdf spreads 3-8 (pp.34-45; stop before Chapter IV, which begins on p.45 at §241, verified)"
+    pages: "34-44"
+    paragraphs: "§§169-240"
+    structure: >
+      Four grammar_rules: (1) nasals m' m n' n N N' ŋ' ŋ §§169-~197;
+      (2) laterals l' l L' L §§~198-~210; (3) vibrants r' r §§~211-~224;
+      (4) marginal phonemes & affricates (dʒ, tʃ in loanwords: lodge,
+      sergeant, jingle, jug, jar; watch, brooch, match, sketch; s' for tʃ)
+      §§~225-240. Erris comparison per section from lesson 137, #vs-erris
+      where different. Exact § boundaries between topics: read the headings
+      (contents gives Laterals p.38, Vibrants p.40, Marginal p.41).
+    notes: "Addenda: §176 (N/n lenition opposition: neart v. mo neart, náire v. mo náire), §200 (L/l: lá v. dhá lá, leabaidh v. do leabaidh)."
+
+  - id: tm-sandhi-connected-speech
+    status: proposed
+    lesson_title: "Tourmakeady in connected speech: nasalization, transitions & sandhi (vs Erris)"
+    lesson_type: dias_material
+    source: "TM"
+    compare_with_lesson_id: 138
+    scans: "scans/tourmakeady/tourmaceady_2.pdf spreads 15-21 (pp.58-71)"
+    pages: "58-71"
+    paragraphs: "§§295-359 (Ch. VI Extra-phonemic elements; Ch. VII Phonemes in sandhi)"
+    structure: >
+      Two grammar_rules: (1) nasalization and transitions §§295-320
+      (vocalic/consonantal transitions, "further instances"); (2) sandhi
+      §§321-359 — sections for similitude, assimilation of vowels,
+      assimilation of consonants, elision, waning vowels. Phrases for the
+      connected-speech examples a learner would actually say (e.g. an
+      bhfuil tú réidh? from addenda §326). Compare lesson 138 (which only
+      opens sandhi, §217 cut off at a scan boundary), #vs-erris.
+    notes: "Addenda: §326 (i > u before L in an bhfuil tú réidh?), §359 (omission of vocative and preverbal a, do)."
+
+  - id: tm-stress-length-intonation
+    status: proposed
+    lesson_title: "Tourmakeady prosody: length, stress & intonation"
+    lesson_type: dias_material
+    source: "TM"
+    scans: "scans/tourmakeady/tourmaceady_3.pdf spreads 1-5 (pp.72-81)"
+    pages: "72-81"
+    paragraphs: "§§360-402 (Ch. VIII Non-segmental features)"
+    structure: >
+      Three grammar_rules: (1) length; (2) stress — initial stress and the
+      words that take non-initial stress (anois, arís, amach…), which is
+      directly useful to learners; (3) intonation/pitch patterns as
+      described. Phrases for the example utterances. If the course already
+      has a stress or intonation note for Erris, cite it (#vs-erris);
+      Erris has no matching DIAS lesson in the course.
+    notes: "Addenda: §381 (feasta with anoir)."
+
+  - id: tm-historical-vowels
+    status: proposed
+    lesson_title: "Tourmakeady historical development I: vowels & diphthongs"
+    lesson_type: dias_material
+    source: "TM"
+    compare_with_lesson_id: 139
+    scans: "scans/tourmakeady/tourmaceady_3.pdf spread 21 (pp.112-113) + tourmaceady_4.pdf spreads 1-5 (pp.114-122; tm_4 spread N = pp. 112+2N, 113+2N; stop at Chapter XII on p.123, verified)"
+    pages: "112-122"
+    paragraphs: "§§409-444 (Ch. X Introductory; Ch. XI Vowels and diphthongs)"
+    structure: >
+      Mirrors lesson 139: grammar_rules for long vowels, diphthongs, short
+      stressed vowels, short unstressed vowels, additional unstressed vowels,
+      the epenthetic vowel (§§442-444). Sections give the Early Modern
+      Irish source → Tourmakeady reflex with examples, and the Erris reflex
+      from lesson 139 where it differs (#vs-erris). lesson_block 2: the
+      introductory chapter's framing (§§409-411) in two or three sentences.
+    notes: "Addenda: §420 (ia = au in diabhal), §430 (i: in croidhe, oidhche), §440 (cf. §357), §444 (devoicing in dearbhtha, deilbhthe, meirbhthean, seargfaidh)."
+
+  - id: tm-historical-consonants-metathesis
+    status: proposed
+    lesson_title: "Tourmakeady historical development II: consonants & metathesis"
+    lesson_type: dias_material
+    source: "TM"
+    compare_with_lesson_id: 140
+    scans: "scans/tourmakeady/tourmaceady_4.pdf spreads 5-12 (pp.123-137)"
+    pages: "123-137"
+    paragraphs: "§§445-500 (Ch. XII Consonants; Ch. XIII Metathesis)"
+    structure: >
+      grammar_rules for plosives, fricatives, nasals, laterals (with short
+      vowels before nasals/laterals), vibrants (with short vowels before
+      vibrants), intrusive consonants, and metathesis §§496-500 (compare
+      lesson 141). Sections give the historical source → Tourmakeady
+      reflex, Erris reflex from lessons 140/141 where different
+      (#vs-erris).
+    notes: "Addenda: §§461, 465, 471, 477, 491, 493 — read p.171 for each before writing its section."
+
+  - id: tm-distribution-syllable
+    status: proposed
+    lesson_title: "Tourmakeady phonotactics: phoneme distribution & the syllable"
+    lesson_type: dias_material
+    source: "TM"
+    scans: "scans/tourmakeady/tourmaceady_2.pdf spreads 8-14 (pp.45-57)"
+    pages: "45-57"
+    paragraphs: "§§241-294 (Ch. IV Phoneme distribution; Ch. V The syllable)"
+    structure: >
+      Two grammar_rules: (1) which vowels and consonant clusters occur
+      where (initial/medial/final; quality agreement in clusters §§258 ff.);
+      (2) syllable types (V, CV, CVC … CCCVCC) and polysyllables. Compact
+      tables only; few or no vocabulary items.
+    notes: >
+      Lowest learner value in the book — highly technical. Proposed last;
+      consider marking it skipped instead of approving. Addenda: §252
+      (medial y in compounds drochdhuine, deaghdhuine).

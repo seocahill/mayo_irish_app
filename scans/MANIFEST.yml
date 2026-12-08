@@ -36,28 +36,40 @@ files:
   sha256: d528bb7670c871ce9516506f866bf93b4c2927d82cfe5d8a27d045831d8772e4
   bytes: 2755053
   pages: 19
-  status: new
+  status: scoped
+  covers: "front matter + pp. 1-29 (§§1-~143)"
+  notes: "Spreads: 4 = viii-ix, 5 = x-1, then N = pp. 2N-10, 2N-9. Units: tm-intro-notation, tm-vowels-diphthongs, tm-consonants-i."
 - path: scans/tourmakeady/tourmaceady_2.pdf
   sha256: 0df3fd43cd4d27f8edd842d677c7600c56ad6462245c1e46c47888e19bbbf16a
   bytes: 2747553
   pages: 21
-  status: new
+  status: scoped
+  covers: "pp. 30-71 (§§~144-359)"
+  notes: "Spread N = pp. 28+2N, 29+2N. Units: tm-consonants-i/ii, tm-distribution-syllable, tm-sandhi-connected-speech."
 - path: scans/tourmakeady/tourmaceady_201.docx
   sha256: f9cc1d4ea820b9c605045b011f9c7a33af6e2781c7dc9e78e355813129cf6ff0
   bytes: 335366
-  status: new
+  status: scoped
+  covers: "pp. v-11 (typed OCR copy)"
+  notes: "Duplicates tourmaceady_1; reading aid only, not a source."
 - path: scans/tourmakeady/tourmaceady_3.pdf
   sha256: 9ed21eee628e0db55c7de564ab39b36b1df50a2f849e015daeb8ded728a3e3be
   bytes: 3283915
   pages: 21
-  status: new
+  status: scoped
+  covers: "pp. 72-113 (§§360-411)"
+  notes: "Spread N = pp. 70+2N, 71+2N. Units: tm-stress-length-intonation, tm-proverbs-i/ii, tm-texts-*, tm-historical-vowels."
 - path: scans/tourmakeady/tourmaceady_4.pdf
   sha256: c470e8b37b5fe24de97f5ef6aeab5532488742c92693853cc8b1e7a09958cddc
   bytes: 5001749
   pages: 29
-  status: new
+  status: scoped
+  covers: "pp. 114-171 (§§412-500, informants, bibliography, index, addenda)"
+  notes: "Spread N = pp. 112+2N, 113+2N. Units: tm-historical-*; tm-intro-notation uses p. 138. Index pp. 141-169 skipped."
 - path: scans/tourmakeady/tourmaceady_part1.pdf
   sha256: 535d9703e5c0c98e26be084e9aa8719112d3b5f71b9f22f7335651d3c6aa73f7
   bytes: 410173
   pages: 11
-  status: new
+  status: scoped
+  covers: "pp. v-11 (typed OCR copy)"
+  notes: "Duplicates tourmaceady_1; reading aid only, not a source."
