@@ -56,7 +56,7 @@ namespace :litestream do
     result = BackupDrill.new(config: LITESTREAM_CONFIG, enabled: LITESTREAM_ENABLED).run
     puts BackupDrill.report(result)
     raise BackupDrill::Failed, result.problems.join("; ") unless result.ok?
-  rescue BackupDrill::Failed => error
+  rescue StandardError => error
     Rails.error.report(error, handled: true, severity: :error, source: "backup_drill")
     abort "Backup drill FAILED: #{error.message}"
   end

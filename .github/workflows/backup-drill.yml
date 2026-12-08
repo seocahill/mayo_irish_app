@@ -7,7 +7,7 @@
 name: Backup drill
 on:
   schedule:
-    - cron: "23 5 * * 0" # Sundays 05:23 UTC, before the weekly architect run
+    - cron: "47 5 * * 0" # Sundays 05:47 UTC, before the weekly architect run, clear of the hourly clip search at :17
   workflow_dispatch:
 
 concurrency: backup-drill

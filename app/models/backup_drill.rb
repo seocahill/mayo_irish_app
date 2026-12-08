@@ -4,6 +4,8 @@
 # newest change in the backup must be recent. Read-only against the live
 # database; the scratch file is deleted afterwards. Run weekly by
 # .github/workflows/backup-drill.yml via `bin/rails litestream:drill`.
+require "open3"
+
 class BackupDrill
   Failed = Class.new(StandardError)
 
@@ -29,7 +31,7 @@ class BackupDrill
   end
 
   def run
-    raise Failed, "no backup configured: BUCKET_NAME is not set, so nothing is replicated" unless @enabled
+    raise Failed, "no backup configured: BUCKET_NAME is not set (or DISABLE_LITESTREAM is on), so nothing is replicated" unless @enabled
 
     Dir.mktmpdir("backup-drill") do |dir|
       path = File.join(dir, "drill.sqlite3")
@@ -44,7 +46,7 @@ class BackupDrill
   end
 
   def self.report(result)
-    lines = result.tables.map { |t| format("  %-18s live %7d  backup %7d", t.name, t.live, t.backup || 0) }
+    lines = result.tables.map { |t| format("  %-18s live %7d  backup %7s", t.name, t.live, t.backup || "missing") }
     lag = result.lag ? "#{result.lag.round}s" : "unknown"
     [ "Integrity check: #{result.integrity}", "Backup behind live by: #{lag}", *lines,
       *(result.problems.map { |p| "PROBLEM: #{p}" }), result.ok? ? "Backup drill passed." : "Backup drill FAILED." ].join("\n")

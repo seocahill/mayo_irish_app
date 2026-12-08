@@ -70,18 +70,37 @@ class BackupDrillTest < ActiveSupport::TestCase
     assert(result.problems.any? { |p| p.match?(/minutes behind live/) })
   end
 
-  test "the rake task reports a failure and exits non-zero" do
-    Rails.application.load_tasks unless Rake::Task.task_defined?("litestream:drill")
-    task = Rake::Task["litestream:drill"]
-    task.prerequisites.clear # skip writing the Litestream config
-    task.reenable
+  test "flags a table well short of the live one" do
+    backup = User.count
+    10.times { |i| User.create!(email_address: "drill#{i}@example.com", password: "secret-password-#{i}") }
 
-    # No BUCKET_NAME in the test environment, so there is no backup to restore.
+    result = drill.run
+
+    assert_includes result.problems, "users has #{backup} rows in the backup, #{User.count} live"
+  end
+
+  test "flags a backup whose integrity check fails" do
+    result = BackupDrill.allocate.send(:compare, fake_backup(integrity: "*** in database main ***\nPage 3 is never used"))
+
+    assert(result.problems.any? { |p| p.start_with?("integrity check says:") })
+  end
+
+  test "the rake task prints the result and passes" do
+    passing = drill
+    with_drill_task(passing) do |task|
+      out, = capture_io { task.invoke }
+      assert_match "Backup drill passed.", out
+    end
+  end
+
+  test "the rake task reports a failure and exits non-zero" do
     assert_error_reported(BackupDrill::Failed) do
-      _out, err = capture_io do
-        assert_raises(SystemExit) { task.invoke }
+      with_drill_task(drill(enabled: false)) do |task|
+        _out, err = capture_io do
+          assert_raises(SystemExit) { task.invoke }
+        end
+        assert_match "Backup drill FAILED: no backup configured", err
       end
-      assert_match "Backup drill FAILED: no backup configured", err
     end
   end
 
@@ -106,6 +125,30 @@ class BackupDrillTest < ActiveSupport::TestCase
         backup.step(-1)
         backup.finish
       end
+    end
+
+    # Runs the litestream:drill task with BackupDrill.new returning the given
+    # drill, and without writing the Litestream config first.
+    def with_drill_task(drill)
+      Rails.application.load_tasks unless Rake::Task.task_defined?("litestream:drill")
+      task = Rake::Task["litestream:drill"]
+      prerequisites = task.prerequisites.dup
+      task.prerequisites.clear
+      task.reenable
+      BackupDrill.singleton_class.alias_method(:original_new, :new)
+      BackupDrill.define_singleton_method(:new) { |**| drill }
+      yield task
+    ensure
+      BackupDrill.singleton_class.alias_method(:new, :original_new)
+      BackupDrill.singleton_class.remove_method(:original_new)
+      task.prerequisites.replace(prerequisites)
+    end
+
+    # A restored database whose integrity check reports the given text.
+    def fake_backup(integrity:)
+      copy = SQLite3::Database.new(@replica)
+      copy.define_singleton_method(:get_first_value) { |sql| sql.start_with?("PRAGMA") ? integrity : super(sql) }
+      copy
     end
 
     def edit_replica(&)
