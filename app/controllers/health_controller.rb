@@ -2,8 +2,14 @@
 # the app booted; this one also reads the database and checks the volume it
 # lives on can be written to (without writing), so a missing, locked or corrupt
 # database shows as down. 200 "ok", or 503 with a one-word reason. No sign-in,
-# no data in the response; production keeps /up out of the logs.
+# no data in the response; production keeps /up out of the logs, apart from
+# one error line per failed check saying why.
 class HealthController < ActionController::Base
+  rescue_from(StandardError) do |error|
+    Rails.logger.error("Health check: failed (#{error.class})")
+    render plain: "error", status: :service_unavailable
+  end
+
   def show
     reason = problem
     if reason
@@ -19,9 +25,14 @@ class HealthController < ActionController::Base
       "storage" unless storage_writable?
     end
 
+    # The file must still be there (open connections keep reading a deleted
+    # one) and a real table must read.
     def database_readable?
-      ActiveRecord::Base.connection.select_value("SELECT 1")
-      User.limit(1).pick(:id) # a real table, so a missing or corrupt file fails here
+      unless File.exist?(database_path)
+        Rails.logger.error("Health check: database file missing")
+        return false
+      end
+      User.limit(1).pick(:id)
       true
     rescue StandardError => error
       Rails.logger.error("Health check: database unreadable (#{error.class})")
@@ -31,7 +42,12 @@ class HealthController < ActionController::Base
     # The directory holding the SQLite file (/data in production), which also
     # needs to take the -wal and -shm files.
     def storage_writable?
-      database = ActiveRecord::Base.connection_db_config.database.to_s
-      File.writable?(File.dirname(File.expand_path(database, Rails.root)))
+      return true if File.writable?(File.dirname(database_path))
+      Rails.logger.error("Health check: database directory not writable")
+      false
+    end
+
+    def database_path
+      File.expand_path(ActiveRecord::Base.connection_db_config.database.to_s, Rails.root)
     end
 end

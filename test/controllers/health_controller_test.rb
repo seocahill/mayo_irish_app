@@ -16,6 +16,27 @@ class HealthControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :service_unavailable
     assert_equal "database", response.body
+    assert_empty response.cookies
+  end
+
+  test "answers 503 database when the database file has gone, even if open connections still read" do
+    database = File.expand_path(ActiveRecord::Base.connection_db_config.database, Rails.root)
+    exist = File.method(:exist?)
+    replacing(File, :exist?, ->(path) { path.to_s != database && exist.call(path) }) do
+      get "/up"
+    end
+
+    assert_response :service_unavailable
+    assert_equal "database", response.body
+  end
+
+  test "answers 503 error when the check itself breaks" do
+    replacing(File, :writable?, ->(*) { raise Errno::EIO }) do
+      get "/up"
+    end
+
+    assert_response :service_unavailable
+    assert_equal "error", response.body
   end
 
   test "answers 503 storage when the database directory can't be written to" do
@@ -27,6 +48,7 @@ class HealthControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :service_unavailable
     assert_equal "storage", response.body
+    assert_empty response.cookies
   end
 
   private
