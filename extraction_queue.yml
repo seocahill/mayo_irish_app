@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 146
+next_lesson_number: 149
 
 units:
   - id: erris-initial-mutation
@@ -890,7 +890,12 @@ units:
       it is free before creating.
 
   - id: tm-proverbs-i
-    status: proposed
+    status: done
+    completed_at: "2026-12-08"
+    created_lesson_id: 158
+    created_records:
+      lesson_blocks: "205 (source), 208-257 (one card per proverb, items 1-50)"
+      phrases: "49-98 (same items; phrases do not render on the lesson page)"
     lesson_title: "Tourmakeady proverbs & sayings I"
     lesson_type: dias_material
     source: "TM (de Búrca, The Irish of Tourmakeady)"
@@ -919,7 +924,12 @@ units:
       vols viii-xii (mention in the source block; not in scans).
 
   - id: tm-proverbs-ii
-    status: proposed
+    status: done
+    completed_at: "2026-12-08"
+    created_lesson_id: 159
+    created_records:
+      lesson_blocks: "206 (source), 258-296 (one card per proverb, items 51-89)"
+      phrases: "99-137"
     lesson_title: "Tourmakeady proverbs & sayings II"
     lesson_type: dias_material
     source: "TM"
@@ -933,7 +943,12 @@ units:
     notes: "~39 phrases."
 
   - id: tm-texts-riddles-church-poem
-    status: proposed
+    status: done
+    completed_at: "2026-12-08"
+    created_lesson_id: 160
+    created_records:
+      lesson_blocks: "207 (source), 297 riddles, 298 tobacco grace, 299 wart charm, 300 church poem §405"
+      phrases: "138-140 (riddles)"
     lesson_title: "Tourmakeady texts I: riddles, the tobacco grace & the church poem of 1833"
     lesson_type: dias_material
     source: "TM"

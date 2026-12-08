@@ -138,8 +138,22 @@ get_record, list_records. **There is no delete tool.**
 | grammar_sections | **grammar_rule_id (required)**, **label** (not "title"), position, body (HTML) | one section per sub-pattern |
 | vocabulary_items | lesson_id, irish, english, phonetic, gender (m/f), plural, notes, position | |
 | phrases | lesson_id, irish, english, phonetic, notes, position | phonetic/notes columns added 2026-07 |
-| lesson_blocks | lesson_id, position, block_type ("text"), body (HTML), caption | |
+| lesson_blocks | lesson_id, position, block_type ("text"), body (HTML), caption | **The only free-text records the lesson page shows.** See "What the lesson page shows" below |
 | text_passages, exercises | **unknown** | probe with one superset create; read validation errors; report the learned schema |
+
+What the lesson page shows (checked against app/views/lessons/show.html.erb,
+2026-12-08): lesson_blocks, vocabulary_items, grammar_rules with their
+grammar_sections, and exercises. **phrases and text_passages are NOT shown on
+the lesson page** (only on the where-taught and listening pages). So:
+- Every proverb, idiom, riddle or text must also be a lesson_block "card" in
+  the format the older DIAS lessons use (e.g. lessons 131/132):
+  `<div><p><strong>IRISH</strong> <span class="font-mono text-xs text-stone-500">/PHONETIC/</span> — GLOSS</p><p class="note">NOTE</p><p class="text-xs text-stone-400 mt-1">SOURCE, §, pp.</p></div>`
+  (verse: `<br>` between lines, phonetic in its own `<p>`). Tables use
+  `<table class="text-sm border-collapse w-full">` with `px-2 py-1` cells.
+- Also creating the phrase record is fine (it feeds search and listening),
+  but never only the phrase.
+- Longer texts: one card per text (or per 4–6 paragraphs), spelling in
+  `<em>`, phonetic in the font-mono span, then "Translation (ours)".
 
 Structural mapping:
 - **lesson** = the unit container (lesson_type: `dias_material` unless the
