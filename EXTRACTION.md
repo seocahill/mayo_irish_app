@@ -13,7 +13,7 @@ scans/erris_1_2/     pp. 50–131   from Irish_of_Erris_1_2.pdf
 scans/erris_3/       pp. 132–189  from Irish_of_Erris__3.pdf
 scans/erris_4/       pp. 190+     from Irish_of_Erris__4.pdf
 scans/foxford/       full book    FoxfordNOTES_ON_A_MAYO_DIALECT.pdf
-scans/tourmakeady/   unscoped     tourmaceady_*.pdf, tourmaceady_201.docx
+scans/tourmakeady/   pp. v–171    tourmaceady_1..4.pdf (whole book); part1/docx = OCR aid
 scans/MANIFEST.yml   generated: every source file, hash, pages, status
                      (`bin/rails extraction:manifest`; see §6a)
 extraction_queue.yml
@@ -50,8 +50,42 @@ One-time setup notes:
 - `tourmakeady` holds six files: `tourmaceady_1..4.pdf` (19/21/21/29 pp.),
   `tourmaceady_part1.pdf` (11 pp.) and `tourmaceady_201.docx`. The docx is
   upstream's `tourmaceady%201.docx` (i.e. "tourmaceady 1.docx"); the name
-  here keeps the spelling the queue already uses. Page coverage of these is
-  still **unscoped** — see §6.
+  here keeps the spelling the queue already uses. Scoped 2026-12-08:
+  - The four `tourmaceady_N.pdf` files are real PDFs (Xerox scans, no text
+    layer), one two-page spread per PDF page, together the **whole book**
+    with no gaps: de Búrca, *The Irish of Tourmakeady, Co. Mayo: A Phonemic
+    Study* (DIAS, reprint 1970).
+  - `tourmaceady_1` (19 spreads): 1 = title, 2–3 = contents, 4 = pp.
+    viii–ix (preface), 5 = pp. x and 1; from N = 6, spread `N` = pp.
+    `2N−10` and `2N−9` (6 = 2–3, 19 = 28–29).
+  - `tourmaceady_2` (21): spread `N` = pp. `28+2N`, `29+2N` (1 = 30–31,
+    21 = 70–71).
+  - `tourmaceady_3` (21): spread `N` = pp. `70+2N`, `71+2N` (1 = 72–73,
+    21 = 112–113).
+  - `tourmaceady_4` (29): spread `N` = pp. `112+2N`, `113+2N` (1 = 114–115,
+    13 = 138–139 Informants/Bibliography, 14–28 = Bibliography and Index
+    to p. 169, 29 = 170–171 Addenda).
+  - All four formulas were checked against the printed page numbers on
+    every spread (OCR of running heads), no drift.
+  - Chapters: I Prolegomena pp. 1–6 §§1–13; II Vowels & diphthongs pp.
+    7–21 §§14–95; III Consonant phonemes pp. 22–44 §§96–240; IV Phoneme
+    distribution pp. 45–51 §§241–272; V The syllable pp. 52–57 §§273–294;
+    VI Extra-phonemic elements pp. 58–61 §§295–320; VII Phonemes in sandhi
+    pp. 62–71 §§321–359; VIII Non-segmental features pp. 72–81 §§360–402;
+    IX Texts pp. 82–111 §§403–408; Part II: X Introductory pp. 112–113
+    §§409–411; XI Vowels & diphthongs pp. 114–122 §§412–444; XII
+    Consonants pp. 123–135 §§445–495; XIII Metathesis pp. 136–137
+    §§496–500. Informants p. 138; Addenda pp. 170–171 (corrections keyed
+    to §§ — each queue unit lists the ones that touch it).
+  - In Chapter IX the even (left) page carries the phonetic text and the
+    odd (right) page the same items in Irish spelling, matched by item or
+    paragraph number.
+  - `tourmaceady_part1.pdf` (text PDF) and `tourmaceady_201.docx` are
+    typed, OCR-quality copies of pp. v–11 only (front matter, Ch. I, start
+    of Ch. II). They duplicate `tourmaceady_1`; use them as a reading aid,
+    never as the source of a transcription.
+  - The book has **no accidence** (no noun, verb or pronoun chapters):
+    Tourmakeady gives pronunciation lessons and texts, not grammar lessons.
 
 ## 2. Content policy
 
@@ -70,6 +104,27 @@ One-time setup notes:
   (Sb, SOG, AOS, POR, EOM; Doohoma / Faulmore / Dú Chaocháin).
 - English glosses: plain, learner-friendly, literal sense in quotes where
   idiomatic.
+- Translations of whole texts (TM Chapter IX gives none) are ours: label
+  them "Translation (ours)" in the passage body.
+
+## 2a. Comparison layer: #vs-erris / #vs-foxford
+
+Erris (IE) is the teaching dialect; Foxford and Tourmakeady are comparison
+layers. Records have no tags field, so the comparison is written into the
+text, with a literal tag that `search_course` can find:
+
+- A unit with `compare_with_lesson_id` reads that Erris lesson first
+  (get_record / list_records — read-only) and compares like with like.
+- grammar_sections: add an "Erris (IE)" column to the table, or a closing
+  sentence, giving the Erris form for the same word or sound. Write
+  `#vs-erris` in the body wherever the two differ. Leave the cell as —
+  when Erris has no matching item; never guess an Erris form.
+- vocabulary_items and phrases: start the difference note with
+  `#vs-erris:` (or `#vs-foxford:`), e.g. `#vs-erris: IE has /…/ (§58, IE
+  p. 14)`. Same word, same form: say nothing.
+- One short lesson_block per lesson ("Tourmakeady and Erris") summarising
+  the main differences the unit found, in two to five sentences.
+- Never change the Erris lesson; the comparison lives only in the new one.
 
 ## 3. App schema (learned by probing — trust this over guesses)
 
@@ -148,3 +203,5 @@ routine is idle and writes no report and no commit.
 - Queue entries with `status: needs_scoping` — these need an interactive
   session; stop and report if one is at the head of the queue.
 - Erris index pp. 217+ — skip permanently.
+- Tourmakeady bibliography and index pp. 139–169 — skip permanently (the
+  index may be used as a lookup aid for glosses and § references).
