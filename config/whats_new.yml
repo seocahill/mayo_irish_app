@@ -363,3 +363,8 @@
   title: See where you're signed in
   body: A new "Your devices" page, linked at the foot of every page, lists every phone and computer you're signed in on. If a phone is lost or you forgot to sign out of a shared computer, you can sign it out from there, one at a time or all at once.
   path: /devices
+- id: 66
+  date: 2026-12-09
+  title: New words each week
+  body: Your weeks now says how many new words you practised each week, in a lesson quiz or your daily review, so you can see your vocabulary growing alongside the time you've spent.
+  path: /weeks
