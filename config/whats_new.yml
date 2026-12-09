@@ -366,5 +366,5 @@
 - id: 66
   date: 2026-12-09
   title: New words each week
-  body: Your weeks now says how many words you met for the first time each week, in a lesson quiz or your daily review, so you can see your vocabulary growing alongside the time you've spent.
+  body: Your weeks now says how many new words you practised each week, in a lesson quiz or your daily review, so you can see your vocabulary growing alongside the time you've spent.
   path: /weeks

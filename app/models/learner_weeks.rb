@@ -34,13 +34,16 @@ class LearnerWeeks
     @clips ||= user.listens.where(created_at: range).pluck(:created_at).map { |at| week_of(at) }.tally
   end
 
-  # Course words met for the first time: the week of the learner's first ever
-  # answer on a word's meaning (either direction, lesson quiz or daily review).
-  # Words known can't be dated from the log, so this counts words met.
+  # New course words practised: the week of the learner's first ever answer on
+  # a word's meaning (either direction, lesson quiz or daily review). Words
+  # known can't be dated from the log, so this counts words first practised. A
+  # word taught in two lessons is two words, and one whose cards were pruned and
+  # rebuilt can count again; fine for a learner's own rough tally.
   def new_words
     @new_words ||= user.review_logs.joins(:quiz_question).merge(QuizQuestion.meaning_cards)
-                       .group("quiz_questions.source_id").minimum(:answered_at).values
-                       .select { |at| at >= range.begin }.map { |at| week_of(at) }.tally
+                       .group("quiz_questions.source_id")
+                       .having("MIN(review_logs.answered_at) >= ?", range.begin)
+                       .minimum(:answered_at).values.map { |at| week_of(at) }.tally
   end
 
   # Comhrá turns and recording yourself together.

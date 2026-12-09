@@ -58,6 +58,10 @@ class LearnerWeeksTest < ActiveSupport::TestCase
       answered(correct: true, question: book, at: 20.weeks.ago) # met before the eight weeks
       answered(correct: true, question: book)
       users(:one).review_logs.create!(quiz_question: water, prompt: "x", correct: true, box_before: 1, box_after: 1, answered_at: 1.week.ago)
+      # Not a word's meaning, or no longer a card: not counted.
+      plural_card = QuizQuestion.create!(lesson: lessons(:one), source: vocabulary_items(:dog), direction: "plural", prompt: "madra", answer: "madraí")
+      answered(correct: true, question: plural_card)
+      answered(correct: true, question: nil)
 
       this_week, last_week, earlier = LearnerWeeks.new(@learner).weeks
 
