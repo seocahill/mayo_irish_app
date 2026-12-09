@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 154
+next_lesson_number: 155
 
 units:
   - id: erris-initial-mutation
@@ -1120,7 +1120,15 @@ units:
     notes: "Ch. III runs to p.44 (§240); split at the Nasals heading on p.34 to keep each run under ~12 pages."
 
   - id: tm-consonants-ii
-    status: pending
+    status: done
+    completed_at: "2026-12-09"
+    created_lesson_id: 166
+    created_records:
+      lesson_blocks: "327 (source), 328 (Tourmakeady and Erris), 329 (set-expression cards)"
+      grammar_rules: "238 (h continued §§169-175), 239 (nasals §§176-199), 240 (laterals §§200-214), 241 (vibrants §§215-223), 242 (marginal phonemes & affricates §§224-240)"
+      grammar_sections: "606 (rule 238), 607-611 (rule 239), 612-614 (rule 240), 615-616 (rule 241), 617-620 (rule 242)"
+      vocabulary_items: "4745-4750"
+      phrases: "147-149"
     lesson_title: "The Sound System of Tourmakeady III: nasals, laterals, r & affricates (vs Erris)"
     lesson_type: dias_material
     source: "TM"
