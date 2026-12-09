@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 156
+next_lesson_number: 157
 
 units:
   - id: erris-initial-mutation
@@ -1174,7 +1174,15 @@ units:
     notes: "Addenda: §326 (i > u before L in an bhfuil tú réidh?), §359 (omission of vocative and preverbal a, do)."
 
   - id: tm-stress-length-intonation
-    status: pending
+    status: done
+    completed_at: "2026-12-09"
+    created_lesson_id: 168
+    created_records:
+      lesson_blocks: "333 (source), 334 (Tourmakeady and Erris), 335 (phrase cards)"
+      grammar_rules: "245 (length §§360-370), 246 (stress §§371-388), 247 (intonation & emphasis §§389-402)"
+      grammar_sections: "637-640 (rule 245), 641-647 (rule 246), 648-650 (rule 247)"
+      vocabulary_items: "4757-4762"
+      phrases: "162-177"
     lesson_title: "Tourmakeady prosody: length, stress & intonation"
     lesson_type: dias_material
     source: "TM"
