@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 152
+next_lesson_number: 153
 
 units:
   - id: erris-initial-mutation
@@ -1061,7 +1061,14 @@ units:
       reorder it above the texts.
 
   - id: tm-vowels-diphthongs
-    status: pending
+    status: done
+    completed_at: "2026-12-09"
+    created_lesson_id: 164
+    created_records:
+      lesson_blocks: "322 (source), 323 (Tourmakeady and Erris)"
+      grammar_rules: "233 (stressed/unstressed §§14-21), 234 (pure vowels §§22-71), 235 (diphthongs §§72-95)"
+      grammar_sections: "579-581 (rule 233), 582-586 (rule 234), 587-591 (rule 235)"
+      vocabulary_items: "4733-4738"
     lesson_title: "The Sound System of Tourmakeady I: vowels & diphthongs (vs Erris)"
     lesson_type: dias_material
     source: "TM"
