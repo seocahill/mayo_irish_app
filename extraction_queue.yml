@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 149
+next_lesson_number: 150
 
 units:
   - id: erris-initial-mutation
@@ -974,7 +974,12 @@ units:
       carry into notes.
 
   - id: tm-texts-folktale
-    status: pending
+    status: done
+    completed_at: "2026-12-09"
+    created_lesson_id: 161
+    created_records:
+      lesson_blocks: "301 (source), 302-308 (cards: §406 (1)-(5), (6)-(10), (11)-(15), (16)-(19), (20)-(23), (24)-(27), (28)-(33))"
+      vocabulary_items: "4725-4732"
     lesson_title: "Tourmakeady texts II: Na Dearbh-bhráithreacha (folktale)"
     lesson_type: dias_material
     source: "TM"
