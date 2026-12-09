@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 155
+next_lesson_number: 156
 
 units:
   - id: erris-initial-mutation
@@ -1147,7 +1147,15 @@ units:
     notes: "Addenda: §176 (N/n lenition opposition: neart v. mo neart, náire v. mo náire), §200 (L/l: lá v. dhá lá, leabaidh v. do leabaidh)."
 
   - id: tm-sandhi-connected-speech
-    status: pending
+    status: done
+    completed_at: "2026-12-09"
+    created_lesson_id: 167
+    created_records:
+      lesson_blocks: "330 (source), 331 (Tourmakeady and Erris), 332 (connected-speech phrase cards)"
+      grammar_rules: "243 (nasalization & transitions §§295-320), 244 (sandhi §§321-359)"
+      grammar_sections: "621-624 (rule 243), 625-636 (rule 244)"
+      vocabulary_items: "4751-4756"
+      phrases: "150-161"
     lesson_title: "Tourmakeady in connected speech: nasalization, transitions & sandhi (vs Erris)"
     lesson_type: dias_material
     source: "TM"
