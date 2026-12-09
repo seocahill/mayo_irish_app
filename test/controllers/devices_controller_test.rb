@@ -6,7 +6,7 @@ class DevicesControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     @learner = users(:two)
-    @phone = @learner.sessions.create!(user_agent: IPHONE, created_at: 3.days.ago)
+    @phone = @learner.sessions.create!(user_agent: IPHONE, ip_address: "203.0.113.7", created_at: 3.days.ago)
     @laptop = @learner.sessions.create!(user_agent: WINDOWS_CHROME, created_at: 10.days.ago)
     @someone_elses = users(:one).sessions.create!(user_agent: IPHONE)
   end
@@ -17,10 +17,13 @@ class DevicesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Your devices"
+    assert_select "ul[aria-labelledby=devices-heading] > li", count: 3
+    assert_select "ul[aria-labelledby=devices-heading] > li:first-child", text: /A browser\s+This device/
     assert_select "li", text: /Safari on iPhone/
     assert_select "li", text: /Chrome on Windows/
-    assert_select "li", text: /A browser\s+This device/
-    assert_select "li", count: 3
+    assert_select "form[action=?] button", session_path, text: "Sign out here"
+    assert_select "form[action=?][data-turbo-confirm]", others_devices_path
+    assert_no_match "203.0.113.7", response.body
     assert_select "form[action=?]", device_path(@phone)
     assert_select "form[action=?]", device_path(@someone_elses), count: 0
     assert_select "form[action=?]", session_path
@@ -42,6 +45,7 @@ class DevicesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to devices_path
+    assert_response :see_other
     assert_not Session.exists?(@phone.id)
     assert Session.exists?(@laptop.id)
     follow_redirect!

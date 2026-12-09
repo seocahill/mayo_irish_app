@@ -6,6 +6,7 @@ module DevicesHelper
 
   # A plain name for a sign-in from its browser's user agent, e.g. "Safari on
   # iPhone". Only what the browser sent when signing in; nothing is looked up.
+  # (An iPad's Safari says it is a Mac, so it shows as one.)
   def device_name(user_agent)
     browser = BROWSERS.find { |pattern, _| user_agent.to_s.match?(pattern) }&.last
     system = SYSTEMS.find { |pattern, _| user_agent.to_s.match?(pattern) }&.last

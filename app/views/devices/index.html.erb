@@ -8,26 +8,25 @@
 
   <ul class="bg-surface border border-line rounded-sm divide-y divide-line" aria-labelledby="devices-heading">
     <% @sessions.each do |device| %>
-      <% this_device = device == Current.session %>
+      <% name = device_name(device.user_agent) %>
+      <% signed_in = l(device.created_at.to_date, format: :long) %>
       <li class="px-4 py-4 flex items-center justify-between gap-4">
         <div class="flex flex-col gap-0.5">
           <p class="leading-snug">
-            <%= device_name(device.user_agent) %>
-            <% if this_device %>
+            <%= name %>
+            <% if device == Current.session %>
               <span class="font-mono text-[11px] uppercase tracking-wider text-foghlaim ml-1"><%= t(".this_device") %></span>
             <% end %>
           </p>
-          <p class="text-xs text-muted">
-            <%= t(".signed_in", date: l(device.created_at.to_date, format: :long)) %>
-          </p>
+          <p class="text-xs text-muted"><%= t(".signed_in", date: signed_in) %></p>
         </div>
-        <% if this_device %>
+        <% if device == Current.session %>
           <%= button_to t(".sign_out_here"), session_path, method: :delete,
                 class: "min-h-12 px-4 text-sm text-muted underline underline-offset-2 hover:text-ink cursor-pointer whitespace-nowrap" %>
         <% else %>
           <%= button_to t(".sign_out"), device_path(device), method: :delete,
-                "aria-label": t(".sign_out_label", device: device_name(device.user_agent), date: l(device.created_at.to_date, format: :long)),
-                class: "min-h-12 px-4 border border-line rounded-sm bg-surface hover:bg-canvas text-sm cursor-pointer whitespace-nowrap" %>
+                "aria-label": t(".sign_out_label", device: name, date: signed_in),
+                class: "btn-outline border-line min-h-12 cursor-pointer whitespace-nowrap" %>
         <% end %>
       </li>
     <% end %>
@@ -35,6 +34,6 @@
 
   <% if @sessions.size > 1 %>
     <%= button_to t(".sign_out_others"), others_devices_path, method: :delete,
-          class: "min-h-12 px-4 border border-ink rounded-sm bg-ink text-canvas hover:opacity-90 cursor-pointer self-start" %>
+          class: "btn-solid min-h-12", form: { class: "self-start", data: { turbo_confirm: t(".sign_out_others_confirm") } } %>
   <% end %>
 </div>

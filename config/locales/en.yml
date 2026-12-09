@@ -207,9 +207,10 @@ en:
       back: "← Today"
       eyebrow: Account
       sign_out: Sign out
-      sign_out_here: Sign out
+      sign_out_here: Sign out here
       sign_out_label: Sign out of %{device}, signed in %{date}
       sign_out_others: Sign out of all other devices
+      sign_out_others_confirm: Sign out everywhere except this device?
       signed_in: Signed in %{date}
       summary: Everywhere you're signed in. If a phone is lost or you forgot to sign
         out of a shared computer, sign it out here; it will need your password to
