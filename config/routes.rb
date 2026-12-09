@@ -23,6 +23,9 @@ Rails.application.routes.draw do
   resource :whats_new, only: %i[show update], controller: "whats_new"
   resource :onboarding, only: %i[new create]
   resource :daily_time, only: :update
+  resources :devices, only: %i[index destroy] do
+    delete :others, on: :collection, action: :destroy_others
+  end
   get "search", to: "search#index", as: :search
   resources :vocabulary_items, only: [] do
     resource :pronunciation, only: :show

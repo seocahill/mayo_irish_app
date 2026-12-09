@@ -358,3 +358,8 @@
   title: Today remembers how much time you have
   body: When you pick 5, 10 or 20 minutes under "Time today?", Today now keeps that choice and sizes your list the same way next time you open the app. Tap "Show everything" to see the whole list again.
   path: /
+- id: 65
+  date: 2026-12-09
+  title: See where you're signed in
+  body: A new "Your devices" page, linked at the foot of every page, lists every phone and computer you're signed in on. If a phone is lost or you forgot to sign out of a shared computer, you can sign it out from there, one at a time or all at once.
+  path: /devices

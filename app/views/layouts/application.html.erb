@@ -77,10 +77,11 @@
     <footer class="mt-16 border-t border-line bg-surface">
       <div class="max-w-4xl mx-auto px-4 py-6 text-center text-muted text-sm">
         <%= t(".footer_html") %>
-        <p class="mt-2 flex justify-center gap-4">
+        <p class="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
           <%= link_to t(".guide"), guide_path, class: "underline underline-offset-2 hover:text-ink" %>
           <% if authenticated? %>
             <%= link_to t(".whats_new"), whats_new_path, class: "underline underline-offset-2 hover:text-ink" %>
+            <%= link_to t(".devices"), devices_path, class: "underline underline-offset-2 hover:text-ink" %>
           <% end %>
         </p>
         <% if authenticated? %>
