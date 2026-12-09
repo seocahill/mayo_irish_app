@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 150
+next_lesson_number: 151
 
 units:
   - id: erris-initial-mutation
@@ -1000,7 +1000,11 @@ units:
     notes: "Longest connected prose in the book — the best listening/reading text for a later Abairt recording."
 
   - id: tm-texts-songs
-    status: pending
+    status: done
+    completed_at: "2026-12-09"
+    created_lesson_id: 162
+    created_records:
+      lesson_blocks: "309 (source), 310-311 (§407 (1)-(8), (9)-(16)), 312 (§408 (1)-(8)), 313-317 (set expressions)"
     lesson_title: "Tourmakeady texts III: two songs (§§407-408)"
     lesson_type: dias_material
     source: "TM"
