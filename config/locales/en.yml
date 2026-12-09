@@ -194,6 +194,29 @@ en:
     theme_listen_title: "%{title}: hear the words said by Mayo speakers"
     tutor_label: Practise · text chat
     tutor_title: Talk it through with the tutor
+  devices:
+    browser_on_system: "%{browser} on %{system}"
+    destroy:
+      signed_out: Signed out of that device.
+    destroy_others:
+      signed_out:
+        one: Signed out of 1 other device.
+        other: Signed out of %{count} other devices.
+        zero: There were no other devices to sign out of.
+    index:
+      back: "← Today"
+      eyebrow: Account
+      sign_out: Sign out
+      sign_out_here: Sign out
+      sign_out_label: Sign out of %{device}, signed in %{date}
+      sign_out_others: Sign out of all other devices
+      signed_in: Signed in %{date}
+      summary: Everywhere you're signed in. If a phone is lost or you forgot to sign
+        out of a shared computer, sign it out here; it will need your password to
+        get back in.
+      this_device: This device
+      title: Your devices
+    unknown: A browser
   dialect_substitutions:
     create:
       created: Added.
@@ -546,6 +569,7 @@ en:
   layouts:
     application:
       ask: Ask
+      devices: Your devices
       footer_html: Based on <em>Learning Irish</em> by Mícheál Ó Siadhail, adapted
         for Mayo Irish
       guide: How this course works

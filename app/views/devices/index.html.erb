@@ -1,0 +1,40 @@
+<div class="max-w-xl mx-auto flex flex-col gap-8">
+  <header class="flex flex-col gap-2">
+    <%= link_to t(".back"), root_path, class: "text-sm text-muted underline underline-offset-2 hover:text-ink self-start" %>
+    <p class="eyebrow"><%= t(".eyebrow") %></p>
+    <h1 id="devices-heading" class="font-display text-3xl leading-tight"><%= t(".title") %></h1>
+    <p class="text-muted text-sm"><%= t(".summary") %></p>
+  </header>
+
+  <ul class="bg-surface border border-line rounded-sm divide-y divide-line" aria-labelledby="devices-heading">
+    <% @sessions.each do |device| %>
+      <% this_device = device == Current.session %>
+      <li class="px-4 py-4 flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-0.5">
+          <p class="leading-snug">
+            <%= device_name(device.user_agent) %>
+            <% if this_device %>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-foghlaim ml-1"><%= t(".this_device") %></span>
+            <% end %>
+          </p>
+          <p class="text-xs text-muted">
+            <%= t(".signed_in", date: l(device.created_at.to_date, format: :long)) %>
+          </p>
+        </div>
+        <% if this_device %>
+          <%= button_to t(".sign_out_here"), session_path, method: :delete,
+                class: "min-h-12 px-4 text-sm text-muted underline underline-offset-2 hover:text-ink cursor-pointer whitespace-nowrap" %>
+        <% else %>
+          <%= button_to t(".sign_out"), device_path(device), method: :delete,
+                "aria-label": t(".sign_out_label", device: device_name(device.user_agent), date: l(device.created_at.to_date, format: :long)),
+                class: "min-h-12 px-4 border border-line rounded-sm bg-surface hover:bg-canvas text-sm cursor-pointer whitespace-nowrap" %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if @sessions.size > 1 %>
+    <%= button_to t(".sign_out_others"), others_devices_path, method: :delete,
+          class: "min-h-12 px-4 border border-ink rounded-sm bg-ink text-canvas hover:opacity-90 cursor-pointer self-start" %>
+  <% end %>
+</div>
