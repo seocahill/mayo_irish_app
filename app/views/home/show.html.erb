@@ -13,17 +13,20 @@
     <h2 id="today-heading" class="font-mono text-xs uppercase tracking-wider text-muted"><%= t(".up_next") %></h2>
 
     <% if @daily_path.items.any? %>
-      <nav aria-label="<%= t(".time_label") %>" class="flex flex-wrap items-center gap-2 text-sm">
-        <span class="text-muted"><%= t(".time_label") %></span>
+      <div role="group" aria-labelledby="time-label" class="flex flex-wrap items-center gap-2 text-sm">
+        <span id="time-label" class="text-muted"><%= t(".time_label") %></span>
+        <%# Kept on the learner's account, so the path is the same size next visit. %>
         <% DailyPath::TIME_CHOICES.each do |choice| %>
-          <%= link_to t(".time_choice", count: choice), root_path(minutes: choice),
-                "aria-current": (@minutes == choice ? "true" : nil),
-                class: "min-h-12 inline-flex items-center px-4 border rounded-sm #{@minutes == choice ? 'border-ink bg-ink text-canvas' : 'border-line bg-surface hover:bg-canvas'}" %>
+          <%= button_to t(".time_choice", count: choice), daily_time_path, method: :patch, params: { minutes: choice },
+                form_class: "contents", "aria-pressed": (@minutes == choice).to_s,
+                class: "min-h-12 inline-flex items-center px-4 border rounded-sm cursor-pointer #{@minutes == choice ? 'border-ink bg-ink text-canvas' : 'border-line bg-surface hover:bg-canvas'}" %>
         <% end %>
         <% if @minutes %>
-          <%= link_to t(".time_all"), root_path, class: "min-h-12 inline-flex items-center px-2 text-muted underline underline-offset-2" %>
+          <%= button_to t(".time_all"), daily_time_path, method: :patch, params: { minutes: "all" },
+                form_class: "contents",
+                class: "min-h-12 inline-flex items-center px-2 text-muted underline underline-offset-2 cursor-pointer" %>
         <% end %>
-      </nav>
+      </div>
       <ul class="bg-surface border border-line rounded-sm divide-y divide-line">
         <% @daily_path.items_within(@minutes).each do |item| %>
           <% level = level_classes(item.level) %>

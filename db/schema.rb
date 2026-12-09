@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_090000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -509,6 +509,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_210000) do
     t.boolean "admin", default: false, null: false
     t.boolean "approved", default: false, null: false
     t.datetime "created_at", null: false
+    t.integer "daily_minutes"
     t.string "dialect_region"
     t.string "door"
     t.string "email_address", null: false
