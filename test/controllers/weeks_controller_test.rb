@@ -35,6 +35,8 @@ class WeeksControllerTest < ActionDispatch::IntegrationTest
       assert_select "ol > li:nth-child(2)", text: /review answers\s+0\b/
       assert_select "ol > li:nth-child(3)", text: /A quiet week/
       assert_select "ol > li:first-child", text: /minutes spoken\s+0\b/
+      assert_select "ol > li:first-child p", text: "1 word met for the first time"
+      assert_select "ol > li:nth-child(2) p", text: /met for the first time/, count: 0
     end
   end
 

@@ -1,7 +1,7 @@
 # One learner's activity week by week, newest first: for their admin page, and
 # for the learner's own Your weeks page.
 class LearnerWeeks
-  Week = Data.define(:starts_on, :answers, :correct, :clips, :minutes_spoken, :minutes_listened) do
+  Week = Data.define(:starts_on, :answers, :correct, :clips, :minutes_spoken, :minutes_listened, :new_words) do
     def quiet? = answers.zero? && clips.zero? && minutes_spoken.zero? && minutes_listened.zero?
   end
 
@@ -20,7 +20,7 @@ class LearnerWeeks
     answered = answers.fetch(starts_on, [])
     Week.new(starts_on: starts_on, answers: answered.size, correct: answered.count(true),
              clips: clips.fetch(starts_on, 0), minutes_spoken: seconds_spoken[starts_on].fdiv(60).round,
-             minutes_listened: seconds_listened[starts_on].fdiv(60).round)
+             minutes_listened: seconds_listened[starts_on].fdiv(60).round, new_words: new_words.fetch(starts_on, 0))
   end
 
   def range = (@starts.last.beginning_of_day..)
@@ -32,6 +32,15 @@ class LearnerWeeks
 
   def clips
     @clips ||= user.listens.where(created_at: range).pluck(:created_at).map { |at| week_of(at) }.tally
+  end
+
+  # Course words met for the first time: the week of the learner's first ever
+  # answer on a word's meaning (either direction, lesson quiz or daily review).
+  # Words known can't be dated from the log, so this counts words met.
+  def new_words
+    @new_words ||= user.review_logs.joins(:quiz_question).merge(QuizQuestion.meaning_cards)
+                       .group("quiz_questions.source_id").minimum(:answered_at).values
+                       .select { |at| at >= range.begin }.map { |at| week_of(at) }.tally
   end
 
   # Comhrá turns and recording yourself together.

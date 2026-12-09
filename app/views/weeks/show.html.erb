@@ -30,6 +30,9 @@
               <dd class="font-display text-2xl text-ink order-1"><%= week.minutes_spoken %></dd>
             </div>
           </dl>
+          <% if week.new_words.positive? %>
+            <p class="text-xs text-muted"><%= t(".new_words", count: week.new_words) %></p>
+          <% end %>
           <% if week.clips.positive? %>
             <p class="text-xs text-muted"><%= t(".clips", count: week.clips) %></p>
           <% end %>

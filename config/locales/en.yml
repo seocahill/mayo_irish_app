@@ -1708,6 +1708,9 @@ en:
       minutes_spoken:
         one: minute spoken
         other: minutes spoken
+      new_words:
+        one: 1 word met for the first time
+        other: "%{count} words met for the first time"
       quiet: A quiet week.
       right:
         one: 1 right

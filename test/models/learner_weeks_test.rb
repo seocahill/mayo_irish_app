@@ -44,6 +44,27 @@ class LearnerWeeksTest < ActiveSupport::TestCase
     end
   end
 
+  test "counts the course words met for the first time each week" do
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      house_ga, house_en = QuizQuestion.meaning_cards.where(source: vocabulary_items(:house)).order(:direction).to_a
+      dog = QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:dog), direction: "ga_en")
+      water = QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:water), direction: "ga_en")
+      book = QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:book), direction: "ga_en")
+      answered(correct: true, question: house_ga, at: 1.week.ago)
+      answered(correct: false, question: house_en) # both directions are one word, met last week
+      answered(correct: false, question: dog)
+      answered(correct: true, question: dog)
+      answered(correct: true, question: water)
+      answered(correct: true, question: book, at: 20.weeks.ago) # met before the eight weeks
+      answered(correct: true, question: book)
+      users(:one).review_logs.create!(quiz_question: water, prompt: "x", correct: true, box_before: 1, box_after: 1, answered_at: 1.week.ago)
+
+      this_week, last_week, earlier = LearnerWeeks.new(@learner).weeks
+
+      assert_equal [ 2, 1, 0 ], [ this_week.new_words, last_week.new_words, earlier.new_words ]
+    end
+  end
+
   test "covers eight weeks, quiet ones included" do
     weeks = LearnerWeeks.new(@learner).weeks
 
@@ -53,8 +74,8 @@ class LearnerWeeksTest < ActiveSupport::TestCase
 
   private
 
-  def answered(correct:, at: Time.current)
-    @learner.review_logs.create!(quiz_question: @question, prompt: "teach", correct: correct, box_before: 1, box_after: 1, answered_at: at)
+  def answered(correct:, at: Time.current, question: @question)
+    @learner.review_logs.create!(quiz_question: question, prompt: "teach", correct: correct, box_before: 1, box_after: 1, answered_at: at)
   end
 
   def clip
