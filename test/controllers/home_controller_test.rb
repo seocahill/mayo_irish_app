@@ -106,20 +106,19 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", lesson_conversation_path(lessons(:one))
   end
 
-  test "an unknown time clears the choice rather than saving it" do
-    users(:two).update!(daily_minutes: 10)
+  test "a minutes link overrides the saved choice for that visit, without saving" do
+    users(:two).update!(daily_minutes: 5)
     sign_in_as(users(:two))
-    [ "7", "0", "-5", "abc", "" ].each do |value|
-      patch daily_time_path, params: { minutes: value }
 
-      assert_nil users(:two).reload.daily_minutes
-    end
-  end
+    get root_path(minutes: 20)
 
-  test "choosing a time needs a signed-in learner" do
-    patch daily_time_path, params: { minutes: 5 }
+    assert_select "button[aria-pressed=true]", text: "20 min"
 
-    assert_redirected_to new_session_path
+    get root_path(minutes: "all")
+
+    assert_select "button[aria-pressed=true]", count: 0
+    assert_select "a[href=?]", lesson_conversation_path(lessons(:one))
+    assert_equal 5, users(:two).reload.daily_minutes
   end
 
   test "an unknown minutes value is ignored" do

@@ -13,8 +13,8 @@
     <h2 id="today-heading" class="font-mono text-xs uppercase tracking-wider text-muted"><%= t(".up_next") %></h2>
 
     <% if @daily_path.items.any? %>
-      <div role="group" aria-label="<%= t(".time_label") %>" class="flex flex-wrap items-center gap-2 text-sm">
-        <span class="text-muted"><%= t(".time_label") %></span>
+      <div role="group" aria-labelledby="time-label" class="flex flex-wrap items-center gap-2 text-sm">
+        <span id="time-label" class="text-muted"><%= t(".time_label") %></span>
         <%# Kept on the learner's account, so the path is the same size next visit. %>
         <% DailyPath::TIME_CHOICES.each do |choice| %>
           <%= button_to t(".time_choice", count: choice), daily_time_path, method: :patch, params: { minutes: choice },
