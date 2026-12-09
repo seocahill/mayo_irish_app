@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   resource :guide, only: :show
   resource :whats_new, only: %i[show update], controller: "whats_new"
   resource :onboarding, only: %i[new create]
+  resource :daily_time, only: :update
   get "search", to: "search#index", as: :search
   resources :vocabulary_items, only: [] do
     resource :pronunciation, only: :show

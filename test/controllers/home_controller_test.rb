@@ -71,16 +71,55 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     sign_in_as(users(:two))
     get root_path
 
-    assert_select "a[href=?]", root_path(minutes: 10)
+    assert_select "form[action=?] button", daily_time_path, text: "10 min"
+    assert_select "button[aria-pressed=true]", count: 0
     assert_select "span", text: /about \d+ minutes?/
     assert_select "a[href=?]", lesson_conversation_path(lessons(:one))
 
     get root_path(minutes: 5)
 
-    assert_select "a[aria-current=true]", text: "5 min"
+    assert_select "button[aria-pressed=true]", text: "5 min"
     assert_select "a[href=?]", lesson_conversation_path(lessons(:one)), count: 0
     assert_select "a[href=?]", lesson_path(lessons(:one))
-    assert_select "a[href=?]", root_path, text: "Show everything"
+    assert_select "button", text: "Show everything"
+  end
+
+  test "the time chosen is kept for the next visit, and Show everything forgets it" do
+    sign_in_as(users(:two))
+    patch daily_time_path, params: { minutes: 5 }
+
+    assert_redirected_to root_path
+    assert_equal 5, users(:two).reload.daily_minutes
+
+    get root_path
+
+    assert_select "button[aria-pressed=true]", text: "5 min"
+    assert_select "a[href=?]", lesson_conversation_path(lessons(:one)), count: 0
+
+    patch daily_time_path, params: { minutes: "all" }
+
+    assert_redirected_to root_path
+    assert_nil users(:two).reload.daily_minutes
+    get root_path
+
+    assert_select "button[aria-pressed=true]", count: 0
+    assert_select "a[href=?]", lesson_conversation_path(lessons(:one))
+  end
+
+  test "an unknown time clears the choice rather than saving it" do
+    users(:two).update!(daily_minutes: 10)
+    sign_in_as(users(:two))
+    [ "7", "0", "-5", "abc", "" ].each do |value|
+      patch daily_time_path, params: { minutes: value }
+
+      assert_nil users(:two).reload.daily_minutes
+    end
+  end
+
+  test "choosing a time needs a signed-in learner" do
+    patch daily_time_path, params: { minutes: 5 }
+
+    assert_redirected_to new_session_path
   end
 
   test "an unknown minutes value is ignored" do
@@ -89,12 +128,12 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
       get root_path(minutes: value)
 
       assert_response :success
-      assert_select "a[aria-current=true]", count: 0
+      assert_select "button[aria-pressed=true]", count: 0
     end
     get root_path(minutes: 7)
 
     assert_response :success
-    assert_select "a[aria-current=true]", count: 0
+    assert_select "button[aria-pressed=true]", count: 0
     assert_select "a[href=?]", lesson_conversation_path(lessons(:one))
   end
 
