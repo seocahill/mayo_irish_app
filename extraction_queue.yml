@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 151
+next_lesson_number: 152
 
 units:
   - id: erris-initial-mutation
@@ -1024,7 +1024,13 @@ units:
     notes: "Both texts are traditional (18th-19th c.), not modern compositions."
 
   - id: tm-intro-notation
-    status: pending
+    status: done
+    completed_at: "2026-12-09"
+    created_lesson_id: 163
+    created_records:
+      lesson_blocks: "318 (source), 319 (area/preface), 320 (informants p.138), 321 (Tourmakeady and Erris)"
+      grammar_rules: "231 (notation §1), 232 (describing sounds §§2-13)"
+      grammar_sections: "574-575 (rule 231), 576-578 (rule 232)"
     lesson_title: "Reading de Búrca: Tourmakeady, its speakers & the notation"
     lesson_type: dias_material
     source: "TM"
