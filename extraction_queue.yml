@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 153
+next_lesson_number: 154
 
 units:
   - id: erris-initial-mutation
@@ -1093,7 +1093,15 @@ units:
     notes: "Addenda: §73 (narrow diphthongization alternating with long monophthongs, cf. §§79, 84, 89)."
 
   - id: tm-consonants-i
-    status: pending
+    status: done
+    completed_at: "2026-12-09"
+    created_lesson_id: 165
+    created_records:
+      lesson_blocks: "324 (source), 325 (Tourmakeady and Erris), 326 (set-expression cards)"
+      grammar_rules: "236 (plosives §§96-133), 237 (fricatives §§134-168)"
+      grammar_sections: "592-598 (rule 236), 599-605 (rule 237)"
+      vocabulary_items: "4739-4744"
+      phrases: "141-146"
     lesson_title: "The Sound System of Tourmakeady II: plosives & fricatives (vs Erris)"
     lesson_type: dias_material
     source: "TM"
