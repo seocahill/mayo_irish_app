@@ -1,6 +1,8 @@
 @import "tailwindcss";
 /* Third-party scripts aren't our markup: words in them would become classes. */
 @source not "../../../vendor";
+/* Nor are the source scans and their manifest ("end-280" became a utility). */
+@source not "../../../scans";
 
 /* Design tokens from the platform mock-ups: one colour per level of exposure
    (listen, learn, practise, speak) on a cool neutral ground, in a light and a
