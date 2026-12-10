@@ -59,11 +59,11 @@
     <%= form_with model: @lesson, class: "bg-surface rounded-sm border border-line px-6 py-5" do |f| %>
       <div class="grid grid-cols-3 gap-4 mb-4">
         <div class="col-span-2">
-          <label class="editor-label"><%= t(".lesson_title") %></label>
+          <%= f.label :title, t(".lesson_title"), class: "editor-label" %>
           <%= f.text_field :title, class: "editor-input text-lg font-semibold" %>
         </div>
         <div>
-          <label class="editor-label"><%= t(".position") %></label>
+          <%= f.label :position, t(".position"), class: "editor-label" %>
           <%= f.number_field :position, class: "editor-input", min: 0 %>
         </div>
       </div>
@@ -235,7 +235,7 @@
                         <% if section.label.present? %>
                           <p class="text-xs font-semibold text-muted uppercase tracking-wide mb-1"><%= section.label %></p>
                         <% end %>
-                        <div class="text-sm text-ink lexxy-content line-clamp-2">
+                        <div class="text-sm text-ink lexxy-content lexxy-preview line-clamp-2">
                           <%= section.body %>
                         </div>
                       </div>
