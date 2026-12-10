@@ -5,7 +5,7 @@
       <%= f.text_field :label, class: "editor-input", placeholder: t(".label_placeholder") %>
     </div>
     <div class="px-5 py-4">
-      <label class="editor-label mb-2 block"><%= t(".content") %></label>
+      <%= f.label :body, t(".content"), class: "editor-label mb-2 block" %>
       <%= f.rich_text_area :body, data: { controller: "rich-text-editor" } %>
     </div>
     <div class="px-5 py-3 border-t border-line flex items-center justify-between bg-canvas">

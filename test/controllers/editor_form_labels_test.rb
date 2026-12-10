@@ -13,6 +13,8 @@ class EditorFormLabelsTest < ActionDispatch::IntegrationTest
     %w[lesson_number lesson_title lesson_position].each { |id| assert_select "label[for=?]", id }
   end
 
+  # The lesson editor also holds inline vocabulary rows and other forms with
+  # their own patterns, so this checks only the fields #378 fixed.
   test "the lesson editor labels its title and position" do
     get edit_lesson_path(lessons(:one))
 
@@ -22,12 +24,23 @@ class EditorFormLabelsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the grammar section editor labels its heading field" do
+  # Lexxy names its editing box from the labels tied to the editor element.
+  test "the grammar section editor labels its heading and its text" do
     section = grammar_sections(:one)
     get edit_grammar_section_path(section)
 
     assert_each_field_labelled
     assert_select "label[for=?]", "grammar_section_#{section.id}_grammar_section_label"
+    assert_select "label[for=?]", "grammar_section_#{section.id}_grammar_section_body"
+    assert_select "lexxy-editor#grammar_section_#{section.id}_grammar_section_body"
+  end
+
+  test "a text block's editor has a label for screen readers" do
+    block = lesson_blocks(:one)
+    get edit_lesson_block_path(block)
+
+    assert_select "label.sr-only[for=?]", "lesson_block_#{block.id}_lesson_block_body"
+    assert_select "lexxy-editor#lesson_block_#{block.id}_lesson_block_body"
   end
 
   test "each kind of block editor labels its fields" do

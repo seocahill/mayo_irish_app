@@ -14,6 +14,7 @@
         </div>
       <% end %>
       <% if @block.text? %>
+        <%= f.label :body, t("lesson_blocks.types.text"), class: "sr-only" %>
         <%= f.rich_text_area :body, class: "lexxy-content min-h-[200px]", data: { controller: "rich-text-editor" } %>
 
       <% elsif @block.image? %>
