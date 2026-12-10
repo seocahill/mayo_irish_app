@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 159
+next_lesson_number: 160
 
 units:
   - id: erris-initial-mutation
@@ -1251,7 +1251,15 @@ units:
     notes: "Addenda: §§461, 465, 471, 477, 491, 493 — read p.171 for each before writing its section."
 
   - id: tm-distribution-syllable
-    status: pending
+    status: done
+    completed_at: "2026-12-10"
+    created_lesson_id: 171
+    created_records:
+      lesson_blocks: "343 (source), 344 (Tourmakeady and Erris), 345 (phrase cards)"
+      grammar_rules: "261 (distribution §§241-272), 262 (syllable §§273-294)"
+      grammar_sections: "699-706 (rule 261), 707-713 (rule 262)"
+      vocabulary_items: "4785-4788"
+      phrases: "194-203"
     lesson_title: "Tourmakeady phonotactics: phoneme distribution & the syllable"
     lesson_type: dias_material
     source: "TM"
