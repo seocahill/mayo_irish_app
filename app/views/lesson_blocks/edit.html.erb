@@ -1,5 +1,5 @@
 <turbo-frame id="<%= dom_id(@block) %>">
-  <%= form_with model: @block, class: "bg-surface rounded-sm border border-line overflow-hidden" do |f| %>
+  <%= form_with model: @block, namespace: dom_id(@block), class: "bg-surface rounded-sm border border-line overflow-hidden" do |f| %>
 
     <div class="px-5 py-3 bg-canvas border-b border-line flex items-center gap-2">
       <span class="text-xs font-semibold text-muted uppercase tracking-wide"><%= t(".block_title", type: t("lesson_blocks.types.#{@block.block_type}")) %></span>
@@ -23,31 +23,31 @@
           </div>
         <% end %>
         <div>
-          <label class="editor-label"><%= t("lesson_blocks.types.image") %></label>
+          <%= f.label :file, t("lesson_blocks.types.image"), class: "editor-label" %>
           <%= f.file_field :file, accept: "image/*", class: "editor-input" %>
         </div>
         <div>
-          <label class="editor-label"><%= t(".caption") %></label>
+          <%= f.label :caption, t(".caption"), class: "editor-label" %>
           <%= f.text_area :caption, rows: 3, class: "editor-textarea", placeholder: t(".image_caption_placeholder") %>
         </div>
 
       <% elsif @block.video? %>
         <div>
-          <label class="editor-label"><%= t(".video_url") %></label>
+          <%= f.label :url, t(".video_url"), class: "editor-label" %>
           <%= f.text_area :url, rows: 2, class: "editor-textarea", placeholder: "https://www.youtube.com/watch?v=..." %>
         </div>
         <div>
-          <label class="editor-label"><%= t(".caption") %></label>
+          <%= f.label :caption, t(".caption"), class: "editor-label" %>
           <%= f.text_area :caption, rows: 3, class: "editor-textarea", placeholder: t(".video_caption_placeholder") %>
         </div>
 
       <% elsif @block.embed? %>
         <div>
-          <label class="editor-label"><%= t(".embed_url") %></label>
+          <%= f.label :url, t(".embed_url"), class: "editor-label" %>
           <%= f.text_field :url, class: "editor-input", placeholder: "https://abairt.com/1926?embed" %>
         </div>
         <div>
-          <label class="editor-label"><%= t(".caption") %></label>
+          <%= f.label :caption, t(".caption"), class: "editor-label" %>
           <%= f.text_area :caption, rows: 3, class: "editor-textarea", placeholder: t(".embed_caption_placeholder") %>
         </div>
 
@@ -61,11 +61,11 @@
           </div>
         <% end %>
         <div>
-          <label class="editor-label"><%= t(".pdf_file") %></label>
+          <%= f.label :file, t(".pdf_file"), class: "editor-label" %>
           <%= f.file_field :file, accept: ".pdf", class: "editor-input" %>
         </div>
         <div>
-          <label class="editor-label"><%= t(".caption") %></label>
+          <%= f.label :caption, t(".caption"), class: "editor-label" %>
           <%= f.text_area :caption, rows: 3, class: "editor-textarea", placeholder: t(".pdf_caption_placeholder") %>
         </div>
 
@@ -76,11 +76,11 @@
           </div>
         <% end %>
         <div>
-          <label class="editor-label"><%= t(".audio_file") %></label>
+          <%= f.label :file, t(".audio_file"), class: "editor-label" %>
           <%= f.file_field :file, accept: "audio/*", class: "editor-input" %>
         </div>
         <div>
-          <label class="editor-label"><%= t(".caption") %></label>
+          <%= f.label :caption, t(".caption"), class: "editor-label" %>
           <%= f.text_area :caption, rows: 3, class: "editor-textarea", placeholder: t(".audio_caption_placeholder") %>
         </div>
       <% end %>

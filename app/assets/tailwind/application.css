@@ -147,6 +147,12 @@
     @apply block max-w-full overflow-x-auto;
   }
 
+  /* A two-line preview on the lesson editor clips its table instead: a scroll
+     box there can't be reached by keyboard, and the full text is a tap away. */
+  .lexxy-preview table {
+    @apply overflow-hidden;
+  }
+
   /* Shared building blocks, named after the mock-up patterns. */
   .card {
     @apply bg-surface border border-line rounded-sm;

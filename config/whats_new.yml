@@ -368,3 +368,8 @@
   title: New words each week
   body: Your weeks now says how many new words you practised each week, in a lesson quiz or your daily review, so you can see your vocabulary growing alongside the time you've spent.
   path: /weeks
+- id: 67
+  date: 2026-12-10
+  title: Search highlights you can read in dark mode
+  body: When your phone is set to dark mode, the words Search matches are now highlighted in a soft amber you can read, instead of pale text on pale yellow.
+  path: /search

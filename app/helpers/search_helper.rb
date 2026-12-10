@@ -7,7 +7,7 @@ module SearchHelper
 
     escaped = ERB::Util.html_escape(snippet)
     marked = escaped
-      .gsub(Search::HIGHLIGHT_OPEN, '<mark class="bg-amber-100 text-stone-900 rounded px-0.5">')
+      .gsub(Search::HIGHLIGHT_OPEN, '<mark class="bg-eist/30 text-ink rounded px-0.5">')
       .gsub(Search::HIGHLIGHT_CLOSE, "</mark>")
     marked.html_safe
   end
