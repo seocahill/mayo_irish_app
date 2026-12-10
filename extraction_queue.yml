@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 157
+next_lesson_number: 158
 
 units:
   - id: erris-initial-mutation
@@ -1199,7 +1199,15 @@ units:
     notes: "Addenda: §381 (feasta with anoir)."
 
   - id: tm-historical-vowels
-    status: pending
+    status: done
+    completed_at: "2026-12-10"
+    created_lesson_id: 169
+    created_records:
+      lesson_blocks: "336 (source), 337 (framing §§409-411), 338 (Tourmakeady and Erris), 339 (phrase cards)"
+      grammar_rules: "248-253"
+      grammar_sections: "651-654 (rule 248), 655-656 (rule 249), 657-662 (rule 250), 663-666 (rule 251), 667 (rule 252), 668-669 (rule 253)"
+      vocabulary_items: "4763-4770"
+      phrases: "178-181"
     lesson_title: "Tourmakeady historical development I: vowels & diphthongs"
     lesson_type: dias_material
     source: "TM"
