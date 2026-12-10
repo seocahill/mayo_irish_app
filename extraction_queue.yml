@@ -1275,3 +1275,242 @@ units:
       Lowest learner value in the book — highly technical. Proposed last;
       consider marking it skipped instead of approving. Addenda: §252
       (medial y in compounds drochdhuine, deaghdhuine).
+
+  # --- Scoped 2026-12-10 from scans/erris_1_2/Irish_of_Erris_1_2.pdf (IE pp. 50-131).
+  # 41 spreads; spread N = printed pp. 48+2N, 49+2N — re-verified on every
+  # spread against the printed page numbers, no drift. Contents: end of
+  # Ch. VII Sandhi (§§218-236), Ch. VIII Elision (§§237-247), Ch. IX Length
+  # (§§248-253), Ch. X Syllable division (§§254-261), Ch. XI Stress
+  # (§§262-279), Ch. XII Texts (§280 + line-numbered texts, lines 1-~958,
+  # running on to p.133 in erris_3). In Ch. XII the even (left) page is the
+  # phonetic text and the odd (right) page the same text in Irish spelling,
+  # matched by the line numbers printed in the right margin every 5 lines.
+  # The texts carry no §§: cite them as (IE Ch. XII, A(1) l.NN, p.NN).
+  # Erris is the teaching dialect, so no #vs-erris layer; where a saying is
+  # already in the course (search_course), note "also in lesson N".
+
+  - id: erris-sandhi-elision
+    status: proposed
+    lesson_title: "The Sound System of Erris IV: sandhi (cont.) & elision"
+    lesson_type: dias_material
+    source: "IE"
+    related_lesson_id: 138
+    scans: "scans/erris_1_2/Irish_of_Erris_1_2.pdf spreads 1-3 (pp.50-55; spread N = pp. 48+2N, 49+2N, verified)"
+    pages: "50-55"
+    paragraphs: "§§217 (end)-247 (Ch. VII Sandhi cont. §§218-236; Ch. VIII Elision §§237-247)"
+    structure: >
+      Continues lesson 138, whose sandhi rule stopped at §217 cut off at
+      p.49. New lesson (do not append to 138 unless a person sets
+      target_lesson_id: 138). Grammar_rules: (1) Sandhi, consonants
+      §§218-233 — sections for d′/t′ unexploded and nasally/laterally
+      exploded (§§218-222), alveolar/post-alveolar ḍ ṭ (§§223-224),
+      affricates dʒ tʃ (§§225-226), lateral/nasal plosion and ŋ (§§227-228),
+      r′ ʃ > rʃ and s > ʃ (§§229-231), identical-consonant coalescence and
+      assimilation (§§232-233). (2) Sandhi, vowels §§234-236 (vowel
+      quality shifts with adjacent consonants, front/back a). (3) Vowel
+      elision §§237-243 (ə before vowel; vocative/possessive a; copula;
+      ə+ə; after long vowel; terminal ə after voiceless consonant §242 — "a
+      marked feature of Erris Irish"). (4) Consonant elision §§244-247
+      (h j ç x w; γ in pronominal prepositions; n before fricative; final
+      plosive between consonants, porhnə krim′ə). First lesson_block: source
+      + a note that it continues lesson 138; also give the end of §217 on
+      p.50 (its last example, cut off in lesson 138's section 460) in that
+      block. Vocabulary only for notable forms (e.g. ar áit na bonn
+      'immediately' §220, Port na Cruime §247).
+    notes: >
+      Footnote p.51 (§231): For ʃ > s see §418. §244 refers to §§580 sq.;
+      §246 to §434 — mention, do not extract. Lesson 138's grammar_section
+      460 marked §217 [?] for the missing gloss: the extractor should report
+      the gloss from p.50 so a person can fix 460 (do not update 460).
+
+  - id: erris-length-syllable-stress
+    status: proposed
+    lesson_title: "The Sound System of Erris V: vowel length, syllables & stress"
+    lesson_type: dias_material
+    source: "IE"
+    scans: "scans/erris_1_2/Irish_of_Erris_1_2.pdf spreads 4-8 (pp.56-64; verified)"
+    pages: "56-64"
+    paragraphs: "§§248-279 (Ch. IX Length in vowels §§248-253; Ch. X Syllable division §§254-261; Ch. XI Stress §§262-279)"
+    structure: >
+      Three grammar_rules. (1) Length §§248-253 — sections: minimal pairs
+      short/long (the §248 two-column list, ~15 pairs: min/mín, cur/cubhar,
+      cupla/cúpla …), length before voiced vs voiceless and in open final
+      position (§249), unstressed length and the half-long mark · (§§250-252),
+      the §253 stressed/unstressed table. (2) Syllable division §§254-261 —
+      one section for the rules (single consonant after short vs long vowel,
+      two/three consonants, nasal/lateral + plosive, secondary stress) with
+      a compact example table, one for hiatus (§261). (3) Stress §§262-279 —
+      sections: notation ' , " (§262); simple words incl. second-syllable
+      stress (§§263-266: coimhéid, adeir, éigin, tobac, atá; ag-compounds);
+      compounds loose/close/phrase (§§267-269); adverbs and i(o)n-/ro-
+      adjectives (§§270-271); sentence stress (§§272-279). Vocabulary_items
+      for the second-syllable-stress words. Good learner value: the minimal
+      pairs and stress rules are practical.
+    notes: "Footnote p.61 (§264 adeir): see also §586."
+
+  - id: erris-texts-faulmore-sayings-i
+    status: proposed
+    lesson_title: "Erris texts I: Faulmore sayings, proverbs & riddles (1)"
+    lesson_type: dias_material
+    source: "IE"
+    scans: "scans/erris_1_2/Irish_of_Erris_1_2.pdf spreads 8-11 (pp.65-71; verified)"
+    pages: "65-71"
+    paragraphs: "§280 + Ch. XII A(1) 'Miscellaneous' (Sb), lines 1-95"
+    structure: >
+      First lesson_block: source + §280 (Sb gave few long texts, so others
+      supplement) + the Contents list p.65 (districts A Faulmore, B
+      Morahan, C Doohoma, D Dú Chaocháin, with titles and informant
+      sigla). Then one card per item (EXTRACTION.md §3 card format):
+      spelling from the odd page, phonetic from the even page, gloss ours,
+      provenance "(IE Ch. XII A(1) l.NN, p.67)". A(1) mixes snatches of
+      conversation, anecdotes, proverbs, riddles (answer after "——", e.g.
+      l.94-95 'ogh chirce') and verse; keep multi-line items as one card.
+      Phrase records too, for the proverbs and idioms only.
+    notes: >
+      Items are separated by blank lines on the phonetic page; the spelling
+      page is denser — match by content and line number. Footnote p.68:
+      "Usually i:vN′əs". The phonetic page sometimes runs a line ahead of
+      the spelling page across a spread; check both pages at the boundary.
+
+  - id: erris-texts-faulmore-sayings-ii
+    status: proposed
+    lesson_title: "Erris texts II: Faulmore sayings, proverbs & riddles (2)"
+    lesson_type: dias_material
+    source: "IE"
+    scans: "scans/erris_1_2/Irish_of_Erris_1_2.pdf spreads 12-15 (pp.72-79; verified)"
+    pages: "72-79"
+    paragraphs: "Ch. XII A(1) 'Miscellaneous' (Sb), lines 96-~198"
+    structure: >
+      Same format as erris-texts-faulmore-sayings-i: one card per item,
+      phrase records for proverbs/idioms. Contains well-known proverbs (Is
+      fearr caraid san gcúirt 'ná bonn san sparán l.135; Ní fhuigheann tú
+      soill gan saothrughadh), riddles with answers after "——", the Colam
+      Cille rann (ll.167-170) and weather/calendar sayings. Stop where A(2)
+      "Beirt Dearbh-bhráithreacha" begins (p.78/79, ~l.199).
+    notes: >
+      Footnote p.79 (liaith l.195): see Colgan, Clare Island Survey. Some
+      items have "(?)" in the source spelling (e.g. bhfanann (?) l.111) —
+      reproduce it, do not resolve it.
+
+  - id: erris-texts-faulmore-tales
+    status: proposed
+    lesson_title: "Erris texts III: Faulmore tales (Beirt Dearbh-bhráithreacha, Súgh na nGéadha Glas)"
+    lesson_type: dias_material
+    source: "IE"
+    scans: "scans/erris_1_2/Irish_of_Erris_1_2.pdf spreads 15-19 (pp.78-87; verified)"
+    pages: "78-87"
+    paragraphs: "Ch. XII A(2) Beirt Dearbh-bhráithreacha (EOM) ~ll.199-272; A(3) Súgh na nGéadha Glas (Lb) ~ll.273-356"
+    structure: >
+      Two folktales. One card per 4-6 paragraphs (EXTRACTION.md §3 longer
+      texts): spelling in <em>, phonetic in the font-mono span, then
+      "Translation (ours)". A lesson_block intro per tale giving informant
+      siglum. Vocabulary_items for notable words (caol-dubh, cliabh,
+      signáilte, tórramh …). Stop before A(4) An Siopadóir (p.86/87).
+    notes: >
+      English loanwords are italicised in the spelling text (Well, turn,
+      signáilte, lodge, missáilte) — keep the italics. Check each page's
+      own footnotes.
+
+  - id: erris-texts-faulmore-siopadoir-aitheanta
+    status: proposed
+    lesson_title: "Erris texts IV: An Siopadóir, An Charraig Bháite & Na Deich nAitheanta"
+    lesson_type: dias_material
+    source: "IE"
+    scans: "scans/erris_1_2/Irish_of_Erris_1_2.pdf spreads 19-23 (pp.86-95; verified)"
+    pages: "86-95"
+    paragraphs: "Ch. XII A(4) An Siopadóir (Lb) ~ll.357-416; A(5) An Charraig Bháite (SBh) ~ll.417-421; A(6) Na Deich nAitheanta (Wm) ~ll.422-457"
+    structure: >
+      A(4) a tale: cards per 4-6 paragraphs with Translation (ours). A(5) a
+      four-line verse: one card. A(6) a versified Ten Commandments in
+      quatrains i-x: one card per quatrain (verse format, <br> between
+      lines). Stanza v is printed as dots only in both pages (omitted in
+      the source) — make no card for it and say so in the source block.
+      Stop before B Morahan (p.94/95).
+    notes: "Stanza v of A(6) is dots in the source: do not reconstruct it."
+
+  - id: erris-texts-morahan
+    status: proposed
+    lesson_title: "Erris texts V: Morahan songs (Seachain an tÍsleán, Bhí Meise Lá, Tarraingt na Mónadh)"
+    lesson_type: dias_material
+    source: "IE"
+    scans: "scans/erris_1_2/Irish_of_Erris_1_2.pdf spreads 23-27 (pp.94-103; verified)"
+    pages: "94-103"
+    paragraphs: "Ch. XII B(1)-(3) (all PB) ~ll.458-555"
+    structure: >
+      Three songs/poems in verse: one card per stanza (verse format).
+      B(1) Seachain an tÍsleán ~ll.458-463; B(2) Bhí Meise Lá ~ll.464-471;
+      B(3) Tarraingt na Mónadh, stanzas i-xxi ~ll.472-555 (stanza vi is
+      partly dots in the source; reproduce only what is printed). Place
+      names (Barrthrágha, Muigh Rathain, Talach, Béal a' Mhuirthead,
+      Bearraic) as vocabulary_items or a short block only if glossed by
+      the source or certain.
+    notes: >
+      Footnote p.96 (B(3) ii): "Exceptional; usually ko:f′əx/kuəf′əx
+      (Faulmore)". Footnote p.100: "mahu: gaʟdə maitheadha g. is a variant
+      from another reciter". Footnote p.103: "A very similar version of
+      this poem, perhaps from the same source, was printed in The Gaelic
+      Journal, Dec. 1894. It was contributed by J. Karney, schoolmaster of
+      Aughleam." English lines in B(3) xviii are italic in the source.
+
+  - id: erris-texts-doohoma
+    status: proposed
+    lesson_title: "Erris texts VI: Doohoma songs (An Abhainn Mhór, Tomás Ó Fíonáidh)"
+    lesson_type: dias_material
+    source: "IE"
+    scans: "scans/erris_1_2/Irish_of_Erris_1_2.pdf spreads 28-30 (pp.104-109; verified)"
+    pages: "104-109"
+    paragraphs: "Ch. XII C(1) An Abhainn Mhór (AOS) ~ll.556-587; C(2) Tomás Ó Fíonáidh (AOS) ~ll.588-623"
+    structure: >
+      Two songs, one card per stanza (C(1) i-iv, C(2) i-vii), verse
+      format, Translation (ours). Lesson_block intro with informant AOS
+      and district Doohoma.
+    notes: >
+      Footnote p.107: Timony's Gaelic Songs of the West (Abhráin
+      Ghaedhilge an Iarthair), p.68, for another version of C(1).
+      Footnote p.109: C(2) previously published in Éigse II, pp.33 sq.
+      English loans italic in C(2) (till, shutters, press, desk, tip, hall,
+      record, jack).
+
+  - id: erris-texts-duchaochain-martan
+    status: proposed
+    lesson_title: "Erris texts VII: Mártan an Bhradáin Ghil (Dú Chaocháin)"
+    lesson_type: dias_material
+    source: "IE"
+    scans: "scans/erris_1_2/Irish_of_Erris_1_2.pdf spreads 31-36 (pp.110-121; verified)"
+    pages: "110-121"
+    paragraphs: "Ch. XII D(1) Mártan an Bhradáin Ghil (SOG) ~ll.624-820"
+    structure: >
+      One long folktale (excerpts only, per the source). Cards per 4-6
+      paragraphs with Translation (ours); a lesson_block intro with
+      informant SOG, district Dú Chaocháin, and the source's note that
+      only excerpts are given. Gaps in the source are shown as dots —
+      reproduce as "…" and do not bridge them. The "(Chuaidh sé ag an
+      mbainríoghan …)" bridging summary p.115 is the editor's: keep it in
+      parentheses. Vocabulary_items for notable words (fathach,
+      dualgas/dualgais, caor, Bosa Barr-gheala, pastime).
+    notes: >
+      Footnote p.111: the tale is printed in full in Béaloideas IX/1,
+      pp.106-13. Footnote p.113: "Read 'faoi bhun an tuim'". Footnote
+      p.121: '"sa gcladach" (reciter)'. Source has "(?)" at 'mukəfin' p.120
+      and mbogthuinn (?) p.121 — reproduce, do not resolve.
+
+  - id: erris-texts-duchaochain-songs
+    status: proposed
+    lesson_title: "Erris texts VIII: Dú Chaocháin songs (Páidín Bán, Aréir i dTeach an Tórraimh, Pádraig Gobha, A Mháire)"
+    lesson_type: dias_material
+    source: "IE"
+    scans: "scans/erris_1_2/Irish_of_Erris_1_2.pdf spreads 36-41 (pp.120-131) + scans/erris_3/Irish_of_Erris__3.pdf spread 1 (pp.132-133; verified)"
+    pages: "120-133"
+    paragraphs: "Ch. XII D(2) Páidín Bán Mhac Cormaic (SOG) ~ll.821-851; D(3) Aréir i dTeach an Tórraimh (SOG) ~ll.852-881; D(4) Pádraig Gobha (PAG) ~ll.882-907; D(5) A Mháire, tá díth céille ort (POC) ~ll.908-958"
+    structure: >
+      Four songs, one card per stanza, verse format, Translation (ours).
+      D(5) runs over into erris_3 spread 1 (stanzas vi-x on pp.132-133);
+      Part II (§281) begins after it on p.134, already covered by lesson
+      139 — stop at the end of D(5). Stanza vi of D(5) is partly dots in
+      the source.
+    notes: >
+      Footnotes: p.125 "Perhaps for 'dhá'" (D(2) l.850 Go¹) and "A version
+      of this song was published by Timony, op. cit. pp.25 sq."; p.127
+      "Read perh. 'ort ag triall'"; p.133 "A version of this song was
+      published by Timony, op. cit. pp.17 sqq." Loanwords italic (jury,
+      jug, brandy, punch).

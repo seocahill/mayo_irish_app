@@ -6,8 +6,9 @@ files:
   sha256: f9d754e5357e3819b819e830675ca2facdc4409592fb930bae1b6dcb642b1a7c
   bytes: 6313809
   pages: 41
-  status: new
-  notes: No queue units yet; not scoped.
+  status: inventoried
+  covers: "pp. 50-131 (§§217 end-280 + Ch. XII Texts lines 1-~935)"
+  notes: "Spread N = pp. 48+2N, 49+2N (verified every spread 2026-12-10). Proposed units: erris-sandhi-elision, erris-length-syllable-stress, erris-texts-* (10 units in all; the 8 texts units are faulmore-sayings-i/ii, faulmore-tales, faulmore-siopadoir-aitheanta, morahan, doohoma, duchaochain-martan, duchaochain-songs; the last runs on into erris_3 pp.132-133)."
 - path: scans/erris_3/Irish_of_Erris__3.pdf
   sha256: 4483eb208b08967b99605607cd547686fe1125916f63f3215207dd8ecd96c35e
   bytes: 5029941
