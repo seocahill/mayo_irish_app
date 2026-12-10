@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 158
+next_lesson_number: 159
 
 units:
   - id: erris-initial-mutation
@@ -1225,7 +1225,15 @@ units:
     notes: "Addenda: §420 (ia = au in diabhal), §430 (i: in croidhe, oidhche), §440 (cf. §357), §444 (devoicing in dearbhtha, deilbhthe, meirbhthean, seargfaidh)."
 
   - id: tm-historical-consonants-metathesis
-    status: pending
+    status: done
+    completed_at: "2026-12-10"
+    created_lesson_id: 170
+    created_records:
+      lesson_blocks: "340 (source), 341 (Tourmakeady and Erris), 342 (phrase cards)"
+      grammar_rules: "254-260"
+      grammar_sections: "670-674 (rule 254), 675-686 (rule 255), 687-689 (rule 256), 690-691 (rule 257), 692-693 (rule 258), 694-695 (rule 259), 696-698 (rule 260)"
+      vocabulary_items: "4771-4784"
+      phrases: "182-193"
     lesson_title: "Tourmakeady historical development II: consonants & metathesis"
     lesson_type: dias_material
     source: "TM"
