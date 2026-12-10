@@ -1354,6 +1354,8 @@ en:
         forget them.
       nothing_due: Nothing is due for review right now
     forecast: 'Tomorrow: %{tomorrow} · This week: %{week}'
+    held_answer: No signal just now. Your answer is kept here and goes as soon as
+      you're back online.
     next_up: Up next
     noun_forms:
       abairt: Abairt

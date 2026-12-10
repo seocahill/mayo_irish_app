@@ -368,3 +368,8 @@
   title: New words each week
   body: Your weeks now says how many new words you practised each week, in a lesson quiz or your daily review, so you can see your vocabulary growing alongside the time you've spent.
   path: /weeks
+- id: 68
+  date: 2026-12-10
+  title: Answers wait for signal
+  body: If you lose signal halfway through your daily review, tapping an answer no longer drops you out of the app. The card keeps your answer, says there's no signal, and sends it by itself as soon as you're back online, so you can carry on from there.
+  path: /review

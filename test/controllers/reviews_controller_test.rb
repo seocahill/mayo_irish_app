@@ -332,6 +332,47 @@ class ReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_empty ReviewLog.tricky_words_for(@user)
   end
 
+
+  # Answers tapped with no signal are held on the card and sent when it's back
+  # (held_answer_controller.js), on every kind of card that posts an answer.
+  def assert_answers_held_offline(count: 1)
+    assert_select "form[data-controller=held-answer][data-action='submit->held-answer#hold']", count
+    assert_select "form[data-controller=held-answer] [role=status][hidden][data-held-answer-target=status]",
+                  count: count, text: I18n.t("reviews.held_answer")
+  end
+
+  test "a multiple-choice card holds an answer given with no signal" do
+    sign_in_as(@user)
+    get review_path
+
+    assert_select "button[name=choice]"
+    assert_answers_held_offline
+  end
+
+  test "a Say it card's ratings hold an answer given with no signal" do
+    sign_in_as(@user)
+    question = @lesson.quiz_questions.find_by(direction: "en_ga")
+    due_review(question, times_correct: 1)
+    QuizReview.where(user: @user).where.not(quiz_question: question).delete_all
+    get review_path
+
+    assert_select "button[name=rating]", 4
+    assert_answers_held_offline
+  end
+
+  test "a gender card holds an answer given with no signal" do
+    sign_in_as(@user)
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun")
+    know_meaning(dog)
+    gender = QuizQuestion.find_by!(source: dog, direction: "gender")
+    QuizReview.create!(user: @user, quiz_question: gender, box: 2, fsrs_state: 2, stability: 1.0, difficulty: 5.0,
+                       times_correct: 2, due_at: 1.year.ago, last_reviewed_at: 3.days.ago)
+    get review_path
+
+    assert_select "[data-testid=gender-card]"
+    assert_answers_held_offline
+  end
   private
 
   def log_answer(question, correct:, at: Time.current)

@@ -1,5 +1,5 @@
 <%# Again / Hard / Good / Easy for a card the learner marks themselves (Say it and exercise cards). %>
-<%= form_with url: answer_review_path, method: :post, class: "grid grid-cols-2 sm:grid-cols-4 gap-2", data: { turbo: false } do |f| %>
+<%= form_with url: answer_review_path, method: :post, class: "grid grid-cols-2 sm:grid-cols-4 gap-2", data: { turbo: false, controller: "held-answer", action: "submit->held-answer#hold" } do |f| %>
   <%= f.hidden_field :question_id, value: question.id %>
   <% { "again" => t("reviews.show.rating.again"), "hard" => t("reviews.show.rating.hard"), "good" => t("reviews.show.rating.good"), "easy" => t("reviews.show.rating.easy") }.each do |rating, label| %>
     <button type="submit" name="rating" value="<%= rating %>"
@@ -7,4 +7,5 @@
       <%= label %>
     </button>
   <% end %>
+  <%= render "reviews/held_status" %>
 <% end %>
