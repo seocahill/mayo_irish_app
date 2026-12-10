@@ -17,14 +17,15 @@
         <span class="ml-2 align-middle"><%= render "reviews/audio", question: @question %></span>
       </p>
       <p class="text-sm text-muted mb-8"><%= @question.source.english %></p>
-      <%= form_with url: answer_review_path, method: :post, class: "grid grid-cols-2 gap-2", data: { turbo: false } do |f| %>
+      <%= form_with url: answer_review_path, method: :post, class: "grid grid-cols-2 gap-2", data: held_answer_form_data do |f| %>
         <%= f.hidden_field :question_id, value: @question.id %>
         <% QuizQuestion::GENDERS.each do |gender| %>
           <button type="submit" name="choice" value="<%= gender %>"
-                  class="px-4 py-4 rounded-sm border border-line bg-surface hover:bg-canvas hover:border-ink focus-visible:outline-2 focus-visible:outline-ink transition-colors text-lg cursor-pointer">
+                  class="px-4 py-4 rounded-sm border border-line bg-surface hover:bg-canvas hover:border-ink focus-visible:outline-2 focus-visible:outline-ink transition-colors text-lg cursor-pointer <%= ReviewsHelper::HELD_ANSWER_BUTTON_CLASSES %>">
             <%= gender_name(gender) %>
           </button>
         <% end %>
+        <%= render "reviews/held_status" %>
       <% end %>
     </div>
   <% elsif @question.noun_form? %>
@@ -115,14 +116,15 @@
         <% if prompt_lang == "ga" %><span class="ml-2 align-middle"><%= render "reviews/audio", question: @question %></span><% end %>
       </p>
 
-      <%= form_with url: answer_review_path, method: :post, class: "grid gap-2", data: { turbo: false } do |f| %>
+      <%= form_with url: answer_review_path, method: :post, class: "grid gap-2", data: held_answer_form_data do |f| %>
         <%= f.hidden_field :question_id, value: @question.id %>
         <% @question.choices.each do |choice| %>
           <button type="submit" name="choice" value="<%= choice %>"
-                  class="text-left px-4 py-4 rounded-sm border border-line bg-surface hover:bg-canvas hover:border-ink focus-visible:outline-2 focus-visible:outline-ink transition-colors text-lg break-words cursor-pointer">
+                  class="text-left px-4 py-4 rounded-sm border border-line bg-surface hover:bg-canvas hover:border-ink focus-visible:outline-2 focus-visible:outline-ink transition-colors text-lg break-words cursor-pointer <%= ReviewsHelper::HELD_ANSWER_BUTTON_CLASSES %>">
             <%= choice %>
           </button>
         <% end %>
+        <%= render "reviews/held_status" %>
       <% end %>
     </div>
   <% end %>

@@ -332,11 +332,69 @@ class ReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_empty ReviewLog.tricky_words_for(@user)
   end
 
+  test "a multiple-choice card holds an answer given with no signal" do
+    sign_in_as(@user)
+    get review_path
+
+    assert_select "button[name=choice]"
+    assert_answers_held_offline
+  end
+
+  test "a Say it card's ratings hold an answer given with no signal" do
+    sign_in_as(@user)
+    question = @lesson.quiz_questions.find_by(direction: "en_ga")
+    due_review(question, times_correct: 1)
+    QuizReview.where(user: @user).where.not(quiz_question: question).delete_all
+    get review_path
+
+    assert_select "button[name=rating]", 4
+    assert_answers_held_offline
+  end
+
+  test "a gender card holds an answer given with no signal" do
+    sign_in_as(@user)
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun")
+    know_meaning(dog)
+    gender = QuizQuestion.find_by!(source: dog, direction: "gender")
+    QuizReview.create!(user: @user, quiz_question: gender, box: 2, fsrs_state: 2, stability: 1.0, difficulty: 5.0,
+                       times_correct: 2, due_at: 1.year.ago, last_reviewed_at: 3.days.ago)
+    get review_path
+
+    assert_select "[data-testid=gender-card]"
+    assert_answers_held_offline
+  end
+
+  # A held answer is sent once the phone is back online; if it reaches the
+  # server twice (a second tap while the first is in flight), only one counts.
+  test "the same answer posted twice is recorded once" do
+    sign_in_as(@user)
+    get review_path
+    question = QuizQuestion.find(session[ReviewsController::ROUND_KEY]["ids"].first)
+
+    assert_difference -> { ReviewLog.count }, 1 do
+      2.times { post answer_review_path, params: { question_id: question.id, choice: question.answer } }
+    end
+    assert_redirected_to review_path
+  end
+
   private
 
   def log_answer(question, correct:, at: Time.current)
     ReviewLog.create!(user: @user, quiz_question: question, prompt: question.prompt, correct: correct,
                       answered_at: at, box_before: 1, box_after: 1)
+  end
+
+  # Answers tapped with no signal are held on the card and sent when it's back
+  # (held_answer_controller.js), on every kind of card that posts an answer. The
+  # status line is always in the page, empty, so screen readers announce it.
+  def assert_answers_held_offline(count: 1)
+    assert_select "form[data-controller=held-answer][data-action='submit->held-answer#hold']" \
+                  "[data-held-answer-held-text-value=?][data-held-answer-sending-text-value=?]",
+                  I18n.t("reviews.held_answer"), I18n.t("reviews.sending_answer"), count: count
+    assert_select "form[data-controller=held-answer] p[role=status][data-held-answer-target=status]:not([hidden])",
+                  count: count, text: ""
+    assert_select "form[data-controller=held-answer] button[type=submit][class*='aria-pressed:border-ink']"
   end
 
   test "the answer shows a noun's gender, genitive and plural" do
