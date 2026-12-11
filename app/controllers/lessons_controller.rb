@@ -1,7 +1,4 @@
 class LessonsController < ApplicationController
-  # How many other lessons a word list names beside a word taught there too.
-  ALSO_IN_SHOWN = 3
-
   before_action :set_lesson, only: [:show, :edit, :update]
   before_action :require_admin, only: [:new, :create, :edit, :update]
 

@@ -15,7 +15,8 @@ class LessonAlsoInTest < ActionDispatch::IntegrationTest
     get lesson_path(@one)
     assert_select "[data-test=also-in]", count: 1
     assert_select "[data-test=also-in]", text: /Also in\s+Lesson 2/
-    assert_select "[data-test=also-in] a[href='#{lesson_path(@two)}'][title='#{@two.display_title}']"
+    assert_select "[data-test=also-in] a[href='#{lesson_path(@two)}']", text: "Lesson 2: Lesson Two"
+    assert_select "[data-test=also-in] a .sr-only", text: ": Lesson Two"
 
     get lesson_path(@two)
     assert_select "[data-test=also-in] a[href='#{lesson_path(@one)}']"
@@ -48,13 +49,32 @@ class LessonAlsoInTest < ActionDispatch::IntegrationTest
 
   test "names three lessons at most, in course order, and counts the rest" do
     [ 6, 5, 4, 7 ].each do |n|
-      Lesson.create!(number: n, title: "Lesson #{n}", position: n, published: true)
+      Lesson.create!(number: n, title: "Title #{n}", position: n, published: true)
             .vocabulary_items.create!(irish: "uisce", english: "water", position: 1)
     end
     sign_in_as(users(:two))
 
     get lesson_path(@one)
 
-    assert_select "[data-test=also-in]", text: /Lesson 4,\s*Lesson 5,\s*Lesson 6\s+and 1 more/
+    assert_select "[data-test=also-in]", count: 2
+    assert_select "[data-test=also-in]", text: "Also in Lesson 4: Title 4, Lesson 5: Title 5, Lesson 6: Title 6, and 1 more"
+  end
+
+  test "matched as on the Words taught more than once page: a decomposed fada and inner spaces too" do
+    @one.vocabulary_items.create!(irish: "an bád", english: "the boat", position: 9)
+    @two.vocabulary_items.create!(irish: "an  ba\u0301d\t", english: "the boat", position: 2)
+    sign_in_as(users(:two))
+
+    get lesson_path(@one)
+    assert_select "[data-test=also-in]", count: 2
+
+    get lesson_path(@two)
+    assert_select "[data-test=also-in]", count: 2
+  end
+
+  test "signed-out visitors are sent to sign in, so see no links" do
+    get lesson_path(@one)
+
+    assert_redirected_to new_session_path
   end
 end

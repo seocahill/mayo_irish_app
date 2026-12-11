@@ -38,20 +38,29 @@ class RepeatedWords
   end
 
   # For a lesson's word list: each word's other places in the given lessons,
-  # as { item id => [lessons] }, in course order, one entry per lesson. Words
-  # are matched as on the page (only stored spaces at either end are ignored
-  # in the lookup, not doubled spaces inside).
+  # as { item id => [lessons] }, one entry per lesson, in course order
+  # (Lesson.ordered). Matched exactly as on the page: the other lessons' words
+  # are read as plain spellings and keyed in Ruby, since SQL can't normalise a
+  # fada or inner spaces the same way. Lessons are loaded without their long
+  # text columns.
   def self.elsewhere(items, lessons:)
-    keys = items.to_h { |item| [ item.id, key(item.irish) ] }
-    spellings = keys.values.reject(&:empty?).flat_map { |key| [ key, key[0].upcase + key[1..] ] }.uniq
-    return {} if spellings.empty?
+    keys = items.to_h { |item| [ item.id, key(item.irish) ] }.reject { |_id, key| key.empty? }
+    return {} if keys.empty?
 
-    others = VocabularyItem.where(lesson: lessons).where.not(lesson_id: items.map(&:lesson_id))
-                           .where("TRIM(vocabulary_items.irish) IN (?)", spellings).includes(:lesson)
-                           .group_by { |other| key(other.irish) }
+    wanted = keys.values.to_set
+    lesson_ids = VocabularyItem.where(lesson: lessons).where.not(lesson_id: items.map(&:lesson_id).uniq)
+                               .pluck(:lesson_id, :irish)
+                               .each_with_object(Hash.new { |hash, k| hash[k] = Set.new }) do |(lesson_id, irish), found|
+                                 key = key(irish)
+                                 found[key] << lesson_id if wanted.include?(key)
+                               end
+    return {} if lesson_ids.empty?
+
+    found = Lesson.where(id: lesson_ids.values.reduce(:|).to_a).ordered
+                  .select(:id, :number, :title, :position, :published).to_a
     keys.filter_map do |id, key|
-      found = others.fetch(key, []).map(&:lesson).uniq.sort_by { |lesson| [ lesson.position, lesson.number ] }
-      [ id, found ] if found.any?
+      places = found.select { |lesson| lesson_ids[key].include?(lesson.id) } if lesson_ids.key?(key)
+      [ id, places ] if places.present?
     end.to_h
   end
 
