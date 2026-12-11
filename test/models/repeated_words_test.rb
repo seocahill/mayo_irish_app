@@ -36,6 +36,25 @@ class RepeatedWordsTest < ActiveSupport::TestCase
     assert_equal 2, group.items.size
   end
 
+  test "a capital after the first letter is kept, so an eclipsed word is not another word" do
+    word(@one, "nAthair", "(eclipsed) father")
+    word(@two, "nathair", "snake")
+    word(@two, "Nathair", "snake")
+
+    group = RepeatedWords.new.groups.sole
+
+    assert_equal %w[nathair Nathair], group.items.map(&:irish)
+  end
+
+  test "the group is headed by the spelling in the first lesson, whatever order the rows come in" do
+    later = word(@two, "Teach", "house")
+    vocabulary_items(:house).update!(irish: " teach  ")
+
+    assert_equal "teach", RepeatedWords.new.groups.sole.irish
+    assert_equal vocabulary_items(:house), RepeatedWords.new.groups.sole.items.first
+    assert_equal later, RepeatedWords.new.groups.sole.items.last
+  end
+
   test "a word twice in one lesson is a group" do
     word(@one, "teach", "home")
 

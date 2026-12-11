@@ -75,6 +75,16 @@ class VocabularyGapsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#repeated-words li", text: /madra/i
     assert_select "#repeated-words li", count: 1
+    assert_select "#repeated-words a[href='#{repeated_words_path}']"
+  end
+
+  test "a word twice in one lesson only is left off the list of words in more than one lesson" do
+    lessons(:one).vocabulary_items.create!(irish: "madra", english: "hound", position: 9)
+
+    sign_in_as(users(:admin))
+    get vocabulary_gaps_path
+
+    assert_select "#repeated-words li", false
   end
 
   test "lists words used in an earlier lesson before the lesson that teaches them" do

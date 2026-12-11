@@ -2,9 +2,11 @@
 # once in the word lists (in two lessons, or twice in one), so an editor can
 # spot real duplicates and word lists that disagree about the same noun.
 #
-# Words are matched on their spelling only, ignoring case, spacing and how a
-# fada is encoded. Nothing is normalised beyond that: a dialect form and its
-# standard spelling are different words here, as they are in the course.
+# Words are matched on their spelling only, ignoring a capital first letter,
+# extra spaces and how a fada is encoded. Nothing is normalised beyond that: a
+# dialect form and its standard spelling are different words here, as they are
+# in the course, and so are nAthair (eclipsed athair) and nathair, since a
+# capital after the first letter is kept.
 #
 # Groups where a meaning repeats come first, since those are the likely
 # duplicates; a spelling with different meanings in different lessons (ná,
@@ -16,9 +18,9 @@ class RepeatedWords
     def lesson_count = items.map(&:lesson_id).uniq.size
     def same_lesson? = lesson_count < items.size
 
-    # True when two occurrences give the same meaning (ignoring case and spacing).
+    # True when two occurrences give the same English (ignoring case and spacing).
     def same_meaning?
-      meanings = items.map { |item| RepeatedWords.key(item.english) }
+      meanings = items.map { |item| item.english.to_s.downcase.squish }
       meanings.uniq.size < meanings.size
     end
 
@@ -30,7 +32,10 @@ class RepeatedWords
     end
   end
 
-  def self.key(text) = text.to_s.unicode_normalize(:nfc).downcase.squish
+  def self.key(text)
+    squished = text.to_s.unicode_normalize(:nfc).squish
+    squished[0].to_s.downcase + squished[1..].to_s
+  end
 
   def groups
     @groups ||= build_groups
@@ -46,9 +51,12 @@ class RepeatedWords
     VocabularyItem.includes(:lesson).to_a
                   .group_by { |item| self.class.key(item.irish) }
                   .reject { |key, items| key.empty? || items.size < 2 }
-                  .map { |_key, items| Group.new(irish: items.first.irish, items: sort_items(items)) }
+                  .map { |_key, items| group_of(sort_items(items)) }
                   .sort_by { |group| [ group.same_meaning? ? 0 : 1, -group.items.size, self.class.key(group.irish) ] }
   end
+
+  # Headed by the spelling in the first lesson, in course order.
+  def group_of(items) = Group.new(irish: items.first.irish.squish, items: items)
 
   def sort_items(items)
     items.sort_by { |item| [ item.lesson.position, item.lesson.number, item.position, item.id ] }

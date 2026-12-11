@@ -53,8 +53,8 @@ class VocabularyGaps
 
   Repeat = Struct.new(:irish, :items, keyword_init: true)
 
-  # Irish words that appear in more than one lesson (case-insensitive, same
-  # spelling). A prompt for designers: a repeat may be deliberate.
+  # Irish words that appear in more than one lesson (same spelling, matched as
+  # RepeatedWords does). A prompt for designers: a repeat may be deliberate.
   def repeats
     @repeats ||= build_repeats
   end
@@ -300,11 +300,12 @@ class VocabularyGaps
     lesson.exercises.flat_map { |exercise| [ exercise.prompt, exercise.answer ] }.compact.join("\n")
   end
 
+  # Matched the same way as the Words taught more than once page (RepeatedWords),
+  # keeping one word per lesson, so a word twice in one lesson only isn't listed.
   def build_repeats
-    groups = VocabularyItem.includes(:lesson).group_by { |i| i.irish.to_s.strip.unicode_normalize.downcase }
-    groups.reject { |word, _| word.empty? }.filter_map do |_, items|
-      items = items.uniq(&:lesson_id).sort_by { |i| [ i.lesson.position, i.lesson.number ] }
-      Repeat.new(irish: items.first.irish, items: items) if items.size > 1
+    RepeatedWords.new.groups.filter_map do |group|
+      items = group.items.uniq(&:lesson_id)
+      Repeat.new(irish: group.irish, items: items) if items.size > 1
     end.sort_by { |r| r.irish.downcase }
   end
 end

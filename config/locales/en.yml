@@ -1356,15 +1356,16 @@ en:
       places:
         one: In 1 place
         other: In %{count} places
-      same_lesson: Twice in one lesson
+      same_lesson: More than once in one lesson
       same_meaning: Same meaning more than once
       summary: Irish words that appear in more than one place in the word lists, matched
-        on spelling only (ignoring capitals and spacing). Words that repeat a meaning
-        come first, as they are the likely duplicates; a word with different meanings
-        in different lessons is usually fine. It only looks; nothing changes.
+        on spelling only (ignoring a capital first letter and extra spaces). Words
+        that repeat a meaning come first, as they are the likely duplicates; a word
+        with different meanings in different lessons is usually fine. It only looks;
+        nothing changes.
       title: Words taught more than once
       totals:
-        one: 1 word appears more than once; %{same_meaning} of them repeat a meaning.
+        one: 1 word appears more than once; %{same_meaning} repeat a meaning.
         other: "%{count} words appear more than once; %{same_meaning} of them repeat
           a meaning."
   reviews:
@@ -1592,6 +1593,7 @@ en:
       page_of: Page %{page} of %{pages}
       pages: Pages of unclassified words
       previous: "← Previous"
+      repeats_detail: See each place with its meaning, and where the word lists disagree.
       repeats_empty: No word is taught in more than one lesson.
       repeats_summary: Words spelled the same that appear in more than one lesson.
         A repeat can be deliberate, so this is a prompt, not a fault list.
