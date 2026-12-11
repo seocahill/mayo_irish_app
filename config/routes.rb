@@ -72,6 +72,7 @@ Rails.application.routes.draw do
   resource :hard_noun_forms, only: :show
   resource :hard_clips, only: :show
   resource :hard_recordings, only: :show
+  resource :repeated_words, only: :show
   resources :learner_questions, only: :index do
     resource :idea, only: :create, controller: "learner_question_ideas"
   end
