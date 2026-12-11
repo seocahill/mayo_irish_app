@@ -378,3 +378,8 @@
   title: Answers wait for signal
   body: If your phone loses its connection halfway through your daily review, tapping an answer no longer drops you out of the app. The card keeps your answer, says there's no signal, and sends it by itself as soon as you're back online, so you can carry on from there. (On a very weak signal your phone may still think it's online, and the old error page can show.)
   path: /review
+- id: 69
+  date: 2026-12-11
+  title: Words you've met before
+  body: On a lesson's word list, a word that another lesson also teaches now says "Also in Lesson 4" (or whichever lesson it is), with a link, so you can go back to where you met it and see it used again.
+  path: /lessons
