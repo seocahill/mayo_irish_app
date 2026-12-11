@@ -1,0 +1,56 @@
+<div class="max-w-2xl mx-auto flex flex-col gap-6">
+  <header>
+    <p class="eyebrow"><%= link_to t(".eyebrow"), course_tools_path, class: "hover:underline" %></p>
+    <h1 class="font-display text-3xl leading-tight"><%= t(".title") %></h1>
+    <p class="text-muted mt-1 text-sm"><%= t(".summary") %></p>
+    <% if @report.groups.any? %>
+      <p class="mt-2 text-sm" id="repeated-words-totals"><%= t(".totals", count: @report.totals[:words], same_meaning: @report.totals[:same_meaning]) %></p>
+    <% end %>
+  </header>
+
+  <% if @report.groups.empty? %>
+    <p class="card px-4 py-3 text-sm text-muted" id="repeated-words-none"><%= t(".none") %></p>
+  <% else %>
+    <ol class="flex flex-col gap-3" id="repeated-words">
+      <% @report.groups.each_with_index do |group, index| %>
+        <li class="card px-4 py-3 text-sm" id="repeated-word-<%= index %>">
+          <h2 lang="ga" class="font-display text-xl"><%= group.irish %></h2>
+          <p class="mt-1 flex flex-wrap gap-2 text-xs">
+            <span class="text-muted"><%= t(".places", count: group.items.size) %></span>
+            <% if group.same_meaning? %><span class="chip"><%= t(".same_meaning") %></span><% end %>
+            <% if group.same_lesson? %><span class="chip"><%= t(".same_lesson") %></span><% end %>
+            <% if group.disagreements.any? %>
+              <span class="chip"><%= t(".disagree", fields: group.disagreements.map { |field| t(".fields.#{field}") }.to_sentence) %></span>
+            <% end %>
+          </p>
+          <ul class="mt-2 flex flex-col divide-y divide-line">
+            <% group.items.each do |item| %>
+              <li class="py-2 flex flex-col gap-0.5" id="repeated-word-item-<%= item.id %>">
+                <p>
+                  <%= link_to item.lesson.display_title, lesson_path(item.lesson), class: "underline" %>
+                  <% unless item.lesson.published? %> <span class="chip text-[10px]"><%= t(".draft") %></span><% end %>
+                </p>
+                <p>
+                  <span><%= item.english %></span>
+                  <% if item.part_of_speech.present? %>
+                    <span class="text-muted">· <%= t("lessons.parts_of_speech.#{item.part_of_speech}") %></span>
+                  <% end %>
+                </p>
+                <% if item.part_of_speech == "noun" %>
+                  <p class="text-xs text-muted">
+                    <%= t(".fields.gender") %>: <%= item.gender == "f" ? t(".feminine") : item.gender == "m" ? t(".masculine") : t(".blank") %>
+                    · <%= t(".fields.plural") %>: <span lang="ga"><%= item.plural.presence || t(".blank") %></span>
+                    · <%= t(".fields.genitive") %>: <span lang="ga"><%= item.genitive.presence || t(".blank") %></span>
+                  </p>
+                <% end %>
+                <p class="text-xs">
+                  <%= link_to edit_lesson_path(item.lesson), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".edit") %><span class="sr-only"> <%= item.irish %>, <%= item.lesson.display_title %></span><% end %>
+                </p>
+              </li>
+            <% end %>
+          </ul>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+</div>

@@ -11,6 +11,7 @@ class CourseToolsController < ApplicationController
     hard_noun_forms: :hard_noun_forms_path,
     hard_clips: :hard_clips_path,
     hard_recordings: :hard_recordings_path,
+    repeated_words: :repeated_words_path,
     learner_questions: :learner_questions_path,
     proposals: :course_proposals_path,
     substitutions: :dialect_substitutions_path,

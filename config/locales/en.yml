@@ -159,6 +159,10 @@ en:
           description: Suggestions for the course from the designer and contributors,
             waiting for a decision.
           name: Proposals
+        repeated_words:
+          description: The Irish words that turn up in more than one place in the
+            word lists, to spot duplicates and word lists that disagree.
+          name: Words taught more than once
         substitutions:
           description: Words to swap for the Mayo form, and which lessons still use
             the other one.
@@ -1335,6 +1339,34 @@ en:
       message: Your account has been created. You will be told when an administrator
         approves it.
       title: Waiting for approval
+  repeated_words:
+    show:
+      blank: none
+      disagree: 'Word lists disagree on: %{fields}'
+      draft: Draft
+      edit: Open the lesson editor
+      eyebrow: Course tools
+      feminine: feminine
+      fields:
+        gender: gender
+        genitive: genitive
+        plural: plural
+      masculine: masculine
+      none: No Irish word appears more than once in the word lists.
+      places:
+        one: In 1 place
+        other: In %{count} places
+      same_lesson: Twice in one lesson
+      same_meaning: Same meaning more than once
+      summary: Irish words that appear in more than one place in the word lists, matched
+        on spelling only (ignoring capitals and spacing). Words that repeat a meaning
+        come first, as they are the likely duplicates; a word with different meanings
+        in different lessons is usually fine. It only looks; nothing changes.
+      title: Words taught more than once
+      totals:
+        one: 1 word appears more than once; %{same_meaning} of them repeat a meaning.
+        other: "%{count} words appear more than once; %{same_meaning} of them repeat
+          a meaning."
   reviews:
     answer:
       correct: Correct
