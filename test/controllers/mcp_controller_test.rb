@@ -69,7 +69,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = JSON.parse(@response.body)
     names = body.dig("result", "tools").map { |t| t["name"] }
-    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_record exercise_words fill_queue get_proposal get_record learner_questions list_ideas list_records mayo_forms review_queue search_course update_record what_changed where_is_taught], names.sort
+    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_record exercise_words fill_queue get_proposal get_record learner_questions list_ideas list_records mayo_forms repeated_words review_queue search_course update_record what_changed where_is_taught], names.sort
   end
 
   test "capture_idea saves an idea through the endpoint" do
@@ -114,6 +114,21 @@ class McpControllerTest < ActionDispatch::IntegrationTest
 
     post mcp_path, headers: auth_headers, params: rpc("tools/call", {
       name: "course_gaps", arguments: { lesson: "one" }
+    }).to_json
+    assert_includes @response.body, "Invalid arguments"
+  end
+
+  test "repeated_words works through the endpoint" do
+    lessons(:one).vocabulary_items.create!(irish: "madra", english: "hound", position: 9)
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "repeated_words", arguments: { lesson: 1, same_meaning_only: false }
+    }).to_json
+    assert_response :success
+    assert_includes @response.body, "same_meaning_count"
+    assert_includes @response.body, "hound"
+
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "repeated_words", arguments: { lesson: "one" }
     }).to_json
     assert_includes @response.body, "Invalid arguments"
   end

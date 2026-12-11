@@ -126,6 +126,7 @@ read-only; no tool deletes anything.
 | `fill_slot` | pick a candidate, attach a recording or enter typed Irish |
 | `where_is_taught` | where a word or rule is taught, heard and reviewed |
 | `exercise_words` | a lesson's exercises with the course words in each prompt and any Mayo forms pair (read-only; answers are written by designers) |
+| `repeated_words` | the words taught more than once, with each place, repeated meanings and where the word lists disagree (read-only) |
 | `mayo_forms` | Mayo forms pairs and where the other form still appears |
 | `search_corpus` | search lessons, Abairt, monograph reports |
 
