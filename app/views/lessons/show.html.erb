@@ -130,7 +130,12 @@
                   <% end %>
                 </td>
                 <td class="px-4 py-3 text-ink"><%= item.english %>
-                  <% if item.source.present? %><span class="block text-[11px] text-muted"><%= t(".source", source: item.source) %></span><% end %></td>
+                  <% if item.source.present? %><span class="block text-[11px] text-muted"><%= t(".source", source: item.source) %></span><% end %>
+                  <% if (others = @also_in[item.id]) %>
+                    <span class="block text-[11px] text-muted" data-test="also-in"><%= t(".also_in") %>
+                      <% others.first(LessonsController::ALSO_IN_SHOWN).each_with_index do |other, index| %><%= ", " if index.positive? %><%= link_to t(".also_in_lesson", number: other.number), lesson_path(other), title: other.display_title, class: "underline underline-offset-2 hover:text-ink" %><% end %><% if others.size > LessonsController::ALSO_IN_SHOWN %> <%= t(".also_in_more", count: others.size - LessonsController::ALSO_IN_SHOWN) %><% end %>
+                    </span>
+                  <% end %></td>
                 <td class="px-2 sm:px-4 py-3">
                   <div class="flex items-center gap-2 sm:gap-3 justify-end">
                     <% if item.audio.attached? %>

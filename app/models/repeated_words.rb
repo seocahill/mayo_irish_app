@@ -37,6 +37,24 @@ class RepeatedWords
     squished[0].to_s.downcase + squished[1..].to_s
   end
 
+  # For a lesson's word list: each word's other places in the given lessons,
+  # as { item id => [lessons] }, in course order, one entry per lesson. Words
+  # are matched as on the page (only stored spaces at either end are ignored
+  # in the lookup, not doubled spaces inside).
+  def self.elsewhere(items, lessons:)
+    keys = items.to_h { |item| [ item.id, key(item.irish) ] }
+    spellings = keys.values.reject(&:empty?).flat_map { |key| [ key, key[0].upcase + key[1..] ] }.uniq
+    return {} if spellings.empty?
+
+    others = VocabularyItem.where(lesson: lessons).where.not(lesson_id: items.map(&:lesson_id))
+                           .where("TRIM(vocabulary_items.irish) IN (?)", spellings).includes(:lesson)
+                           .group_by { |other| key(other.irish) }
+    keys.filter_map do |id, key|
+      found = others.fetch(key, []).map(&:lesson).uniq.sort_by { |lesson| [ lesson.position, lesson.number ] }
+      [ id, found ] if found.any?
+    end.to_h
+  end
+
   def groups
     @groups ||= build_groups
   end
