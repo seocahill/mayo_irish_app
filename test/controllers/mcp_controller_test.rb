@@ -118,6 +118,21 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.body, "Invalid arguments"
   end
 
+  test "repeated_words works through the endpoint" do
+    lessons(:one).vocabulary_items.create!(irish: "madra", english: "hound", position: 9)
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "repeated_words", arguments: { lesson: 1, same_meaning_only: false }
+    }).to_json
+    assert_response :success
+    assert_includes @response.body, "same_meaning_count"
+    assert_includes @response.body, "hound"
+
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "repeated_words", arguments: { lesson: "one" }
+    }).to_json
+    assert_includes @response.body, "Invalid arguments"
+  end
+
   test "fill_queue works through the endpoint" do
     lesson = lessons(:one)
     lesson.update!(published: false)

@@ -8,12 +8,15 @@ module Mcp
       tool_name "repeated_words"
       description "The Irish words that appear in more than one place in the word lists (two lessons, or more than once " \
                   "in one lesson), the same list as the Words taught more than once page. Matched on spelling only: a " \
-                  "capital first letter and extra spaces are ignored, nothing else, so a dialect form and another " \
-                  "spelling are different words, as are nAthair and nathair. Words that repeat a meaning come first " \
-                  "(same_meaning: the likely duplicates); a word with different meanings in different lessons is usually " \
-                  "fine. Each word has every place it appears in course order (word id, lesson number and title, whether " \
-                  "the lesson is published, English, part of speech, and for nouns the gender, plural and genitive that " \
-                  "word list gives), same_lesson (more than once in one lesson), and disagreements: the noun details " \
+                  "capital first letter, extra spaces and how a fada is encoded are ignored, nothing else, so a dialect " \
+                  "form and another spelling are different words, as are nAthair and nathair. Returns count (words " \
+                  "found), same_meaning_count (how many repeat a meaning), more (true when more than #{LIMIT} were found) " \
+                  "and words. Words that repeat a meaning come first (same_meaning: true, the likely duplicates); a word " \
+                  "with different meanings in different lessons is usually fine. Each word has irish (the first lesson's " \
+                  "spelling, as a heading) and places: every place it appears in course order, with the word id, its " \
+                  "Irish exactly as stored, the lesson number and title, whether the lesson is published, English, part " \
+                  "of speech, and for nouns the gender (m or f), plural and genitive that word list gives (null when " \
+                  "empty); same_lesson (more than once in one lesson); and disagreements: the noun details " \
                   "(gender, plural, genitive) two entries marked as nouns give differently (an empty field is a gap, not a " \
                   "disagreement). Up to #{LIMIT} words. Drafts are included. A repeat can be deliberate: this is a prompt " \
                   "for the designer, who decides. Changes nothing."
@@ -39,7 +42,7 @@ module Mcp
         end
         groups = groups.select(&:same_meaning?) if same_meaning_only
 
-        json_response(count: groups.size, same_meaning: groups.count(&:same_meaning?), more: groups.size > LIMIT,
+        json_response(count: groups.size, same_meaning_count: groups.count(&:same_meaning?), more: groups.size > LIMIT,
                       words: groups.first(LIMIT).map { |group| group_entry(group) })
       end
 
@@ -49,7 +52,7 @@ module Mcp
       end
 
       def self.place(item)
-        found = { id: item.id, lesson: { number: item.lesson.number, title: item.lesson.title, published: item.lesson.published? },
+        found = { id: item.id, irish: item.irish, lesson: { number: item.lesson.number, title: item.lesson.title, published: item.lesson.published? },
                   english: item.english, part_of_speech: item.part_of_speech }
         return found unless item.part_of_speech == "noun"
 
