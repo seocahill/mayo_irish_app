@@ -37,6 +37,33 @@ class RepeatedWords
     squished[0].to_s.downcase + squished[1..].to_s
   end
 
+  # For a lesson's word list: each word's other places in the given lessons,
+  # as { item id => [lessons] }, one entry per lesson, in course order
+  # (Lesson.ordered). Matched exactly as on the page: the other lessons' words
+  # are read as plain spellings and keyed in Ruby, since SQL can't normalise a
+  # fada or inner spaces the same way. Lessons are loaded without their long
+  # text columns.
+  def self.elsewhere(items, lessons:)
+    keys = items.to_h { |item| [ item.id, key(item.irish) ] }.reject { |_id, key| key.empty? }
+    return {} if keys.empty?
+
+    wanted = keys.values.to_set
+    lesson_ids = VocabularyItem.where(lesson: lessons).where.not(lesson_id: items.map(&:lesson_id).uniq)
+                               .pluck(:lesson_id, :irish)
+                               .each_with_object(Hash.new { |hash, k| hash[k] = Set.new }) do |(lesson_id, irish), found|
+                                 key = key(irish)
+                                 found[key] << lesson_id if wanted.include?(key)
+                               end
+    return {} if lesson_ids.empty?
+
+    found = Lesson.where(id: lesson_ids.values.reduce(:|).to_a).ordered
+                  .select(:id, :number, :title, :position, :published).to_a
+    keys.filter_map do |id, key|
+      places = found.select { |lesson| lesson_ids[key].include?(lesson.id) } if lesson_ids.key?(key)
+      [ id, places ] if places.present?
+    end.to_h
+  end
+
   def groups
     @groups ||= build_groups
   end

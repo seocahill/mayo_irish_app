@@ -83,4 +83,18 @@ class RepeatedWordsTest < ActiveSupport::TestCase
 
     assert_equal [ :gender ], RepeatedWords.new.groups.sole.disagreements
   end
+
+  test "elsewhere lists each word's other lessons among those given, one per lesson, in course order" do
+    three = Lesson.create!(number: 3, title: "Three", position: 0)
+    word(@two, "madra", "dog")
+    word(@two, "madra", "hound")
+    word(three, "Madra ", "dog")
+    word(@two, "teacha", "houses")
+
+    found = RepeatedWords.elsewhere(@one.vocabulary_items, lessons: Lesson.all)
+
+    assert_equal({ vocabulary_items(:dog).id => [ three, @two ] }, found)
+    assert_equal({ vocabulary_items(:dog).id => [ @two ] }, RepeatedWords.elsewhere(@one.vocabulary_items, lessons: Lesson.where(id: @two)))
+    assert_equal({}, RepeatedWords.elsewhere([], lessons: Lesson.all))
+  end
 end

@@ -58,6 +58,7 @@ class LessonsController < ApplicationController
     reader = @preview ? nil : current_user
     @previous_lesson = @lesson.previous_lesson(reader)
     @next_lesson = @lesson.next_lesson(reader)
+    @also_in = RepeatedWords.elsewhere(@lesson.vocabulary_items, lessons: Lesson.visible_to(reader))
 
     if current_user
       LessonVisit.record(user: current_user, lesson: @lesson)
