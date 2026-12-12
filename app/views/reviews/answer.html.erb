@@ -29,6 +29,7 @@
     </p>
     <%# After a plural, genitive or gender card the other forms would give away their own cards. %>
     <%= render "reviews/noun_forms", question: @question if @question.meaning? %>
+    <%= render "reviews/from_lesson", question: @question %>
 
     <div class="mt-8">
       <%= link_to (@last ? t(".see_results") : t(".next")), review_path, class: "btn-solid w-full sm:w-auto" %>
