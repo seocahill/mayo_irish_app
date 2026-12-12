@@ -1,0 +1,20 @@
+<%# Where this card was taught, with a link back to it: the lesson's word list, its exercises, or the grammar rule a phrase comes from. Only for a lesson the learner can open. %>
+<% lesson = question.lesson %>
+<% if lesson && (lesson.published? || current_user&.admin?) %>
+  <% source = question.source %>
+  <%# Grammar examples come from a rule or, more often, one of its sections. %>
+  <% origin = source.source if source.is_a?(Phrase) %>
+  <% rule = case origin
+            when GrammarRule then origin
+            when GrammarSection then origin.grammar_rule
+            end %>
+  <% anchor = if rule then "grammar-rule-#{rule.id}"
+              elsif source.is_a?(VocabularyItem) then "vocabulary"
+              elsif source.is_a?(Exercise) || (origin.is_a?(Exercise) && origin.answer.present?) then "exercises"
+              end %>
+  <p class="mt-4 text-sm text-muted" data-test="from-lesson">
+    <%= link_to lesson_path(lesson, anchor: anchor), class: "underline underline-offset-2 hover:text-ink inline-block py-2 -my-2" do %>
+      <%= rule ? t("reviews.from_lesson.grammar", lesson: lesson.display_title, rule: rule.title) : t("reviews.from_lesson.lesson", lesson: lesson.display_title) %>
+    <% end %>
+  </p>
+<% end %>

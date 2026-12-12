@@ -383,3 +383,8 @@
   title: Words you've met before
   body: On a lesson's word list, a word that another lesson also teaches now says "Also in Lesson 4" (or whichever lesson it is), with a link, so you can go back to where you met it and see it used again.
   path: /lessons
+- id: 70
+  date: 2026-12-12
+  title: Every review answer says where you learned it
+  body: After you answer a card in your daily review, a line under the answer now says which lesson it comes from, like "From Lesson 4", with a link straight to that lesson's word list, its exercises, or the grammar rule a phrase belongs to. Got one wrong? Tap it to see the word again where it was taught.
+  path: /review
