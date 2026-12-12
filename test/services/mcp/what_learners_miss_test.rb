@@ -56,6 +56,19 @@ class Mcp::WhatLearnersMissTest < ActiveSupport::TestCase
     assert_equal [ "madra" ], data(lesson: @lesson.number, kind: "words")["words"].map { |w| w["irish"] }
   end
 
+  test "a lesson's items are found even when harder ones elsewhere fill the course-wide list" do
+    other = Lesson.create!(number: 97, title: "Hard", lesson_type: "curriculum", published: true)
+    words = Array.new(Mcp::Tools::WhatLearnersMiss::LIMIT + 1) { |n| other.vocabulary_items.create!(irish: "focal#{n}", english: "word #{n}") }
+    QuizQuestion.sync_for(other)
+    words.each { |word| miss(word) }
+    miss(vocabulary_items(:dog), times: 4)
+
+    everything = data(kind: "words")
+    assert everything["words_more"]
+    assert_not_includes everything["words"].map { |w| w["irish"] }, "madra"
+    assert_equal [ "madra" ], data(kind: "words", lesson: @lesson.number)["words"].map { |w| w["irish"] }
+  end
+
   test "names no learner and counts no admin" do
     miss(vocabulary_items(:dog))
     miss(@phrase, user: users(:admin))
@@ -63,6 +76,7 @@ class Mcp::WhatLearnersMissTest < ActiveSupport::TestCase
     text = Mcp::Tools::WhatLearnersMiss.call(server_context: {}).content.first[:text]
 
     assert_not_includes text, @learner.email_address
+    assert_no_match(/"(user|user_id|email|email_address|name)"/, text)
     assert_empty JSON.parse(text)["phrases"]
   end
 

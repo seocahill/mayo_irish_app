@@ -83,4 +83,11 @@ class HardPhrasesTest < ActiveSupport::TestCase
 
     assert_empty HardPhrases.new.rows
   end
+
+  test "limit nil lists every row" do
+    [ @from_rule, @plain ].each { |phrase| 3.times { answer(@learner, phrase, correct: false) } }
+
+    assert_equal 1, HardPhrases.new(limit: 1).rows.size
+    assert_equal 2, HardPhrases.new(limit: nil).rows.size
+  end
 end

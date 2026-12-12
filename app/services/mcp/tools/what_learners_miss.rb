@@ -16,7 +16,7 @@ module Mcp
                   "answers, misses, miss_percent and learners (how many learners missed it at least once). A phrase also " \
                   "has grammar_rule (id, title and lesson number of the rule it illustrates, directly or through one of " \
                   "the rule's sections; null for a phrase from elsewhere). Words count meanings only; a noun's gender, " \
-                  "plural and genitive cards are not included. No learner is named. A hard item may need a recording, a " \
+                  "plural and genitive cards are not included. Drafts are included. No learner is named. A hard item may need a recording, a " \
                   "clearer meaning or explanation, or another place in the course: that is the designer's call. Changes " \
                   "nothing."
       annotations(
