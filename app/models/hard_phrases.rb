@@ -21,6 +21,7 @@ class HardPhrases
     end
   end
 
+  # limit: nil lists every row (the MCP tool filters by lesson first).
   def initialize(now: Time.current, limit: LIMIT)
     @since = now - DAYS.days
     @limit = limit
@@ -41,7 +42,7 @@ class HardPhrases
     phrases = Phrase.where(id: stats.map(&:first)).includes(:lesson, :source).index_by(&:id)
     rows = stats.filter_map { |id, answers, misses, learners| phrases[id] && Row.new(phrase: phrases[id], answers:, misses:, learners:) }
                 .sort_by { |row| [ -row.misses.fdiv(row.answers), -row.misses, row.phrase.irish.downcase ] }
-                .first(@limit)
+                .then { |all| @limit ? all.first(@limit) : all }
     preload(rows.map(&:phrase).map(&:source).grep(GrammarSection), :grammar_rule)
     preload(rows.filter_map(&:grammar_rule), :lesson)
     rows
