@@ -10,6 +10,7 @@ class HardWords
     def miss_percent = (misses * 100.0 / answers).round
   end
 
+  # limit: nil lists every row (the MCP tool filters by lesson first).
   def initialize(now: Time.current, limit: LIMIT)
     @since = now - DAYS.days
     @limit = limit
@@ -30,7 +31,7 @@ class HardWords
     items = VocabularyItem.where(id: stats.map(&:first)).includes(:lesson).index_by(&:id)
     stats.filter_map { |id, answers, misses, learners| items[id] && Row.new(item: items[id], answers:, misses:, learners:) }
          .sort_by { |row| [ -row.misses.fdiv(row.answers), -row.misses, row.item.irish.downcase ] }
-         .first(@limit)
+         .then { |all| @limit ? all.first(@limit) : all }
   end
 
   # Answers whose question has since been pruned (its word deleted, or one

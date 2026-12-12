@@ -87,4 +87,11 @@ class HardWordsTest < ActiveSupport::TestCase
     end
     assert_empty HardWords.new.rows
   end
+
+  test "limit nil lists every row" do
+    [ vocabulary_items(:dog), vocabulary_items(:house) ].each { |item| 3.times { answer(@learner, item, correct: false) } }
+
+    assert_equal 1, HardWords.new(limit: 1).rows.size
+    assert_equal 2, HardWords.new(limit: nil).rows.size
+  end
 end
