@@ -460,6 +460,94 @@ class ReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-test=noun-forms]", false
   end
 
+  test "the answer links back to the lesson's word list" do
+    sign_in_as(@user)
+    get review_path
+    question = QuizQuestion.find(session[ReviewsController::ROUND_KEY]["ids"].first)
+    post answer_review_path, params: { question_id: question.id, choice: "definitely not it" }
+    assert_select "[data-test=from-lesson] a[href=?]", lesson_path(question.lesson, anchor: "vocabulary"),
+                  text: "From #{question.lesson.display_title}"
+  end
+
+  test "a phrase from a grammar rule links to the rule, by name" do
+    sign_in_as(@user)
+    rule = grammar_rules(:one)
+    phrase = @lesson.phrases.create!(irish: "Dia dhuit", english: "hello", source: rule)
+    QuizQuestion.sync_for(@lesson)
+    question = QuizQuestion.find_by!(source: phrase, direction: "ga_en")
+    QuizReview.where(user: @user).delete_all
+    due_review(question, times_correct: 0)
+    get review_path
+    assert_equal question.id, session[ReviewsController::ROUND_KEY]["ids"].first
+
+    post answer_review_path, params: { question_id: question.id, choice: question.answer }
+    assert_select "[data-test=from-lesson] a[href=?]", lesson_path(@lesson, anchor: "grammar-rule-#{rule.id}"),
+                  text: "From #{@lesson.display_title} · grammar: #{rule.title}"
+  end
+
+  test "a phrase from a grammar section links to its rule, by name" do
+    sign_in_as(@user)
+    section = grammar_sections(:one)
+    phrase = @lesson.phrases.create!(irish: "Dia dhuit", english: "hello", source: section)
+    QuizQuestion.sync_for(@lesson)
+    question = QuizQuestion.find_by!(source: phrase, direction: "ga_en")
+    QuizReview.where(user: @user).delete_all
+    due_review(question, times_correct: 0)
+    get review_path
+
+    post answer_review_path, params: { question_id: question.id, choice: question.answer }
+    rule = section.grammar_rule
+    assert_select "[data-test=from-lesson] a[href=?]", lesson_path(@lesson, anchor: "grammar-rule-#{rule.id}"),
+                  text: "From #{@lesson.display_title} · grammar: #{rule.title}"
+  end
+
+  test "a phrase not from a grammar rule links to the lesson itself" do
+    sign_in_as(@user)
+    phrase = @lesson.phrases.create!(irish: "Dia dhuit", english: "hello")
+    QuizQuestion.sync_for(@lesson)
+    question = QuizQuestion.find_by!(source: phrase, direction: "ga_en")
+    QuizReview.where(user: @user).delete_all
+    due_review(question, times_correct: 0)
+    get review_path
+
+    post answer_review_path, params: { question_id: question.id, choice: question.answer }
+    assert_select "[data-test=from-lesson] a[href=?]", lesson_path(@lesson)
+  end
+
+  test "an exercise answer links to the lesson's exercises" do
+    sign_in_as(@user)
+    exercise = exercises(:one)
+    exercise.update!(answer: "Dia dhuit")
+    question = QuizQuestion.sync_exercises([ exercise.id ]).then { QuizQuestion.find_by!(source: exercise) }
+    QuizReview.where(user: @user).delete_all
+    due_review(question, times_correct: 1)
+    get review_path
+    assert_equal question.id, session[ReviewsController::ROUND_KEY]["ids"].first
+
+    post answer_review_path, params: { question_id: question.id, rating: "good" }
+    assert_select "[data-test=from-lesson] a[href=?]", lesson_path(exercise.lesson, anchor: "exercises")
+  end
+
+  test "an answer from a lesson no longer published shows no link to a learner" do
+    sign_in_as(@user)
+    get review_path
+    question = QuizQuestion.find(session[ReviewsController::ROUND_KEY]["ids"].first)
+    question.lesson.update_columns(published: false)
+    post answer_review_path, params: { question_id: question.id, choice: question.answer }
+    assert_response :success
+    assert_select "[data-test=from-lesson]", false
+  end
+
+  test "an admin still gets the link on a lesson that isn't published" do
+    admin = users(:admin)
+    sign_in_as(admin)
+    get review_path
+    question = QuizQuestion.find(session[ReviewsController::ROUND_KEY]["ids"].first)
+    question.lesson.update_columns(published: false)
+    post answer_review_path, params: { question_id: question.id, choice: question.answer }
+    assert_select "[data-test=from-lesson] a[href=?]", lesson_path(question.lesson, anchor: "vocabulary")
+  end
+
   def session_reset
     delete reset_review_path
   end
