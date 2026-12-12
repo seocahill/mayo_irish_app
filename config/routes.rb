@@ -67,6 +67,7 @@ Rails.application.routes.draw do
   resource :course_tools, only: :show
   resource :where_taught, only: :show, controller: "where_taught"
   resource :hard_words, only: :show
+  resource :hard_phrases, only: :show
   resource :hard_exercises, only: :show
   resource :hard_genders, only: :show
   resource :hard_noun_forms, only: :show

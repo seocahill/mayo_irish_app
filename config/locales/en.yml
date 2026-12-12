@@ -140,6 +140,10 @@ en:
           description: The plurals and genitives learners most often can't produce
             in review, hardest first, to see which need more help in the lesson.
           name: Plurals and genitives learners miss
+        hard_phrases:
+          description: The phrases learners get wrong most often in review, with the
+            grammar rule each comes from.
+          name: Phrases learners miss
         hard_recordings:
           description: The whole conversations from Mayo speakers learners most often
             said they couldn't follow yet.
@@ -456,6 +460,21 @@ en:
         so a form you've just corrected stays here for a while; removing a form takes
         it off the list. It only looks; nothing changes.
       title: Plurals and genitives learners miss
+  hard_phrases:
+    show:
+      draft: Draft
+      edit: Edit lesson
+      eyebrow: Course tools
+      grammar_rule: Grammar rule
+      learners: Learners who missed
+      lesson: Lesson
+      missed: Missed
+      missed_value: "%{misses} of %{answers} (%{percent}%)"
+      none: No phrase has been missed often enough yet to show here.
+      summary: Phrases learners answered wrongly in review over the last %{days} days,
+        hardest first, with the grammar rule each one illustrates. Only phrases answered
+        at least %{min} times are shown. It only looks; nothing changes.
+      title: Phrases learners miss
   hard_recordings:
     show:
       add_questions: Add questions to listen for
