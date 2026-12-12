@@ -7,6 +7,7 @@ class CourseToolsController < ApplicationController
     where_taught: :where_taught_path,
     repeated_words: :repeated_words_path,
     hard_words: :hard_words_path,
+    hard_phrases: :hard_phrases_path,
     hard_exercises: :hard_exercises_path,
     hard_genders: :hard_genders_path,
     hard_noun_forms: :hard_noun_forms_path,
