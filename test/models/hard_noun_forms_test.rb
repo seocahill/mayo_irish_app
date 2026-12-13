@@ -87,4 +87,12 @@ class HardNounFormsTest < ActiveSupport::TestCase
     @house.destroy!
     assert_equal [ @dog ], HardNounForms.new.rows.map(&:item)
   end
+
+  test "limit nil lists every row" do
+    3.times { answer(@learner, @dog, "plural", correct: false) }
+    3.times { answer(@learner, @house, "plural", correct: false) }
+
+    assert_equal 1, HardNounForms.new(limit: 1).rows.size
+    assert_equal 2, HardNounForms.new(limit: nil).rows.size
+  end
 end

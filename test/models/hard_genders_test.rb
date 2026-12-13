@@ -73,4 +73,12 @@ class HardGendersTest < ActiveSupport::TestCase
     @house.destroy!
     assert_equal [ @dog ], HardGenders.new.rows.map(&:item)
   end
+
+  test "limit nil lists every row" do
+    3.times { answer(@learner, @dog, correct: false) }
+    3.times { answer(@learner, @house, correct: false) }
+
+    assert_equal 1, HardGenders.new(limit: 1).rows.size
+    assert_equal 2, HardGenders.new(limit: nil).rows.size
+  end
 end
