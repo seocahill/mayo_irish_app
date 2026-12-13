@@ -20,6 +20,7 @@ class HardNounForms
     def form = item.public_send(direction)
   end
 
+  # limit: nil lists every row (the MCP tool filters by lesson first).
   def initialize(now: Time.current, limit: LIMIT)
     @since = now - DAYS.days
     @limit = limit
@@ -40,7 +41,7 @@ class HardNounForms
     items = VocabularyItem.where(id: stats.map(&:first)).includes(:lesson).index_by(&:id)
     stats.filter_map { |id, direction, answers, misses, learners| items[id] && Row.new(item: items[id], direction:, answers:, misses:, learners:) }
          .sort_by { |row| [ -row.misses.fdiv(row.answers), -row.misses, row.item.irish.to_s.downcase, row.item.id, row.direction ] }
-         .first(@limit)
+         .then { |all| @limit ? all.first(@limit) : all }
   end
 
   # Answers whose word has since been deleted lose their card and are left out

@@ -10,8 +10,8 @@ class Mcp::WhatLearnersMissTest < ActiveSupport::TestCase
     @learner = users(:two)
   end
 
-  def miss(source, times: 3, user: @learner)
-    question = QuizQuestion.find_by!(source: source, direction: "ga_en")
+  def miss(source, times: 3, user: @learner, direction: "ga_en")
+    question = QuizQuestion.find_by!(source: source, direction: direction)
     times.times do |n|
       ReviewLog.create!(user: user, quiz_question: question, prompt: question.prompt, correct: n.zero? && times > 3,
                         answered_at: 1.day.ago, box_before: 1, box_after: 1)
@@ -43,6 +43,69 @@ class Mcp::WhatLearnersMissTest < ActiveSupport::TestCase
 
     assert_equal [ "days", "min_answers", "words", "words_more" ], data(kind: "words").keys
     assert_equal [ "days", "min_answers", "phrases", "phrases_more" ], data(kind: "phrases").keys
+    assert_equal [ "days", "min_answers", "genders", "genders_more" ], data(kind: "genders").keys
+    assert_equal [ "days", "min_answers", "noun_forms", "noun_forms_more" ], data(kind: "noun_forms").keys
+  end
+
+  test "lists all four kinds by default" do
+    assert_equal %w[days min_answers words words_more phrases phrases_more genders genders_more noun_forms noun_forms_more],
+                 data.keys
+  end
+
+  test "lists the genders learners miss, with the gender the word list gives now" do
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun", gender: "f") # builds its gender card
+    miss(dog, times: 4, direction: "gender")
+
+    gender = data(kind: "genders")["genders"].sole
+
+    assert_equal({ "id" => dog.id, "irish" => "madra", "english" => dog.english,
+                   "lesson" => { "number" => @lesson.number, "title" => @lesson.title, "published" => @lesson.published? },
+                   "answers" => 4, "misses" => 3, "miss_percent" => 75, "learners" => 1,
+                   "marked_noun" => true, "gender" => "feminine" }, gender)
+    assert_empty data(kind: "words")["words"], "a gender card is not a word's meaning"
+
+    dog.update!(gender: "m")
+    assert_equal [ "masculine", 4, 3 ], data(kind: "genders")["genders"].sole.values_at("gender", "answers", "misses"),
+                 "an edited gender keeps its card and its answers"
+
+    dog.update!(part_of_speech: "verb")
+    assert_equal [ false, nil ], data(kind: "genders")["genders"].sole.values_at("marked_noun", "gender")
+  end
+
+  test "lists each plural and genitive card learners miss, with the form the word list gives now" do
+    dog = vocabulary_items(:dog)
+    dog.update!(plural: "madraí", genitive: "madra") # builds its plural and genitive cards
+    miss(dog, times: 4, direction: "plural")
+    miss(dog, direction: "genitive")
+
+    forms = data(kind: "noun_forms")["noun_forms"]
+
+    assert_equal [ [ "genitive", "madra", 3, 100 ], [ "plural", "madraí", 4, 75 ] ],
+                 forms.map { |f| f.values_at("form_kind", "form", "answers", "miss_percent") }
+    assert_equal [ dog.id, dog.id ], forms.map { |f| f["id"] }
+
+    dog.update!(plural: "madraidh", genitive: "")
+    assert_equal [ [ "plural", "madraidh", 4, 3 ] ],
+                 data(kind: "noun_forms")["noun_forms"].map { |f| f.values_at("form_kind", "form", "answers", "misses") },
+                 "an edited form keeps its card and answers; a removed one drops out"
+  end
+
+  test "only one lesson's genders and noun forms" do
+    other = Lesson.create!(number: 96, title: "Other", lesson_type: "curriculum", published: true)
+    cow = other.vocabulary_items.create!(irish: "bó", english: "cow", part_of_speech: "noun", gender: "f", plural: "ba")
+    QuizQuestion.sync_for(other)
+    dog = vocabulary_items(:dog)
+    dog.update!(part_of_speech: "noun", plural: "madraí")
+    [ cow, dog ].each do |word|
+      miss(word, direction: "gender")
+      miss(word, direction: "plural")
+    end
+
+    assert_equal [ "bó" ], data(lesson: 96, kind: "genders")["genders"].map { |w| w["irish"] }
+    assert_equal [ "bó" ], data(lesson: 96, kind: "noun_forms")["noun_forms"].map { |w| w["irish"] }
+    assert_equal [ "madra" ], data(lesson: @lesson.number, kind: "genders")["genders"].map { |w| w["irish"] }
+    assert_equal [ "madra" ], data(lesson: @lesson.number, kind: "noun_forms")["noun_forms"].map { |w| w["irish"] }
   end
 
   test "only one lesson's items" do
@@ -82,7 +145,7 @@ class Mcp::WhatLearnersMissTest < ActiveSupport::TestCase
 
   test "an unknown lesson or kind is an error" do
     assert Mcp::Tools::WhatLearnersMiss.call(server_context: {}, lesson: 999).error?
-    assert Mcp::Tools::WhatLearnersMiss.call(server_context: {}, kind: "genders").error?
+    assert Mcp::Tools::WhatLearnersMiss.call(server_context: {}, kind: "everything").error?
   end
 
   test "it is read-only" do
