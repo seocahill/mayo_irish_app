@@ -71,4 +71,12 @@ class HardExercisesTest < ActiveSupport::TestCase
     @second.destroy!
     assert_equal [ @first ], HardExercises.new.rows.map(&:exercise)
   end
+
+  test "limit nil lists every row" do
+    3.times { answer(@learner, @first, correct: false) }
+    3.times { answer(@learner, @second, correct: false) }
+
+    assert_equal 1, HardExercises.new(limit: 1).rows.size
+    assert_equal 2, HardExercises.new(limit: nil).rows.size
+  end
 end

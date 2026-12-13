@@ -147,6 +147,12 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.body, "noun_forms_more"
 
     post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "what_learners_miss", arguments: { kind: "exercises" }
+    }).to_json
+    assert_response :success
+    assert_includes @response.body, "exercises_more"
+
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
       name: "what_learners_miss", arguments: { kind: "everything" }
     }).to_json
     assert_includes @response.body, "Invalid arguments"
