@@ -3,7 +3,7 @@ source 'https://rubygems.org'
 gem 'actiontext'
 gem 'bootsnap', require: false
 gem 'csv'
-gem 'image_processing', '~> 2.2'
+gem 'image_processing', '~> 2.3'
 gem 'importmap-rails'
 gem 'jbuilder'
 gem 'propshaft'
@@ -40,12 +40,12 @@ gem "dockerfile-rails", ">= 1.7", group: :development
 
 gem "litestream", "~> 0.16.1"
 
-gem "aws-sdk-s3", "~> 1.246", require: false
+gem "aws-sdk-s3", "~> 1.247", require: false
 
 gem "bcrypt", "~> 3.1"
 
 # MCP server + OAuth 2.1 provider for the claude.ai web connector
-gem "mcp", "~> 1.12.0"
+gem "mcp", "~> 1.13.1"
 gem "doorkeeper", "~> 5.9"
 gem "paper_trail", "~> 17.0"
 
