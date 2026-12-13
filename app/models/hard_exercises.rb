@@ -12,6 +12,7 @@ class HardExercises
     def miss_percent = (misses * 100.0 / answers).round
   end
 
+  # limit: nil lists every row (the MCP tool filters by lesson first).
   def initialize(now: Time.current, limit: LIMIT)
     @since = now - DAYS.days
     @limit = limit
@@ -32,7 +33,7 @@ class HardExercises
     exercises = Exercise.where(id: stats.map(&:first)).includes(:lesson).index_by(&:id)
     stats.filter_map { |id, answers, misses, learners| exercises[id] && Row.new(exercise: exercises[id], answers:, misses:, learners:) }
          .sort_by { |row| [ -row.misses.fdiv(row.answers), -row.misses, row.exercise.lesson.position.to_i, row.exercise.number, row.exercise.id ] }
-         .first(@limit)
+         .then { |all| @limit ? all.first(@limit) : all }
   end
 
   # Answers whose exercise has since been deleted lose their card and are left

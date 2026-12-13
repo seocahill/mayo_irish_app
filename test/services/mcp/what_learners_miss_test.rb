@@ -45,11 +45,44 @@ class Mcp::WhatLearnersMissTest < ActiveSupport::TestCase
     assert_equal [ "days", "min_answers", "phrases", "phrases_more" ], data(kind: "phrases").keys
     assert_equal [ "days", "min_answers", "genders", "genders_more" ], data(kind: "genders").keys
     assert_equal [ "days", "min_answers", "noun_forms", "noun_forms_more" ], data(kind: "noun_forms").keys
+    assert_equal [ "days", "min_answers", "exercises", "exercises_more" ], data(kind: "exercises").keys
   end
 
-  test "lists all four kinds by default" do
-    assert_equal %w[days min_answers words words_more phrases phrases_more genders genders_more noun_forms noun_forms_more],
-                 data.keys
+  test "lists all five kinds by default" do
+    assert_equal %w[days min_answers words words_more phrases phrases_more genders genders_more noun_forms noun_forms_more
+                    exercises exercises_more], data.keys
+  end
+
+  test "lists the exercises learners miss, with the prompt and the editor's answer as stored" do
+    exercise = exercises(:one)
+    exercise.update!(answer: "Dia dhuit")
+    QuizQuestion.sync_for(@lesson.reload)
+    miss(exercise, times: 4, direction: "en_ga")
+
+    found = data(kind: "exercises")["exercises"].sole
+
+    assert_equal({ "id" => exercise.id, "number" => exercise.number, "prompt" => exercise.prompt, "answer" => "Dia dhuit",
+                   "lesson" => { "number" => @lesson.number, "title" => @lesson.title, "published" => @lesson.published? },
+                   "answers" => 4, "misses" => 3, "miss_percent" => 75, "learners" => 1 }, found)
+    assert_empty data(kind: "words")["words"], "an exercise card is not a word"
+
+    exercise.update!(answer: "")
+    assert_equal [ nil, 4 ], data(kind: "exercises")["exercises"].sole.values_at("answer", "answers"),
+                 "a removed answer keeps the card and its answers"
+  end
+
+  test "only one lesson's exercises" do
+    exercise = exercises(:one)
+    exercise.update!(answer: "Dia dhuit")
+    QuizQuestion.sync_for(@lesson.reload)
+    other = Lesson.create!(number: 95, title: "Other", lesson_type: "curriculum", published: true)
+    elsewhere = other.exercises.create!(number: 1, prompt: "Say hello", answer: "Haigh", position: 1)
+    QuizQuestion.sync_for(other)
+    miss(exercise, direction: "en_ga")
+    miss(elsewhere, direction: "en_ga")
+
+    assert_equal [ elsewhere.id ], data(lesson: 95, kind: "exercises")["exercises"].map { |e| e["id"] }
+    assert_equal [ exercise.id ], data(lesson: @lesson.number, kind: "exercises")["exercises"].map { |e| e["id"] }
   end
 
   test "lists the genders learners miss, with the gender the word list gives now" do
@@ -135,12 +168,16 @@ class Mcp::WhatLearnersMissTest < ActiveSupport::TestCase
   test "names no learner and counts no admin" do
     miss(vocabulary_items(:dog))
     miss(@phrase, user: users(:admin))
+    exercises(:one).update!(answer: "Dia dhuit")
+    QuizQuestion.sync_for(@lesson.reload)
+    miss(exercises(:one), user: users(:admin), direction: "en_ga")
 
     text = Mcp::Tools::WhatLearnersMiss.call(server_context: {}).content.first[:text]
 
     assert_not_includes text, @learner.email_address
     assert_no_match(/"(user|user_id|email|email_address|name)"/, text)
     assert_empty JSON.parse(text)["phrases"]
+    assert_empty JSON.parse(text)["exercises"]
   end
 
   test "an unknown lesson or kind is an error" do
