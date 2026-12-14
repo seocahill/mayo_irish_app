@@ -94,7 +94,7 @@
             <% @lesson.vocabulary_items.each do |item| %>
               <tr class="hover:bg-canvas transition-colors">
                 <td class="px-4 py-3 font-semibold text-ink">
-                  <%= item.irish %>
+                  <%= irish_tag(item.irish) %>
                   <% if @known_word_ids.include?(item.id) %>
                     <span class="inline-flex align-middle text-foghlaim ml-1" title="<%= t(".known_word") %>" data-test="known-word">
                       <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
@@ -108,9 +108,9 @@
                   <% end %>
                   <% if item.genitive.present? || item.plural.present? %>
                     <div class="md:hidden text-xs text-muted font-normal mt-0.5" data-test="forms-inline">
-                      <% if item.genitive.present? %><abbr title="<%= t(".genitive") %>"><%= t(".genitive_short") %></abbr> <span class="text-ink"><%= item.genitive %></span><% if item.genitive_source_entry_id.present? %> <span class="chip text-[10px]" title="<%= t(".attested_in_abairt") %>"><%= t(".abairt") %></span><% end %><% end %>
+                      <% if item.genitive.present? %><abbr title="<%= t(".genitive") %>"><%= t(".genitive_short") %></abbr> <%= irish_tag(item.genitive, class: "text-ink") %><% if item.genitive_source_entry_id.present? %> <span class="chip text-[10px]" title="<%= t(".attested_in_abairt") %>"><%= t(".abairt") %></span><% end %><% end %>
                       <% if item.genitive.present? && item.plural.present? %><span aria-hidden="true"> · </span><% end %>
-                      <% if item.plural.present? %><abbr title="<%= t(".plural") %>"><%= t(".plural_short") %></abbr> <span class="text-ink"><%= item.plural %></span><% if item.plural_source_entry_id.present? %> <span class="chip text-[10px]" title="<%= t(".attested_in_abairt") %>"><%= t(".abairt") %></span><% end %><% end %>
+                      <% if item.plural.present? %><abbr title="<%= t(".plural") %>"><%= t(".plural_short") %></abbr> <%= irish_tag(item.plural, class: "text-ink") %><% if item.plural_source_entry_id.present? %> <span class="chip text-[10px]" title="<%= t(".attested_in_abairt") %>"><%= t(".abairt") %></span><% end %><% end %>
                     </div>
                   <% end %>
                 </td>
@@ -118,13 +118,13 @@
                   <% if item.phonetic.present? %>/<%= item.phonetic %>/<% end %>
                 </td>
                 <td class="px-4 py-3 text-ink hidden md:table-cell">
-                  <%= item.genitive %>
+                  <%= irish_tag(item.genitive) %>
                   <% if item.genitive.present? && item.genitive_source_entry_id.present? %>
                     <span class="chip text-[10px] ml-1" title="<%= t(".attested_in_abairt") %>"><%= t(".abairt") %></span>
                   <% end %>
                 </td>
                 <td class="px-4 py-3 text-ink hidden md:table-cell">
-                  <%= item.plural %>
+                  <%= irish_tag(item.plural) %>
                   <% if item.plural.present? && item.plural_source_entry_id.present? %>
                     <span class="chip text-[10px] ml-1" title="<%= t(".attested_in_abairt") %>"><%= t(".abairt") %></span>
                   <% end %>

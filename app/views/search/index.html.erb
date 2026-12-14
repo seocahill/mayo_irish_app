@@ -34,9 +34,9 @@
             <%= result.type_label %>
           </span>
           <div class="min-w-0 flex-1">
-            <div class="font-semibold text-ink truncate"><%= result.title %></div>
+            <div class="font-semibold text-ink truncate"><%= search_result_title(result) %></div>
             <% if result.snippet.present? %>
-              <div class="text-sm text-muted mt-1 leading-snug"><%= highlighted_snippet(result.snippet) %></div>
+              <div class="text-sm text-muted mt-1 leading-snug"><%= highlighted_snippet(result.snippet, irish: search_result_irish(result)) %></div>
             <% end %>
             <% if result.lesson_number.present? && !result.lesson? %>
               <div class="text-xs text-muted mt-1"><%= t(".lesson_number", number: result.lesson_number) %></div>

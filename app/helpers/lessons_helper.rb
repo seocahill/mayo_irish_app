@@ -14,10 +14,11 @@ module LessonsHelper
     t("lessons.show.also_in_html", lessons: to_sentence(parts))
   end
 
-  # Rich text with its Irish marked for reading aloud (see SpeakableIrish),
-  # when there's a voice to read it.
+  # Rich text with its Irish marked (see SpeakableIrish): lang="ga" for screen
+  # readers always, and the words to read aloud for the speakable controller,
+  # which the lesson page only attaches when there's a voice to read them.
   def speakable_irish(rich_text)
-    return rich_text unless AbairClient.configured?
+    return rich_text if rich_text.blank?
 
     @course_language ||= CourseLanguage.current
     SpeakableIrish.new(rich_text.to_s, language: @course_language).to_html.html_safe
