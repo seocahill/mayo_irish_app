@@ -391,5 +391,5 @@
 - id: 71
   date: 2026-12-14
   title: Screen readers say the Irish in Irish
-  body: If you use VoiceOver or TalkBack, the Irish words on a lesson page (the word list, its genitives and plurals, and the Irish in the lesson text and grammar) and in Search are now marked as Irish, so your phone reads them with its Irish voice where it has one, instead of with English spelling rules.
+  body: If you use VoiceOver or TalkBack, the Irish words in a lesson's word list (with their genitives and plurals) and in Search results are now marked as Irish, so your phone reads them with its Irish voice where it has one, instead of with English spelling rules.
   path: /lessons

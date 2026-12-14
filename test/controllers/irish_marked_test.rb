@@ -23,10 +23,9 @@ class IrishMarkedTest < ActionDispatch::IntegrationTest
   end
 
   test "Irish in a lesson's text is marked even without a voice to read it" do
-    assert_not AbairClient.configured?
     @lesson.lesson_blocks.create!(block_type: "text", position: 99, body: "<p>Say <strong>Dia duit</strong> to a friend.</p>")
 
-    get lesson_path(@lesson)
+    with_abair_key(nil) { get lesson_path(@lesson) }
 
     assert_select ".lexxy-content strong[lang=ga]", text: "Dia duit"
     assert_select "[data-speakable-target=inline]", count: 0

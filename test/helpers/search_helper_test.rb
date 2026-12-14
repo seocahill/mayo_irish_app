@@ -28,6 +28,15 @@ class SearchHelperTest < ActionView::TestCase
     assert_nil html.css("mark")[1]["lang"]
   end
 
+  test "a word's plural is marked Irish, and a word spelt the same in both languages is not" do
+    o, c = Search::HIGHLIGHT_OPEN, Search::HIGHLIGHT_CLOSE
+    plural = Nokogiri::HTML.fragment(highlighted_snippet("madra dog #{o}madraí#{c}", irish: "madra", english: "dog"))
+    same = Nokogiri::HTML.fragment(highlighted_snippet("#{o}bus#{c} #{o}bus#{c}", irish: "bus", english: "bus"))
+
+    assert_equal "ga", plural.at("mark")["lang"]
+    assert same.css("mark").none? { |mark| mark["lang"] }
+  end
+
   test "without an Irish side a match is marked Irish when the course's words say so" do
     o, c = Search::HIGHLIGHT_OPEN, Search::HIGHLIGHT_CLOSE
     html = Nokogiri::HTML.fragment(highlighted_snippet("Seo é an #{o}madra#{c}, the #{o}dog#{c}."))
