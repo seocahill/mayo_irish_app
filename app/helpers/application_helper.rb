@@ -26,6 +26,15 @@ module ApplicationHelper
     end
   end
 
+  # Irish text marked as Irish (lang="ga"), so screen readers, translation and
+  # the spellchecker treat it as Irish inside the English page.
+  #   irish_tag(item.irish, class: "font-semibold")
+  def irish_tag(text, tag_name = :span, **options)
+    return if text.blank?
+
+    content_tag(tag_name, text, **options, lang: "ga")
+  end
+
   # Strings the Stimulus controllers need, rendered into the page by the layout
   # (see the `js` keys in config/locales).
   def js_translations

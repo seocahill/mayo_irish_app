@@ -32,7 +32,7 @@ class QuizReviewHeadingsTest < ActionDispatch::IntegrationTest
     assert_select "span.line-through[lang=?]", question.answer_lang, text: wrong
     assert_select "span[lang=?]", question.prompt_lang, text: question.prompt
     assert_select "span[lang=?]", question.answer_lang, text: question.answer
-    assert_select "a[autofocus][href=?]", lesson_quiz_path(@lesson)
+    assert_select "a[autofocus][aria-describedby=answer-result][href=?]", lesson_quiz_path(@lesson)
   end
 
   test "a review multiple-choice card is one heading with the prompt in its language" do
@@ -41,6 +41,8 @@ class QuizReviewHeadingsTest < ActionDispatch::IntegrationTest
 
     assert_select "h1", count: 1
     assert_select "h1[lang=?]", question.prompt_lang, text: question.prompt
+    assert_select "h1 audio", count: 0
+    assert_select "button[name=choice]", minimum: 2
     assert_select "button[name=choice]:not([lang=?])", question.answer_lang, count: 0
   end
 
@@ -52,7 +54,49 @@ class QuizReviewHeadingsTest < ActionDispatch::IntegrationTest
 
     assert_select "h1", count: 1, text: I18n.t("reviews.answer.well_done")
     assert_select "span[lang=?]", question.answer_lang, text: question.answer
-    assert_select "a[autofocus][href=?]", review_path
+    assert_select "a[autofocus][aria-describedby=answer-result][href=?]", review_path
+    assert_select "h1#answer-result"
+  end
+
+  test "a Say it card with an Irish prompt and no recording has the Irish as its heading" do
+    question = @lesson.quiz_questions.find_by!(direction: "ga_en")
+    due(question)
+
+    with_abair_key(nil) { get review_path }
+
+    assert_select "h1", count: 1
+    assert_select "h1[lang=ga]", text: question.prompt
+    assert_select "[data-reveal-target=hidden] span[lang=en]", text: question.answer
+  end
+
+  test "a noun-form card's heading names the word in Irish" do
+    dog = vocabulary_items(:dog)
+    dog.update!(plural: "madraí", gender: nil)
+    due(QuizQuestion.find_by!(source: dog, direction: "plural"))
+
+    get review_path
+
+    assert_select "[data-testid=noun-form-card]"
+    assert_select "h1", count: 1
+    assert_select "h1 [lang=ga]", text: "madra"
+  end
+
+  test "an exercise card's prompt is the heading, and its self-rated answer page has one heading" do
+    exercises(:one).update!(answer: "Dia dhuit")
+    get review_path # an answered exercise's card is made when a round is drawn
+    delete reset_review_path
+    question = QuizQuestion.find_by!(source: exercises(:one))
+    due(question)
+
+    get review_path
+
+    assert_select "[data-testid=exercise-card]"
+    assert_select "h1", count: 1, text: question.prompt
+
+    post answer_review_path, params: { question_id: question.id, rating: "again" }
+
+    assert_select "h1#answer-result", count: 1, text: I18n.t("reviews.answer.not_quite")
+    assert_select "h1", count: 1
   end
 
   test "a Say it card's prompt is the heading and its Irish answer is marked" do

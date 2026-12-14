@@ -4,10 +4,10 @@
   <div class="card p-6 sm:p-8 <%= @correct ? 'border-foghlaim' : 'border-red-700' %>">
     <% if @correct %>
       <p class="eyebrow text-foghlaim mb-2"><%= t(".correct") %></p>
-      <h1 class="font-display text-3xl mb-1"><%= t(".well_done") %></h1>
+      <h1 id="answer-result" class="font-display text-3xl mb-1"><%= t(".well_done") %></h1>
     <% else %>
       <p class="eyebrow text-red-700 mb-2"><%= t(".incorrect") %></p>
-      <h1 class="font-display text-3xl mb-1"><%= t(".not_quite") %></h1>
+      <h1 id="answer-result" class="font-display text-3xl mb-1"><%= t(".not_quite") %></h1>
       <p class="text-sm text-muted"><%= t(".your_answer") %> <span lang="<%= @question.answer_lang %>" class="line-through"><%= @choice %></span></p>
     <% end %>
 
@@ -18,7 +18,9 @@
     </p>
 
     <div class="mt-8">
-      <%= link_to (@last ? t(".see_results") : t(".next")), lesson_quiz_path(@lesson), class: "btn-solid w-full sm:w-auto", autofocus: true %>
+      <%= link_to (@last ? t(".see_results") : t(".next")), lesson_quiz_path(@lesson),
+              class: "btn-solid w-full sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+              autofocus: true, aria: { describedby: "answer-result" } %>
     </div>
   </div>
 </div>

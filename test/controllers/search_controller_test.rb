@@ -22,7 +22,7 @@ class SearchControllerTest < ActionDispatch::IntegrationTest
     get search_path(q: "house")
     assert_response :success
     assert_select "mark", minimum: 1 # highlighted term in a snippet
-    assert_match "teach — house", @response.body
+    assert_select "div.font-semibold", text: "teach — house"
   end
 
   test "Irish search without fadas returns results" do
@@ -30,7 +30,7 @@ class SearchControllerTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
     get search_path(q: "failte")
     assert_response :success
-    assert_match "fáilte — welcome", @response.body
+    assert_select "div.font-semibold", text: "fáilte — welcome"
   end
 
   test "a query with no matches renders gracefully" do

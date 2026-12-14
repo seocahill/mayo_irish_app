@@ -388,6 +388,11 @@
   title: Every review answer says where you learned it
   body: After you answer a card in your daily review, a line under the answer now says which lesson it comes from, like "From Lesson 4", with a link straight to that lesson's word list, its exercises, or the grammar rule a phrase belongs to. Got one wrong? Tap it to see the word again where it was taught.
   path: /review
+- id: 71
+  date: 2026-12-14
+  title: Screen readers say the Irish in Irish
+  body: If you use VoiceOver or TalkBack, the Irish words in a lesson's word list (with their genitives and plurals) and in Search results are now marked as Irish, so your phone reads them with its Irish voice where it has one, instead of with English spelling rules.
+  path: /lessons
 - id: 72
   date: 2026-12-14
   title: Quiz and review questions are headings
