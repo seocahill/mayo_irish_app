@@ -393,3 +393,8 @@
   title: Screen readers say the Irish in Irish
   body: If you use VoiceOver or TalkBack, the Irish words in a lesson's word list (with their genitives and plurals) and in Search results are now marked as Irish, so your phone reads them with its Irish voice where it has one, instead of with English spelling rules.
   path: /lessons
+- id: 72
+  date: 2026-12-14
+  title: Quiz and review questions are headings
+  body: If you use a screen reader, each quiz and daily review question is now the page's main heading, so you can jump straight to it, and its Irish (the question or the answer choices) is read as Irish. After you answer, "Well done!" or "Not quite" is the heading and the Next button is ready, so Enter moves you on.
+  path: /review

@@ -2,12 +2,12 @@
   <div class="card p-6 sm:p-8 <%= @correct ? 'border-foghlaim' : 'border-red-700' %>">
     <% if @correct %>
       <p class="eyebrow text-foghlaim mb-2"><%= t(".correct") %></p>
-      <p class="font-display text-3xl mb-1"><%= t(".well_done") %></p>
+      <h1 id="answer-result" class="font-display text-3xl mb-1"><%= t(".well_done") %></h1>
     <% else %>
       <p class="eyebrow text-red-700 mb-2"><%= t(".incorrect") %></p>
-      <p class="font-display text-3xl mb-1"><%= t(".not_quite") %></p>
+      <h1 id="answer-result" class="font-display text-3xl mb-1"><%= t(".not_quite") %></h1>
       <% unless @self_rated %>
-        <p class="text-sm text-muted"><%= t(".your_answer") %> <span class="line-through"><%= @question.gender? ? gender_name(@choice) : @choice %></span></p>
+        <p class="text-sm text-muted"><%= t(".your_answer") %> <%= tag.span(@question.gender? ? gender_name(@choice) : @choice, lang: (@question.answer_lang unless @question.gender?), class: "line-through") %></p>
       <% end %>
     <% end %>
 
@@ -20,9 +20,9 @@
         <span class="text-muted"><%= noun_form_prompt(@question) %></span>
         <span lang="ga" class="font-semibold italic ml-1"><%= @question.answer %></span>
       <% else %>
-        <span class="text-muted <%= @question.prompt_lang == 'ga' ? 'italic' : '' %>"><%= @question.prompt %></span>
+        <span lang="<%= @question.prompt_lang %>" class="text-muted <%= @question.prompt_lang == 'ga' ? 'italic' : '' %>"><%= @question.prompt %></span>
         <span class="text-muted px-2">=</span>
-        <span class="font-semibold <%= @question.answer_lang == 'ga' ? 'italic' : '' %>"><%= @question.answer %></span>
+        <span lang="<%= @question.answer_lang %>" class="font-semibold <%= @question.answer_lang == 'ga' ? 'italic' : '' %>"><%= @question.answer %></span>
       <% end %>
       <%# The recording is of the word itself, so it isn't offered beside a plural or genitive. %>
       <% unless @question.noun_form? %><span class="ml-2 align-middle"><%= render "reviews/audio", question: @question %></span><% end %>
@@ -32,7 +32,9 @@
     <%= render "reviews/from_lesson", question: @question %>
 
     <div class="mt-8">
-      <%= link_to (@last ? t(".see_results") : t(".next")), review_path, class: "btn-solid w-full sm:w-auto" %>
+      <%= link_to (@last ? t(".see_results") : t(".next")), review_path,
+              class: "btn-solid w-full sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+              autofocus: true, aria: { describedby: "answer-result" } %>
     </div>
   </div>
 </div>

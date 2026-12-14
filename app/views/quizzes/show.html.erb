@@ -14,14 +14,14 @@
     <p class="eyebrow text-foghlaim mb-3">
       <%= prompt_lang == "ga" ? t(".meaning_in_english") : t(".how_to_say_in_irish") %>
     </p>
-    <p class="font-display text-3xl sm:text-4xl leading-tight mb-8 break-words">
+    <h1 lang="<%= prompt_lang %>" class="font-display text-3xl sm:text-4xl leading-tight mb-8 break-words">
       <%= @question.prompt %>
-    </p>
+    </h1>
 
     <%= form_with url: answer_lesson_quiz_path(@lesson), method: :post, class: "grid gap-2", data: { turbo: false } do |f| %>
       <%= f.hidden_field :question_id, value: @question.id %>
       <% @question.choices.each do |choice| %>
-        <button type="submit" name="choice" value="<%= choice %>"
+        <button type="submit" name="choice" value="<%= choice %>" lang="<%= @question.answer_lang %>"
                 class="text-left px-4 py-4 rounded-sm border border-line bg-surface hover:bg-canvas hover:border-ink focus-visible:outline-2 focus-visible:outline-ink transition-colors text-lg break-words cursor-pointer">
           <%= choice %>
         </button>
