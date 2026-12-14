@@ -398,3 +398,8 @@
   title: Quiz and review questions are headings
   body: If you use a screen reader, each quiz and daily review question is now the page's main heading, so you can jump straight to it, and its Irish (the question or the answer choices) is read as Irish. After you answer, "Well done!" or "Not quite" is the heading and the Next button is ready, so Enter moves you on.
   path: /review
+- id: 73
+  date: 2026-12-14
+  title: Every page has its own name
+  body: 'Your browser tabs, history and your phone''s app switcher now say which page you''re on, like "Lesson 2: The Verb Tá" or "Daily review", instead of just the app''s name. Screen readers announce it when you move to a new page too.'
+  path: /lessons
