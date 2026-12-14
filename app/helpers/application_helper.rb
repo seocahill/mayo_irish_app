@@ -26,6 +26,15 @@ module ApplicationHelper
     end
   end
 
+  # The browser title: "<page> · Gaeilge Mhaigh Eo" when the view names itself
+  # with content_for(:title), else the app's name. content_for is already
+  # escaped, so it goes through an _html key to be escaped only once.
+  def page_title
+    return t("app_name") unless content_for?(:title)
+
+    t("page_title_html", page: content_for(:title), app: t("app_name"))
+  end
+
   # Irish text marked as Irish (lang="ga"), so screen readers, translation and
   # the spellchecker treat it as Irish inside the English page.
   #   irish_tag(item.irish, class: "font-semibold")

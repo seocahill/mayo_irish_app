@@ -35,11 +35,26 @@ class PageTitlesTest < ActionDispatch::IntegrationTest
     assert_equal "Quiz: Lesson #{@lesson.number} · Gaeilge Mhaigh Eo", title
   end
 
+  test "a review card and its answer are titled Daily review, without the question" do
+    sign_in_as(@user)
+    get review_path
+    input = response.body[/<input[^>]*name="question_id"[^>]*>/]
+    question = QuizQuestion.find(input[/value="(\d+)"/, 1])
+    assert_equal "Daily review · Gaeilge Mhaigh Eo", title
+
+    post answer_review_path, params: { question_id: question.id, choice: question.answer }
+
+    assert_no_match question.answer, title
+    assert_no_match question.prompt, title
+    assert_equal "Daily review · Gaeilge Mhaigh Eo", title
+  end
+
   test "no two learner pages share a title" do
     sign_in_as(@user)
     paths = [ root_path, lessons_path, lesson_path(@lesson), lesson_quiz_path(@lesson), review_path, weeks_path,
               listens_path, search_path, search_path(q: "house"), new_course_question_path, guide_path, devices_path,
-              whats_new_path, lesson_chat_path(@lesson), lesson_conversation_path(@lesson) ]
+              whats_new_path, lesson_chat_path(@lesson), lesson_conversation_path(@lesson), native_questions_path,
+              new_onboarding_path, offline_path ]
 
     titles = paths.to_h do |path|
       get path
@@ -68,8 +83,18 @@ class PageTitlesTest < ActionDispatch::IntegrationTest
 
     get new_password_path
     assert_equal "#{I18n.t("passwords.new.title")} · Gaeilge Mhaigh Eo", title
+
+    get new_registration_path # without an invitation
+    assert_equal "#{I18n.t("registrations.invite_only.title")} · Gaeilge Mhaigh Eo", title
+
+    get root_path
+    assert_equal "Welcome · Gaeilge Mhaigh Eo", title
+
+    get offline_path
+    assert_equal "You're offline · Gaeilge Mhaigh Eo", title
   end
 
+  # Admin pages aren't titled yet; when they are, point this at another untitled page or drop it.
   test "a page that sets no title keeps the app's name" do
     sign_in_as(users(:admin))
     get usage_path
