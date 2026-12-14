@@ -12,10 +12,11 @@
     <%# A noun's gender as an editor marked it: two choices, graded like the other multiple-choice cards. %>
     <div class="card p-6 sm:p-8" data-testid="gender-card">
       <p class="eyebrow text-foghlaim mb-3"><%= t(".gender.eyebrow") %></p>
-      <p class="font-display text-3xl sm:text-4xl leading-tight mb-1 break-words">
-        <span lang="ga" class="italic"><%= @question.prompt %></span>
+      <%# The heading is the word alone; its recording sits beside it, outside the heading. %>
+      <div class="font-display text-3xl sm:text-4xl leading-tight mb-1 break-words">
+        <h1 lang="ga" class="inline italic"><%= @question.prompt %></h1>
         <span class="ml-2 align-middle"><%= render "reviews/audio", question: @question %></span>
-      </p>
+      </div>
       <p class="text-sm text-muted mb-8"><%= @question.source.english %></p>
       <%= form_with url: answer_review_path, method: :post, class: "grid grid-cols-2 gap-2", data: held_answer_form_data do |f| %>
         <%= f.hidden_field :question_id, value: @question.id %>
@@ -34,9 +35,9 @@
     <% attested = item.public_send("#{@question.direction}_source_entry_id").present? %>
     <div class="card p-6 sm:p-8" data-controller="reveal" data-testid="noun-form-card">
       <p class="eyebrow text-foghlaim mb-3"><%= noun_form_label(@question) %></p>
-      <p class="font-display text-2xl sm:text-3xl leading-snug mb-1 break-words">
+      <h1 class="font-display text-2xl sm:text-3xl leading-snug mb-1 break-words">
         <%= noun_form_prompt(@question) %>
-      </p>
+      </h1>
       <%# No gender here: it has a card of its own. %>
       <p class="text-sm text-muted mb-1"><%= item.english %></p>
       <p class="text-sm text-muted mb-8"><%= t(".noun_form.hint") %></p>
@@ -59,7 +60,7 @@
     <%# An exercise the editors have answered: the learner's own Irish first, then the editors' answer. %>
     <div class="card p-6 sm:p-8" data-controller="reveal" data-testid="exercise-card">
       <p class="eyebrow text-foghlaim mb-3"><%= t(".exercise") %></p>
-      <p class="font-display text-2xl sm:text-3xl leading-snug mb-3 break-words"><%= @question.prompt %></p>
+      <h1 class="font-display text-2xl sm:text-3xl leading-snug mb-3 break-words"><%= @question.prompt %></h1>
       <p class="text-sm text-muted mb-8"><%= t(".exercise_hint") %></p>
 
       <button type="button" data-reveal-target="button" data-action="reveal#show" class="btn-solid w-full sm:w-auto"><%= t(".show") %></button>
@@ -78,21 +79,22 @@
     <% audio_html = render("reviews/audio", question: @question) %>
     <% audio_first = prompt_lang == "ga" && audio_html.present? %>
     <div class="card p-6 sm:p-8" data-controller="reveal">
-      <p class="eyebrow text-foghlaim mb-3">
+      <%# When the prompt waits behind its recording, the instruction is the page's heading. %>
+      <%= content_tag (audio_first ? :h1 : :p), class: "eyebrow text-foghlaim mb-3" do %>
         <%= audio_first ? t(".say_it_listen") : (prompt_lang == "ga" ? t(".meaning_in_english") : t(".say_it_aloud")) %>
-      </p>
+      <% end %>
       <% if audio_first %>
         <div class="mb-6" data-testid="say-it-audio"><%= audio_html %></div>
-        <p class="font-display text-3xl sm:text-4xl leading-tight mb-8 break-words italic" hidden data-reveal-target="hidden"><%= @question.prompt %></p>
+        <p lang="<%= prompt_lang %>" class="font-display text-3xl sm:text-4xl leading-tight mb-8 break-words italic" hidden data-reveal-target="hidden"><%= @question.prompt %></p>
       <% else %>
-        <p class="font-display text-3xl sm:text-4xl leading-tight mb-8 break-words <%= "italic" if prompt_lang == "ga" %>"><%= @question.prompt %></p>
+        <h1 lang="<%= prompt_lang %>" class="font-display text-3xl sm:text-4xl leading-tight mb-8 break-words <%= "italic" if prompt_lang == "ga" %>"><%= @question.prompt %></h1>
       <% end %>
 
       <button type="button" data-reveal-target="button" data-action="reveal#show" class="btn-solid w-full sm:w-auto"><%= t(".show") %></button>
 
       <div hidden data-reveal-target="hidden" class="grid gap-4">
         <p class="text-lg pt-2 border-t border-line">
-          <span class="font-semibold <%= @question.answer_lang == "ga" ? "italic" : "" %>"><%= @question.answer %></span>
+          <span lang="<%= @question.answer_lang %>" class="font-semibold <%= @question.answer_lang == "ga" ? "italic" : "" %>"><%= @question.answer %></span>
           <% if !audio_first && prompt_lang == "en" %><span class="ml-2 align-middle"><%= audio_html %></span><% end %>
         </p>
         <% if audio_html.present? %>
@@ -111,15 +113,15 @@
       <p class="eyebrow text-foghlaim mb-3">
         <%= prompt_lang == "ga" ? t(".meaning_in_english") : t(".how_to_say_in_irish") %>
       </p>
-      <p class="font-display text-3xl sm:text-4xl leading-tight mb-8 break-words">
-        <%= @question.prompt %>
+      <div class="font-display text-3xl sm:text-4xl leading-tight mb-8 break-words">
+        <h1 lang="<%= prompt_lang %>" class="inline"><%= @question.prompt %></h1>
         <% if prompt_lang == "ga" %><span class="ml-2 align-middle"><%= render "reviews/audio", question: @question %></span><% end %>
-      </p>
+      </div>
 
       <%= form_with url: answer_review_path, method: :post, class: "grid gap-2", data: held_answer_form_data do |f| %>
         <%= f.hidden_field :question_id, value: @question.id %>
         <% @question.choices.each do |choice| %>
-          <button type="submit" name="choice" value="<%= choice %>"
+          <button type="submit" name="choice" value="<%= choice %>" lang="<%= @question.answer_lang %>"
                   class="text-left px-4 py-4 rounded-sm border border-line bg-surface hover:bg-canvas hover:border-ink focus-visible:outline-2 focus-visible:outline-ink transition-colors text-lg break-words cursor-pointer <%= ReviewsHelper::HELD_ANSWER_BUTTON_CLASSES %>">
             <%= choice %>
           </button>
