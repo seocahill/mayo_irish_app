@@ -1234,6 +1234,18 @@ en:
       tourmakeady:
         name: Tourmakeady
         note: South Mayo, by Lough Mask
+  page_title_html: "%{page} · %{app}"
+  page_titles:
+    conversation: 'Conversation: Lesson %{number}'
+    guide: How this course works
+    lessons: Lessons
+    practice: 'Practice: Lesson %{number}'
+    quiz: 'Quiz: Lesson %{number}'
+    quiz_done: 'Quiz results: Lesson %{number}'
+    review: Daily review
+    review_done: Daily review done
+    search_for: 'Search: %{query}'
+    welcome: Welcome
   passwords:
     edit:
       confirmation_placeholder: Repeat new password

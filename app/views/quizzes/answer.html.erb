@@ -1,3 +1,4 @@
+<% content_for :title, t("page_titles.quiz", number: @lesson.number) %>
 <div class="max-w-xl mx-auto flex flex-col gap-6">
   <%= render "shared/progress_bar", progress: @progress, label: t("shared.words_known") %>
 
