@@ -9,20 +9,23 @@ class LessonsController < ApplicationController
     @due_by_lesson = {}
     @opened_ids = Set.new
     # One grouped count for every lesson's word count, not one query per row.
+    # This is every word in the list; progress counts out of recallable ones.
     @word_counts = VocabularyItem.group(:lesson_id).count
     if current_user
       @due_by_lesson = QuizReview.due_counts_by_lesson(current_user, @lessons.map(&:id))
       # Lessons with no words to learn show as done once opened, as on Today.
       @opened_ids = current_user.lesson_visits.pluck(:lesson_id).to_set
       known = Lesson.known_word_counts_for(current_user)
+      # Out of the words that can be known: not those whose English is only a note.
+      to_know = VocabularyItem.recallable.group(:lesson_id).count
       @quiz_progress = @lessons.each_with_object({}) do |lesson, h|
         h[lesson.id] = LessonProgress.new(
           known: known.fetch(lesson.id, 0),
-          total: @word_counts.fetch(lesson.id, 0)
+          total: to_know.fetch(lesson.id, 0)
         )
       end
       # The lesson Today's path is working on, marked "You're here".
-      @current_lesson = DailyPath.new(current_user, word_counts: @word_counts, known_by_lesson: known).current_lesson
+      @current_lesson = DailyPath.new(current_user, word_counts: to_know, known_by_lesson: known).current_lesson
     end
   end
 

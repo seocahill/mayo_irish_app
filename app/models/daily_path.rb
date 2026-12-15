@@ -12,7 +12,7 @@ class DailyPath
   TIME_CHOICES = [ 5, 10, 20 ].freeze
 
   # word_counts and known_by_lesson can be passed in by a page that has already
-  # counted them (VocabularyItem.group(:lesson_id).count and
+  # counted them (VocabularyItem.recallable.group(:lesson_id).count and
   # Lesson.known_word_counts_for(user)), so they aren't counted twice.
   def initialize(user, word_counts: nil, known_by_lesson: nil)
     @user = user
@@ -58,7 +58,7 @@ class DailyPath
   # How many words can be known in all: the same words known_words counts over
   # (those with quiz questions), in the lessons this learner can see.
   def course_words
-    QuizQuestion.meaning_cards.where(lesson_id: Lesson.visible_to(user).select(:id))
+    QuizQuestion.meaning_cards.still_answerable.where(lesson_id: Lesson.visible_to(user).select(:id))
                 .group(:lesson_id, :source_id).count.size
   end
 
@@ -193,7 +193,7 @@ class DailyPath
           .min_by { |lesson| [ visited?(lesson) ? 1 : 0, visits[lesson.id].to_i ] }
   end
 
-  def words_in(lesson) = (@words_by_lesson ||= VocabularyItem.group(:lesson_id).count).fetch(lesson.id, 0)
+  def words_in(lesson) = (@words_by_lesson ||= VocabularyItem.recallable.group(:lesson_id).count).fetch(lesson.id, 0)
 
   def visited?(lesson) = visits.key?(lesson.id)
 

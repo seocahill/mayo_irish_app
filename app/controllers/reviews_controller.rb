@@ -129,7 +129,7 @@ class ReviewsController < ApplicationController
     return exercises + forms unless lesson
 
     QuizQuestion.sync_for(lesson)
-    words = lesson.quiz_questions.word_cards.where.not(id: seen_ids).pluck(:id).shuffle.first(limit - exercises.size - forms.size)
+    words = lesson.quiz_questions.word_cards.still_answerable.where.not(id: seen_ids).pluck(:id).shuffle.first(limit - exercises.size - forms.size)
     (words + exercises + forms).shuffle
   end
 
