@@ -9,6 +9,7 @@ class LessonsController < ApplicationController
     @due_by_lesson = {}
     @opened_ids = Set.new
     # One grouped count for every lesson's word count, not one query per row.
+    # This is every word in the list; progress counts out of recallable ones.
     @word_counts = VocabularyItem.group(:lesson_id).count
     if current_user
       @due_by_lesson = QuizReview.due_counts_by_lesson(current_user, @lessons.map(&:id))

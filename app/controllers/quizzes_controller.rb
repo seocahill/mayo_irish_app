@@ -9,6 +9,7 @@ class QuizzesController < ApplicationController
     QuizQuestion.sync_for(@lesson)
     @progress = @lesson.progress_for(current_user)
     round = current_round
+    drop_unanswerable(round) if round
 
     if round && round["pos"].to_i >= round["ids"].size
       # Round just finished — show the summary once, then clear it so the next
@@ -62,6 +63,18 @@ class QuizzesController < ApplicationController
 
   def set_lesson
     @lesson = Lesson.find_by!(number: params[:lesson_id])
+  end
+
+  # Cards still to come in a round that have been left out of quizzes since it
+  # began (see QuizQuestion.still_answerable) are dropped from it.
+  def drop_unanswerable(round)
+    pos = round["pos"].to_i
+    ahead = round["ids"].drop(pos)
+    keep = QuizQuestion.still_answerable.where(id: ahead).pluck(:id).to_set
+    return if keep.size == ahead.size
+
+    round["ids"] = round["ids"].first(pos) + ahead.select { |id| keep.include?(id) }
+    session[round_key] = round
   end
 
   def round_key

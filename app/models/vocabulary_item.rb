@@ -45,7 +45,8 @@ class VocabularyItem < ApplicationRecord
   # asks it and it isn't counted among the words to know. "there (see this
   # lesson)" is a real gloss. The word, its English and any cards stay as they
   # are; only what is asked and counted changes (QuizQuestion.still_answerable).
-  NOTE_ONLY_ENGLISH = /\A\s*\([^()]*\)\s*\z/
+  # Only the whitespace SQLite's TRIM below strips, so the two always agree.
+  NOTE_ONLY_ENGLISH = /\A[ \t\n\r]*\([^()]*\)[ \t\n\r]*\z/
   TRIMMED_ENGLISH = "TRIM(vocabulary_items.english, ' ' || char(9) || char(10) || char(13))".freeze
   NOTE_ONLY_ENGLISH_SQL = <<~SQL.squish.freeze
     #{TRIMMED_ENGLISH} LIKE '(%)'

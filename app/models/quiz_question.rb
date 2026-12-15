@@ -197,14 +197,14 @@ class QuizQuestion < ApplicationRecord
     attr = direction == "ga_en" ? :english : :irish
     answer = item.public_send(attr)
 
-    # A bracketed note like "(man's name)" would give the answer away.
-    pool = lesson_items.reject { |i| i.id == item.id || i.note_only_english? }
+    # An English note like "(man's name)" would give the answer away.
+    pool = lesson_items.reject { |i| i.id == item.id || (attr == :english && i.note_only_english?) }
                        .map { |i| i.public_send(attr) }
 
     candidates = pool.compact.uniq.reject { |v| v.casecmp?(answer) }
 
     if candidates.size < DISTRACTOR_COUNT
-      extra = VocabularyItem.recallable.where.not(id: item.id)
+      extra = (attr == :english ? VocabularyItem.recallable : VocabularyItem).where.not(id: item.id)
                             .where.not(lesson_id: item.lesson_id)
                             .limit(200)
                             .pluck(attr)

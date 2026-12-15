@@ -27,7 +27,36 @@ class NoteOnlyGlossQuizTest < ActionDispatch::IntegrationTest
     get review_path
 
     ids = session[ReviewsController::ROUND_KEY]&.fetch("ids").to_a
+    assert_not_empty ids, "new words still make a round"
     assert_empty ids & @note_cards
+  end
+
+  test "a card that becomes a note after a quiz round began is dropped from it" do
+    word = @lesson.vocabulary_items.create!(irish: "ann", english: "there", position: 51)
+    get lesson_quiz_path(@lesson)
+    key = "quiz_round_lesson_#{@lesson.id}"
+    cards = QuizQuestion.where(source: word).pluck(:id)
+    assert_equal cards.sort, (session[key]["ids"] & cards).sort, "the whole lesson fits in one round"
+
+    word.update!(english: "(see this lesson)")
+    get lesson_quiz_path(@lesson)
+
+    assert_response :success
+    assert_empty session[key]["ids"] & cards
+    assert_not_includes cards, current_question_id
+  end
+
+  test "the learner page counts out of the words that can be known" do
+    admin = users(:admin)
+    @lesson.quiz_questions.where(source: vocabulary_items(:dog)).find_each do |card|
+      QuizReview.create!(user: @user, quiz_question: card, box: 3, fsrs_state: 2, stability: 30.0)
+    end
+    sign_in_as(admin)
+
+    get learner_path(@user)
+
+    assert_response :success
+    assert_match "1/#{@lesson.vocabulary_items.count - 1}", response.body
   end
 
   test "the lesson page and the course list count out of the words that can be known" do
@@ -41,5 +70,11 @@ class NoteOnlyGlossQuizTest < ActionDispatch::IntegrationTest
     end
     get lessons_path
     assert_select "[title=?]", "1/#{to_know} words known"
+  end
+
+  private
+
+  def current_question_id
+    response.body[/<input[^>]*name="question_id"[^>]*value="(\d+)"/, 1]&.to_i
   end
 end

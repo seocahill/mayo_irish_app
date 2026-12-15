@@ -25,6 +25,9 @@ class NoteOnlyGlossTest < ActiveSupport::TestCase
   end
 
   test "the SQL scope and the Ruby check agree on every word" do
+    [ "\t(see this lesson)\n", "()", "(a(b))", ")x(", "(a) b", "a (b)", "\f(note)", "(note)\r\n" ].each_with_index do |english, i|
+      @lesson.vocabulary_items.create!(irish: "focal#{i}", english: english, position: 60 + i)
+    end
     ruby = VocabularyItem.all.select(&:note_only_english?).map(&:id).sort
     assert_equal ruby, VocabularyItem.note_only_english.pluck(:id).sort
   end
@@ -47,13 +50,31 @@ class NoteOnlyGlossTest < ActiveSupport::TestCase
     assert_equal [ "gender", "plural" ], asked
   end
 
-  test "a note is never offered as a wrong answer" do
+  test "a note is never offered as a wrong English answer, though its Irish can be" do
     @lesson.quiz_questions.destroy_all
     QuizQuestion.sync_for(@lesson)
 
-    distractors = @lesson.quiz_questions.where(direction: "ga_en").flat_map(&:distractors)
-    assert_not_includes distractors, "(see this lesson)"
-    assert_not_includes distractors, "  (man's name) "
+    english = @lesson.quiz_questions.where(source_type: "VocabularyItem", direction: "ga_en").flat_map(&:distractors)
+    assert_not_includes english, "(see this lesson)"
+    assert_not_includes english, "  (man's name) "
+    irish = @lesson.quiz_questions.where(source_type: "VocabularyItem", direction: "en_ga").flat_map(&:distractors)
+    assert irish.include?("go bhfuil") || irish.include?("Seán"), "Irish distractors still draw on every word"
+  end
+
+  test "a note missed often is not listed as a tricky word" do
+    user = users(:two)
+    card = QuizQuestion.find_by(source: @note, direction: "ga_en")
+    real = QuizQuestion.find_by(source: @gloss, direction: "ga_en")
+    [ card, real ].each do |q|
+      ReviewLog::TRICKY_MISSES.times do
+        ReviewLog.create!(user: user, quiz_question: q, prompt: q.prompt, correct: false,
+                          answered_at: 1.day.ago, box_before: 1, box_after: 1)
+      end
+    end
+
+    tricky = ReviewLog.tricky_words_for(user).map(&:source_id)
+    assert_includes tricky, @gloss.id
+    assert_not_includes tricky, @note.id
   end
 
   test "words known and the lesson's total leave notes out" do
