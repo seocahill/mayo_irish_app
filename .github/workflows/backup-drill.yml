@@ -1,13 +1,22 @@
-# Proves the database backup restores, once a week (#358). On the production
-# machine it restores the latest Litestream replica into a scratch file, checks
-# its integrity and compares it with the live database (read-only), then deletes
+# Proves the database backup restores (#358). On the production machine it
+# restores the latest Litestream replica into a scratch file, checks its
+# integrity and compares it with the live database (read-only), then deletes
 # the copy. A red run means the backup is missing, broken or falling behind.
 # Run it by hand from the Actions tab at any time.
+#
+# It runs after every successful deploy of main, so most days, and on Sunday
+# and Wednesday mornings as a backstop for quiet weeks: GitHub can silently
+# drop scheduled runs when busy, and the first Sunday run never started (#407).
 
 name: Backup drill
 on:
   schedule:
     - cron: "47 5 * * 0" # Sundays 05:47 UTC, before the weekly architect run, clear of the hourly clip search at :17
+    - cron: "47 5 * * 3" # Wednesdays 05:47 UTC, the backstop
+  workflow_run:
+    workflows: [Fly Deploy]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 concurrency: backup-drill
@@ -21,6 +30,11 @@ permissions:
 
 jobs:
   drill:
+    # After a deploy, only one that succeeded, from this repo's main.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -40,3 +54,20 @@ jobs:
           flyctl ssh console -a "$APP" -C "sh -c 'cd /rails && bin/rails litestream:drill 2>&1'" | tee drill.log
           # Don't rely on ssh passing the exit code through: insist on the pass line.
           grep -q "Backup drill passed." drill.log
+
+      # The headline numbers on the run's page, so the weekly digest can quote
+      # them without opening the log.
+      - name: Summarise
+        if: always()
+        env:
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          {
+            echo "### Backup drill ($TRIGGER)"
+            if [ -f drill.log ]; then
+              lines=$(tr -d '\r' < drill.log | grep -E "^(Integrity check|Backup behind live by|PROBLEM|Backup drill)" || true)
+              if [ -n "$lines" ]; then echo "$lines" | sed 's/^/- /'; else echo "- No result lines in the log."; fi
+            else
+              echo "- The drill did not run."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
