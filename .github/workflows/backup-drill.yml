@@ -30,7 +30,9 @@ permissions:
 
 jobs:
   drill:
-    # After a deploy, only one that succeeded, from this repo's main.
+    # After a deploy, only one that succeeded. A Fly Deploy run that skipped
+    # because a newer commit was about to deploy also counts as succeeded and
+    # triggers a drill; that is harmless, since the drill only reads.
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
@@ -42,18 +44,28 @@ jobs:
     steps:
       - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
+      # The app's own machine (not one being replaced or a release machine),
+      # a started one first, so a drill that lands during a deploy reaches it.
       - name: Make sure production is running
         run: |
-          machine=$(flyctl machines list -a "$APP" --json | jq -r '.[0].id')
+          machine=$(flyctl machines list -a "$APP" --json |
+            jq -r '([.[] | select(.config.metadata.fly_process_group == "app")] + .) | sort_by(.state != "started") | .[0].id')
           flyctl machine start "$machine" -a "$APP" || true
           flyctl machine wait "$machine" -a "$APP" --state started --wait-timeout 60s
+          echo "MACHINE=$machine" >> "$GITHUB_ENV"
 
+      # Don't rely on ssh passing the exit code through: insist on the pass
+      # line. A drill that reports a failure fails at once; one that printed no
+      # result (the connection dropped, say mid-deploy) is tried once more.
       - name: Restore the latest backup and check it
         run: |
-          set -o pipefail
-          flyctl ssh console -a "$APP" -C "sh -c 'cd /rails && bin/rails litestream:drill 2>&1'" | tee drill.log
-          # Don't rely on ssh passing the exit code through: insist on the pass line.
-          grep -q "Backup drill passed." drill.log
+          for attempt in 1 2; do
+            flyctl ssh console -a "$APP" --machine "$MACHINE" -C "sh -c 'cd /rails && bin/rails litestream:drill 2>&1'" | tee drill.log || true
+            grep -q "Backup drill passed." drill.log && exit 0
+            grep -q "Backup drill FAILED." drill.log && exit 1
+            if [ "$attempt" = 1 ]; then echo "No result from the drill; trying again in 30 seconds."; sleep 30; fi
+          done
+          exit 1
 
       # The headline numbers on the run's page, so the weekly digest can quote
       # them without opening the log.

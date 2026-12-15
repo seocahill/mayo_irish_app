@@ -2,8 +2,8 @@
 # replica into a scratch file, checks it is a sound SQLite database, and compares
 # it with the live one: the key tables must be there and not far behind, and the
 # newest change in the backup must be recent. Read-only against the live
-# database; the scratch file is deleted afterwards. Run weekly by
-# .github/workflows/backup-drill.yml via `bin/rails litestream:drill`.
+# database; the scratch file is deleted afterwards. Run after each deploy and
+# twice a week by .github/workflows/backup-drill.yml via `bin/rails litestream:drill`.
 require "open3"
 
 class BackupDrill

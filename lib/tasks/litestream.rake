@@ -48,7 +48,7 @@ namespace :litestream do
     end
   end
 
-  # Weekly proof that the backup restores (#358): restores the latest replica
+  # Proof that the backup restores (#358, run after each deploy, #407): restores the latest replica
   # into a scratch file and compares it with the live database, read-only.
   # Exits non-zero (and reports to Sentry when it is on) if anything is wrong.
   desc "Restore the latest backup to a scratch file and check it against the live database"

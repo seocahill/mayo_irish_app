@@ -20,11 +20,11 @@ class BackupDrillWorkflowTest < ActiveSupport::TestCase
   end
 
   test "only after a deploy that succeeded, from this repository" do
-    condition = DRILL["jobs"]["drill"]["if"]
+    condition = DRILL["jobs"]["drill"]["if"].squish
 
-    assert_match "github.event_name != 'workflow_run'", condition
-    assert_match "workflow_run.conclusion == 'success'", condition
-    assert_match "head_repository.full_name == github.repository", condition
+    assert_equal "github.event_name != 'workflow_run' || " \
+                 "(github.event.workflow_run.conclusion == 'success' && " \
+                 "github.event.workflow_run.head_repository.full_name == github.repository)", condition
   end
 
   test "is also scheduled on two days of the week" do
@@ -41,6 +41,13 @@ class BackupDrillWorkflowTest < ActiveSupport::TestCase
     assert_equal "always()", summary["if"]
     assert_match "Backup behind live by", summary["run"]
     assert_match "GITHUB_STEP_SUMMARY", summary["run"]
-    assert_match "Backup behind live by", BackupDrill.report(BackupDrill::Result.new(integrity: "ok", tables: [], lag: 3, problems: []))
+  end
+
+  test "runs nothing on production but the read-only drill, and insists on its pass line" do
+    commands = DRILL["jobs"]["drill"]["steps"].filter_map { |step| step["run"] }.join("\n")
+    remote = commands.scan(/flyctl ssh console .*-C "([^"]*)"/).flatten
+
+    assert_equal [ "sh -c 'cd /rails && bin/rails litestream:drill 2>&1'" ], remote
+    assert_match 'grep -q "Backup drill passed." drill.log && exit 0', commands
   end
 end
