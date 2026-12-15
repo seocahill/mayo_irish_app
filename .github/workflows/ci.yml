@@ -1,5 +1,7 @@
 # Runs on every pull request and on main. `test` and `security` are required
 # status checks for main, so a PR can only (auto-)merge once both are green.
+# `accessibility` (#406) is not required yet; the builder still never merges
+# while any check is red or pending.
 name: CI
 
 on:
@@ -65,7 +67,7 @@ jobs:
           bundler-cache: true
 
       - name: Install axe-core and Playwright (pinned)
-        run: npm install --no-save --no-audit --no-fund --prefix tmp/axe axe-core@4.10.2 playwright@1.63.0
+        run: npm install --no-save --no-audit --no-fund --ignore-scripts --prefix tmp/axe axe-core@4.10.2 playwright@1.63.0
 
       - name: Start the app with the test fixtures
         run: |
@@ -77,8 +79,11 @@ jobs:
       - name: Learner pages
         run: node script/a11y_audit.js two@example.com password / /lessons /lessons/1 /lessons/1/quiz /review "/search?q=madra" /weeks /offline
 
+      # Each group runs even when an earlier one fails, so the log lists everything.
       - name: Editor pages
+        if: ${{ !cancelled() }}
         run: node script/a11y_audit.js admin@example.com password /lessons/1/edit
 
       - name: Signed-out pages
+        if: ${{ !cancelled() }}
         run: node script/a11y_audit.js - - /session/new /offline

@@ -12,8 +12,8 @@
 // Exits 1 when any rule fails whose impact is in A11Y_FAIL_ON (a comma list of
 // minor, moderate, serious, critical; every impact when unset). CI sets
 // serious,critical and lists the rest in the log. A page that doesn't load,
-// or that sends a signed-in user back to sign in, fails the run too, so a
-// broken sign-in can't pass by checking only the sign-in page.
+// or that redirects anywhere else (back to sign in, say), fails the run too, so
+// a broken sign-in can't pass by checking some other page.
 //
 // Needs Playwright (`require('playwright')`); PW_CHANNEL=chrome uses the
 // installed Google Chrome instead of Playwright's Chromium. First run: #378.
@@ -24,6 +24,11 @@ const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = process.env.BASE_URL || "http://localhost:3011";
 const IMPACTS = ["minor", "moderate", "serious", "critical"];
 const failOn = (process.env.A11Y_FAIL_ON || IMPACTS.join(",")).split(",").map((s) => s.trim()).filter(Boolean);
+const unknown = failOn.filter((impact) => !IMPACTS.includes(impact));
+if (unknown.length) {
+  console.error(`A11Y_FAIL_ON has unknown impact(s): ${unknown.join(", ")}. Use ${IMPACTS.join(", ")}.`);
+  process.exit(2);
+}
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const [email, password, ...pages] = process.argv.slice(2);
 if (!email || !password || pages.length === 0) {
@@ -38,7 +43,10 @@ const signedIn = email !== "-";
   const broken = [];
   let checked = 0;
   for (const scheme of ["light", "dark"]) {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme });
+    // bypassCSP lets the injected axe script run once the CSP is enforced (#367);
+    // no service worker, so every page comes from the app, not a cache.
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme,
+                                               bypassCSP: true, serviceWorkers: "block" });
     const page = await context.newPage();
     if (signedIn) {
       await page.goto(base + "/session/new");
@@ -53,7 +61,9 @@ const signedIn = email !== "-";
     for (const path of pages) {
       const response = await page.goto(base + path);
       const landed = new URL(page.url()).pathname;
-      if (!response || response.status() >= 400 || (signedIn && landed === "/session/new")) {
+      // A redirect anywhere else (sign-in, Today, an approval page) means the
+      // page asked for was never checked.
+      if (!response || response.status() >= 400 || landed !== new URL(base + path).pathname) {
         broken.push(`${scheme} ${path}: ${response ? response.status() : "no response"}, ended on ${landed}`);
         continue;
       }

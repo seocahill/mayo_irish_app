@@ -879,7 +879,7 @@ en:
       pronunciation_placeholder: "/pronunciation/"
       published: Published
       published_note: "(visible to learners)"
-      remove_column: Remove
+      remove_column: Delete
       review_title: Review
       reviewed_by: Reviewed by %{name} on %{date}
       rich_content: Rich content
