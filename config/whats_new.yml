@@ -403,3 +403,8 @@
   title: Every page has its own name
   body: 'Your browser tabs, history and your phone''s app switcher now say which page you''re on, like "Lesson 2: The Verb Tá" or "Daily review", instead of just the app''s name. Screen readers announce it when you move to a new page too.'
   path: /lessons
+- id: 74
+  date: 2026-12-15
+  title: No more questions you can't answer
+  body: 'The quiz and daily review no longer ask about words whose only English is a note, like "(see this lesson)" or "(man''s name)". Those words are still in the lesson''s word list, and they no longer count toward your "words known", so a lesson''s progress bar can reach the end.'
+  path: /review

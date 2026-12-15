@@ -83,7 +83,7 @@ class QuizzesController < ApplicationController
 
   def build_queue
     # Exercise cards are self-rated, so they belong to the daily review only.
-    question_ids = @lesson.quiz_questions.word_cards.pluck(:id)
+    question_ids = @lesson.quiz_questions.word_cards.still_answerable.pluck(:id)
     return [] if question_ids.empty?
 
     reviews = QuizReview.where(user: current_user, quiz_question_id: question_ids)

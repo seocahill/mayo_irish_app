@@ -40,6 +40,22 @@ class VocabularyItem < ApplicationRecord
   after_update_commit :refresh_noun_form_cards,
                       if: -> { saved_change_to_plural? || saved_change_to_genitive? || saved_change_to_gender? || saved_change_to_part_of_speech? || saved_change_to_irish? }
 
+  # English that is only an editor's note in brackets, like "(see this lesson)"
+  # or "(man's name)", has nothing a learner could recall, so no meaning card
+  # asks it and it isn't counted among the words to know. "there (see this
+  # lesson)" is a real gloss. The word, its English and any cards stay as they
+  # are; only what is asked and counted changes (QuizQuestion.still_answerable).
+  NOTE_ONLY_ENGLISH = /\A\s*\([^()]*\)\s*\z/
+  TRIMMED_ENGLISH = "TRIM(vocabulary_items.english, ' ' || char(9) || char(10) || char(13))".freeze
+  NOTE_ONLY_ENGLISH_SQL = <<~SQL.squish.freeze
+    #{TRIMMED_ENGLISH} LIKE '(%)'
+    AND instr(substr(#{TRIMMED_ENGLISH}, 2, length(#{TRIMMED_ENGLISH}) - 2), '(') = 0
+    AND instr(substr(#{TRIMMED_ENGLISH}, 2, length(#{TRIMMED_ENGLISH}) - 2), ')') = 0
+  SQL
+  scope :note_only_english, -> { where(NOTE_ONLY_ENGLISH_SQL) }
+  # The words a learner can come to know: what "words known" counts out of.
+  scope :recallable, -> { where.not(id: note_only_english.select(:id)) }
+
   scope :unclassified, -> { where(part_of_speech: nil) }
   scope :ordered, -> { order(:position) }
   # Said by a speaker: an uploaded recording or an approved one from Abairt.
@@ -54,6 +70,8 @@ class VocabularyItem < ApplicationRecord
   # Only a word an editor has marked as a noun is asked for its gender: every
   # word has one by default (masculine), so the gender alone says nothing.
   def gender_card? = part_of_speech == "noun" && GENDERS.key?(gender)
+
+  def note_only_english? = english.to_s.match?(NOTE_ONLY_ENGLISH)
 
   def gender_label
     GENDERS[gender] || ''

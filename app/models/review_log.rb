@@ -19,6 +19,7 @@ class ReviewLog < ApplicationRecord
     counts = joins(:quiz_question)
              .where(user: user, correct: false, answered_at: TRICKY_DAYS.days.ago..,
                     quiz_questions: { source_type: "VocabularyItem", direction: QuizQuestion::DIRECTIONS, lesson_id: visible })
+             .merge(QuizQuestion.still_answerable)
              .group("quiz_questions.source_id").having("COUNT(*) >= ?", TRICKY_MISSES)
              .order(Arel.sql("COUNT(*) DESC"), "quiz_questions.source_id").count
     ids = counts.keys - Array(except)

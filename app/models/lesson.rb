@@ -90,7 +90,7 @@ class Lesson < ApplicationRecord
   # Words known per lesson for a user (a word counts once all its questions are
   # known), computed in a couple of grouped queries rather than per lesson.
   def self.known_word_counts_for(user)
-    questions = QuizQuestion.meaning_cards
+    questions = QuizQuestion.meaning_cards.still_answerable
                             .group(:lesson_id, :source_id).count
     known = QuizReview.known
                       .joins(:quiz_question)
@@ -128,7 +128,7 @@ class Lesson < ApplicationRecord
   def known_word_ids(user)
     return Set.new unless user
 
-    questions_per_word = quiz_questions.meaning_cards.group(:source_id).count
+    questions_per_word = quiz_questions.meaning_cards.still_answerable.group(:source_id).count
     known_per_word = QuizReview.known
                                .joins(:quiz_question)
                                .where(quiz_questions: { lesson_id: id, source_type: "VocabularyItem", direction: QuizQuestion::DIRECTIONS })
@@ -141,11 +141,12 @@ class Lesson < ApplicationRecord
   # Quiz-based progress for a given user, counted in vocabulary words: a word
   # is "known" once both directions of its meaning are known (noun-form cards
   # don't count)
-  # (see known_word_ids). Total is the word count, so the bar is meaningful
+  # (see known_word_ids). Total is the word count (less words whose English is
+  # only a note, which are never asked), so the bar is meaningful
   # even before any questions have been generated. Pass known_ids when the
   # caller already has them, to skip the lookup.
   def progress_for(user, known_ids: nil)
-    total = vocabulary_items.count
+    total = vocabulary_items.recallable.count
     known = user && total.positive? ? (known_ids || known_word_ids(user)).size : 0
     LessonProgress.new(known: known, total: total)
   end
