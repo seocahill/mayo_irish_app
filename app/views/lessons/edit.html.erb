@@ -93,7 +93,7 @@
                 <th class="text-left px-3 py-2 font-medium w-[8%]"><%= t(".gender") %></th>
                 <th class="text-left px-3 py-2 font-medium w-[10%]"><%= t(".part_of_speech") %></th>
                 <th class="text-left px-3 py-2 font-medium"><%= t(".english") %></th>
-                <th class="px-3 py-2 w-8"></th>
+                <th class="px-3 py-2 w-8"><span class="sr-only"><%= t(".remove_column") %></span></th>
               </tr>
             </thead>
             <tbody data-vocab-editor-target="tbody">
@@ -116,7 +116,8 @@
     <%# Vocab notes %>
     <%= form_with model: @lesson, id: "vocabulary-notes", class: "scroll-mt-4 bg-surface rounded-sm border border-line overflow-hidden" do |f| %>
       <div class="px-6 py-4 border-b border-line">
-        <h3 class="font-semibold text-ink"><%= t(".vocabulary_notes") %></h3>
+        <%# The heading labels the editor, so screen readers name the field. %>
+        <h3 class="font-semibold text-ink"><%= f.label :vocabulary_notes_content, t(".vocabulary_notes") %></h3>
       </div>
       <div class="px-6 py-4">
         <%= f.rich_text_area :vocabulary_notes_content, data: { controller: "rich-text-editor" } %>

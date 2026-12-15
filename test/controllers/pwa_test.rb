@@ -31,6 +31,7 @@ class PwaTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "You're offline"
+    assert_select "main#main h1", 1, "the page's content sits in one main landmark"
   end
 
   test "the offline page carries no navigation or CSRF token, even when signed in" do
