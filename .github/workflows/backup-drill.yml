@@ -1,13 +1,22 @@
-# Proves the database backup restores, once a week (#358). On the production
-# machine it restores the latest Litestream replica into a scratch file, checks
-# its integrity and compares it with the live database (read-only), then deletes
+# Proves the database backup restores (#358). On the production machine it
+# restores the latest Litestream replica into a scratch file, checks its
+# integrity and compares it with the live database (read-only), then deletes
 # the copy. A red run means the backup is missing, broken or falling behind.
 # Run it by hand from the Actions tab at any time.
+#
+# It runs after every successful deploy of main, so most days, and on Sunday
+# and Wednesday mornings as a backstop for quiet weeks: GitHub can silently
+# drop scheduled runs when busy, and the first Sunday run never started (#407).
 
 name: Backup drill
 on:
   schedule:
     - cron: "47 5 * * 0" # Sundays 05:47 UTC, before the weekly architect run, clear of the hourly clip search at :17
+    - cron: "47 5 * * 3" # Wednesdays 05:47 UTC, the backstop
+  workflow_run:
+    workflows: [Fly Deploy]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 concurrency: backup-drill
@@ -21,6 +30,13 @@ permissions:
 
 jobs:
   drill:
+    # After a deploy, only one that succeeded. A Fly Deploy run that skipped
+    # because a newer commit was about to deploy also counts as succeeded and
+    # triggers a drill; that is harmless, since the drill only reads.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -28,15 +44,42 @@ jobs:
     steps:
       - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
+      # The app's own machine (not one being replaced or a release machine),
+      # a started one first, so a drill that lands during a deploy reaches it.
       - name: Make sure production is running
         run: |
-          machine=$(flyctl machines list -a "$APP" --json | jq -r '.[0].id')
+          machine=$(flyctl machines list -a "$APP" --json |
+            jq -r '([.[] | select(.config.metadata.fly_process_group == "app")] + .) | sort_by(.state != "started") | .[0].id')
           flyctl machine start "$machine" -a "$APP" || true
           flyctl machine wait "$machine" -a "$APP" --state started --wait-timeout 60s
+          echo "MACHINE=$machine" >> "$GITHUB_ENV"
 
+      # Don't rely on ssh passing the exit code through: insist on the pass
+      # line. A drill that reports a failure fails at once; one that printed no
+      # result (the connection dropped, say mid-deploy) is tried once more.
       - name: Restore the latest backup and check it
         run: |
-          set -o pipefail
-          flyctl ssh console -a "$APP" -C "sh -c 'cd /rails && bin/rails litestream:drill 2>&1'" | tee drill.log
-          # Don't rely on ssh passing the exit code through: insist on the pass line.
-          grep -q "Backup drill passed." drill.log
+          for attempt in 1 2; do
+            flyctl ssh console -a "$APP" --machine "$MACHINE" -C "sh -c 'cd /rails && bin/rails litestream:drill 2>&1'" | tee drill.log || true
+            grep -q "Backup drill passed." drill.log && exit 0
+            grep -q "Backup drill FAILED." drill.log && exit 1
+            if [ "$attempt" = 1 ]; then echo "No result from the drill; trying again in 30 seconds."; sleep 30; fi
+          done
+          exit 1
+
+      # The headline numbers on the run's page, so the weekly digest can quote
+      # them without opening the log.
+      - name: Summarise
+        if: always()
+        env:
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          {
+            echo "### Backup drill ($TRIGGER)"
+            if [ -f drill.log ]; then
+              lines=$(tr -d '\r' < drill.log | grep -E "^(Integrity check|Backup behind live by|PROBLEM|Backup drill)" || true)
+              if [ -n "$lines" ]; then echo "$lines" | sed 's/^/- /'; else echo "- No result lines in the log."; fi
+            else
+              echo "- The drill did not run."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
