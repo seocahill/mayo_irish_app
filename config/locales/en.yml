@@ -879,6 +879,7 @@ en:
       pronunciation_placeholder: "/pronunciation/"
       published: Published
       published_note: "(visible to learners)"
+      remove_column: Remove
       review_title: Review
       reviewed_by: Reviewed by %{name} on %{date}
       rich_content: Rich content
@@ -988,6 +989,7 @@ en:
       known_word: You know this word
       lesson_label: Lesson %{number} · %{type}
       lesson_number: Lesson %{number}
+      listen_column: Listen and say it
       listening_clips: Listening clips
       plural: Plural
       plural_short: pl.

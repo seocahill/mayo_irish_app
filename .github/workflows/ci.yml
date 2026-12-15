@@ -44,3 +44,41 @@ jobs:
 
       - name: Scan gems for known vulnerabilities
         run: bundle exec bundle-audit check --update
+
+  # axe-core over the main learner and editor pages, at phone size in light
+  # and dark, against the app running with the test fixtures (#406). Fails on
+  # serious or critical findings; moderate and minor ones are listed in the log.
+  # To run it locally, see script/a11y_audit.js.
+  accessibility:
+    runs-on: ubuntu-24.04 # Pinned: ruby/setup-ruby had no prebuilt Ruby 3.4.x on ubuntu-26.04 (latest) when this was set
+    timeout-minutes: 10
+    env:
+      RAILS_ENV: test
+      NODE_PATH: tmp/axe/node_modules
+      PW_CHANNEL: chrome # the runner's own Google Chrome, so no browser download
+      A11Y_FAIL_ON: serious,critical
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          bundler-cache: true
+
+      - name: Install axe-core and Playwright (pinned)
+        run: npm install --no-save --no-audit --no-fund --prefix tmp/axe axe-core@4.10.2 playwright@1.63.0
+
+      - name: Start the app with the test fixtures
+        run: |
+          bin/rails db:test:prepare tailwindcss:build db:fixtures:load
+          bin/rails server -p 3011 -d
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3011/up && exit 0; sleep 1; done
+          echo "The app did not start"; tail -50 log/test.log; exit 1
+
+      - name: Learner pages
+        run: node script/a11y_audit.js two@example.com password / /lessons /lessons/1 /lessons/1/quiz /review "/search?q=madra" /weeks /offline
+
+      - name: Editor pages
+        run: node script/a11y_audit.js admin@example.com password /lessons/1/edit
+
+      - name: Signed-out pages
+        run: node script/a11y_audit.js - - /session/new /offline
