@@ -1,6 +1,15 @@
 require "test_helper"
 
 class ApplicationHelperTest < ActionView::TestCase
+  test "page_title is the app's name when a page sets no title" do
+    assert_equal "Gaeilge Mhaigh Eo", page_title
+  end
+
+  test "page_title puts the page's own title before the app's name" do
+    content_for :title, "Usage"
+    assert_equal "Usage · Gaeilge Mhaigh Eo", page_title
+  end
+
   test "irish_tag marks text as Irish and keeps other attributes" do
     html = irish_tag("bord", class: "font-semibold")
 
