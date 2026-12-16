@@ -2,7 +2,7 @@
 <% prompt_lang = @question.prompt_lang %>
 <div class="max-w-xl mx-auto flex flex-col gap-6">
   <div class="flex items-center justify-between gap-3">
-    <%= link_to lesson_path(@lesson), class: "min-w-0 text-sm text-muted hover:text-ink transition-colors inline-flex items-center gap-1" do %>
+    <%= link_to lesson_path(@lesson), class: "tap-link min-w-0 text-sm text-muted hover:text-ink transition-colors" do %>
       <span class="shrink-0">←</span>
       <span class="truncate"><%= @lesson.display_title %></span>
     <% end %>
@@ -32,6 +32,6 @@
 
   <div class="text-center">
     <%= button_to t(".quit"), reset_lesson_quiz_path(@lesson), method: :delete,
-          class: "text-sm text-muted hover:text-ink bg-transparent border-0 cursor-pointer" %>
+          class: "tap-link justify-center min-w-11 px-3 text-sm text-muted hover:text-ink bg-transparent border-0 cursor-pointer" %>
   </div>
 </div>

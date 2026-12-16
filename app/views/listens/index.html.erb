@@ -48,7 +48,7 @@
               </span>
             </div>
             <audio controls data-saved-speed preload="none" src="<%= clip.audio_url %>" class="h-8 w-full max-w-xs"></audio>
-            <%= link_to t(".try_again"), listening_clip_path(clip), class: "text-muted underline underline-offset-2 hover:text-ink self-start" %>
+            <%= link_to t(".try_again"), listening_clip_path(clip), class: "tap-link text-muted underline underline-offset-2 hover:text-ink self-start" %>
           </li>
         <% end %>
       </ul>

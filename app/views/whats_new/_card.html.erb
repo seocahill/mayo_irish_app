@@ -8,7 +8,7 @@
           <p class="font-semibold leading-snug"><%= entry.title %></p>
           <p class="text-muted leading-snug"><%= entry.body %></p>
           <% if entry.path %>
-            <%= link_to t(".try_it"), entry.path, class: "text-sm underline underline-offset-2 self-start py-1" %>
+            <%= link_to t(".try_it"), entry.path, class: "tap-link text-sm underline underline-offset-2 self-start" %>
           <% end %>
         </li>
       <% end %>
