@@ -1239,7 +1239,12 @@ en:
   page_title_html: "%{page} · %{app}"
   page_titles:
     conversation: 'Conversation: Lesson %{number}'
+    edit_lesson: 'Edit: %{title}'
+    exercise: "%{lesson} · Exercise %{number}"
     guide: How this course works
+    learner: 'Learner: %{email}'
+    lesson_clips: 'Listening clips: Lesson %{number}'
+    lesson_recordings: 'Abairt recordings: Lesson %{number}'
     lessons: Lessons
     practice: 'Practice: Lesson %{number}'
     quiz: 'Quiz: Lesson %{number}'

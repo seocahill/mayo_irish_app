@@ -1,3 +1,4 @@
+<% content_for :title, t("page_titles.learner", email: @learner.email_address) %>
 <div class="max-w-2xl mx-auto flex flex-col gap-8">
   <header>
     <%= link_to t(".back"), learners_path, class: "text-sm text-muted underline underline-offset-2 hover:text-ink" %>

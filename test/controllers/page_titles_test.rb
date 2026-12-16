@@ -94,12 +94,49 @@ class PageTitlesTest < ActionDispatch::IntegrationTest
     assert_equal "You're offline · Gaeilge Mhaigh Eo", title
   end
 
-  # Admin pages aren't titled yet; when they are, point this at another untitled page or drop it.
-  test "a page that sets no title keeps the app's name" do
-    sign_in_as(users(:admin))
-    get usage_path
-    assert_response :success
+  test "no two admin pages share a title" do
+    admin = users(:admin)
+    substitution = DialectSubstitution.create!(other_form: "deacair", mayo_form: "doiligh")
+    sign_in_as(admin)
+    paths = [ course_tools_path, where_taught_path, hard_words_path, hard_phrases_path, hard_exercises_path,
+              hard_genders_path, hard_noun_forms_path, hard_clips_path, hard_recordings_path, repeated_words_path,
+              learner_questions_path, course_proposals_path, usage_path, learners_path, learner_path(users(:two)),
+              vocabulary_gaps_path, flagged_replies_path, dialect_substitutions_path, new_dialect_substitution_path,
+              edit_dialect_substitution_path(substitution), new_lesson_path, edit_lesson_path(@lesson),
+              lesson_versions_path(@lesson), lesson_listening_clips_path(@lesson),
+              lesson_recording_suggestions_path(@lesson) ]
 
-    assert_equal "Gaeilge Mhaigh Eo", title
+    titles = paths.to_h do |path|
+      get path
+      assert_response :success, path
+      [ path, title ]
+    end
+
+    assert_empty titles.values.tally.select { |_, count| count > 1 }, titles.inspect
+    assert titles.values.all? { |t| t.end_with?(" · Gaeilge Mhaigh Eo") && t != "Gaeilge Mhaigh Eo" }, titles.inspect
+  end
+
+  test "an admin page about one record names it" do
+    sign_in_as(users(:admin))
+
+    get edit_lesson_path(@lesson)
+    assert_equal "Edit: #{@lesson.display_title} · Gaeilge Mhaigh Eo", title
+
+    get learner_path(users(:two))
+    assert_equal "Learner: two@example.com · Gaeilge Mhaigh Eo", title
+
+    get lesson_listening_clips_path(@lesson)
+    assert_equal "Listening clips: Lesson #{@lesson.number} · Gaeilge Mhaigh Eo", title
+  end
+
+  test "an exercise compared without Turbo is a small page with its own title" do
+    exercise = exercises(:one)
+    exercise.update!(answer: "Tá an ghrian ag scoilteadh na gcloch")
+    sign_in_as(@user)
+
+    post exercise_attempt_path(exercise), params: { attempt: "tá an ghrian" }
+
+    assert_response :success
+    assert_equal "#{exercise.lesson.display_title} · Exercise 1 · Gaeilge Mhaigh Eo", title
   end
 end
