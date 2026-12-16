@@ -28,7 +28,7 @@
               <% end %>
               <%= render "audio", question: question unless question.noun_form? %>
               <% if question.lesson.published? || current_user&.admin? %>
-                <%= link_to t(".in_lesson", lesson: question.lesson.display_title), lesson_path(question.lesson), class: "text-sm underline text-muted" %>
+                <%= link_to t(".in_lesson", lesson: question.lesson.display_title), lesson_path(question.lesson), class: "tap-link self-start text-sm underline text-muted" %>
               <% end %>
             </li>
           <% end %>

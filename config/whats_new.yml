@@ -413,3 +413,8 @@
   title: Screen readers read lesson notes in the right language
   body: 'If you use a screen reader, the Irish in a lesson''s notes and grammar is now read as Irish even when it''s a word ending like "-áil" or a long example, and English labels such as "Note:" or "lenition" are read as English.'
   path: /lessons
+- id: 76
+  date: 2026-12-16
+  title: Easier to tap on a phone
+  body: Quit, Start again, the back links, the next and previous lesson links and the links at the foot of each page now have a bigger tap area, so they're easier to hit with a thumb. They look the same.
+  path: /

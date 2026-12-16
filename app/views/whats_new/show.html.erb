@@ -18,7 +18,7 @@
           <p class="font-semibold leading-snug"><%= entry.title %></p>
           <p class="text-muted leading-snug"><%= entry.body %></p>
           <% if entry.path %>
-            <%= link_to t(".try_it"), entry.path, class: "text-sm underline underline-offset-2 self-start py-1" %>
+            <%= link_to t(".try_it"), entry.path, class: "tap-link text-sm underline underline-offset-2 self-start" %>
           <% end %>
         </li>
       <% end %>
@@ -27,5 +27,5 @@
     <p class="bg-surface border border-line rounded-sm px-4 py-5 text-muted"><%= t(".nothing_yet") %></p>
   <% end %>
 
-  <%= link_to t(".back"), root_path, class: "text-sm text-muted underline underline-offset-2 hover:text-ink self-start" %>
+  <%= link_to t(".back"), root_path, class: "tap-link text-sm text-muted underline underline-offset-2 hover:text-ink self-start" %>
 </div>
