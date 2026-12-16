@@ -32,7 +32,36 @@ class SpeakableIrishTest < ActiveSupport::TestCase
     assert_equal [ "feicim" ], spoken(html)
   end
 
+  test "fragments and Irish too long to read aloud are still marked as Irish, with nothing to read" do
+    long = ([ "Tá Cáit thuas" ] * 30).join(" agus ")
+    html = mark("<p><em>-áil</em>, <em>an t-</em>, <strong>#{long}</strong>, <strong>Tá</strong></p>")
+
+    assert_equal [ "-áil", "an t-", long, "Tá" ], marked(html)
+    assert_equal [ "Tá" ], spoken(html)
+  end
+
+  test "English labels and grammar terms in bold or italics aren't marked as Irish" do
+    html = mark("<p><strong>Note:</strong> <em>lenition</em>, <em>eclipsis</em>, <strong>e.g.</strong> " \
+                "<strong>Remember</strong> <em>genitive plural</em> <strong>Note: Tá</strong></p>")
+
+    assert_equal [ "Note: Tá" ], marked(html)
+  end
+
+  test "phonetics are never marked as Irish" do
+    html = mark("<p><em>ə çe:xd</em></p><table><tbody><tr><td>/hu:sə/</td></tr></tbody></table>")
+
+    assert_empty marked(html)
+  end
+
+  test "a cell holding marked Irish isn't marked again" do
+    html = mark("<table><tbody><tr><td><em>-áil</em> suas</td></tr></tbody></table>")
+
+    assert_equal [ "-áil" ], marked(html)
+  end
+
   private
+
+  def marked(html) = Nokogiri::HTML5.fragment(html).css("[lang=ga]").map(&:text)
 
   def mark(html) = SpeakableIrish.new(html, language: @language).to_html
 

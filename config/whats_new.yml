@@ -408,3 +408,8 @@
   title: No more questions you can't answer
   body: 'The quiz and daily review no longer ask about words whose only English is a note, like "(see this lesson)" or "(man''s name)". Those words are still in the lesson''s word list, and they no longer count toward your "words known", so a lesson''s progress bar can reach the end.'
   path: /review
+- id: 75
+  date: 2026-12-16
+  title: Screen readers read lesson notes in the right language
+  body: 'If you use a screen reader, the Irish in a lesson''s notes and grammar is now read as Irish even when it''s a word ending like "-áil" or a long example, and English labels such as "Note:" or "lenition" are read as English.'
+  path: /lessons
