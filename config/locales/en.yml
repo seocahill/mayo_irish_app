@@ -1240,9 +1240,9 @@ en:
   page_titles:
     conversation: 'Conversation: Lesson %{number}'
     edit_lesson: 'Edit: %{title}'
-    exercise: "%{lesson} · Exercise %{number}"
+    exercise: "%{lesson} · %{exercise}"
     guide: How this course works
-    learner: 'Learner: %{email}'
+    learner: Learner %{id}
     lesson_clips: 'Listening clips: Lesson %{number}'
     lesson_recordings: 'Abairt recordings: Lesson %{number}'
     lessons: Lessons

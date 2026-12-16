@@ -1,7 +1,8 @@
 require "test_helper"
 
-# Each learner page names itself in the browser title, before the app's name,
-# so tabs, history, the app switcher and screen readers say where you are (#404).
+# Each page names itself in the browser title, before the app's name, so tabs,
+# history, the app switcher and screen readers say where you are: learner
+# pages since #404, admin pages since #412. Turbo-frame responses don't need one.
 class PageTitlesTest < ActionDispatch::IntegrationTest
   setup do
     @user = users(:two)
@@ -122,8 +123,10 @@ class PageTitlesTest < ActionDispatch::IntegrationTest
     get edit_lesson_path(@lesson)
     assert_equal "Edit: #{@lesson.display_title} · Gaeilge Mhaigh Eo", title
 
-    get learner_path(users(:two))
-    assert_equal "Learner: two@example.com · Gaeilge Mhaigh Eo", title
+    # The learner's email stays on the page, out of browser history.
+    learner = users(:two)
+    get learner_path(learner)
+    assert_equal "Learner #{learner.id} · Gaeilge Mhaigh Eo", title
 
     get lesson_listening_clips_path(@lesson)
     assert_equal "Listening clips: Lesson #{@lesson.number} · Gaeilge Mhaigh Eo", title
