@@ -5,7 +5,8 @@
 # phonetics. Each piece of Irish gets lang="ga". The pieces the voice can read
 # also get, in data-speak, the words to read: without phonetics, section
 # references or an English gloss after a dash. Fragments such as "-áil" are
-# still Irish, so they get lang="ga" but nothing to read.
+# still Irish, so they get lang="ga" but nothing to read. Single letters, such
+# as the "n" in a note on eclipsis, aren't marked.
 class SpeakableIrish
   # Letters only found in the course's phonetic transcriptions.
   PHONETIC = /[əɴɣçʃːʲɑɪɛɔʊŋɾʒθðɟɲʎ]/
@@ -14,7 +15,7 @@ class SpeakableIrish
   # made only of these is never Irish, even when the course's word lists can't
   # tell. Compared as written (fadas kept), so none of them is an Irish word.
   ENGLISH_LABELS = %w[
-    note notes nb remember compare see also example examples e.g i.e cf etc
+    note notes nb remember compare see also example examples eg ie cf etc
     and or the of with without before after
     lenition lenited eclipsis eclipsed prefix prefixed suffix
     singular plural genitive dative vocative nominative case
@@ -40,8 +41,10 @@ class SpeakableIrish
 
   private
 
+  # Skips text inside or around Irish already marked to be read, so each piece
+  # is read once. Any other lang in the rich text (lang="en", say) doesn't count.
   def mark(node)
-    return if node.at_css("[lang]") || node.ancestors("[lang]").any?
+    return if node.at_css("[data-speak]") || node.ancestors("[data-speak]").any?
 
     text = words_to_read(node.text)
     return unless irish_looking?(text) && yield(text)
@@ -57,20 +60,20 @@ class SpeakableIrish
       .squish
   end
 
-  # Has a letter, isn't phonetics, and isn't only English labels.
+  # More than a single letter, not phonetics, and not only English labels.
   def irish_looking?(text)
-    text.match?(/\p{L}/) && !text.match?(PHONETIC) && !english_label?(text)
+    text.scan(/\p{L}/).size >= 2 && !text.match?(PHONETIC) && !english_label?(text)
   end
 
+  # "N.B." and "e.g." count as "nb" and "eg".
   def english_label?(text)
-    words = text.downcase.scan(/\p{L}+(?:\.\p{L}+)*/)
+    words = text.downcase.scan(/\p{L}+(?:\.\p{L}+)*/).map { |word| word.delete(".") }
     words.any? && words.all? { |word| ENGLISH_LABELS.include?(word) }
   end
 
-  # Something the voice can say: not a fragment such as "-áil" or "an t-",
-  # a single letter, or longer than the voice reads.
+  # Something the voice can say: not a fragment such as "-áil" or "an t-", or
+  # longer than the voice reads.
   def readable?(text)
-    text.scan(/\p{L}/).size >= 2 && text.length <= Pronunciation::MAX_CHARACTERS &&
-      !text.start_with?("-") && !text.end_with?("-")
+    text.length <= Pronunciation::MAX_CHARACTERS && !text.start_with?("-") && !text.end_with?("-")
   end
 end

@@ -30,6 +30,7 @@ class SpeakableIrishTest < ActiveSupport::TestCase
     html = mark("<p><strong>feicim (§589)</strong>, <em>-áil</em>, <em>an t-</em>, <em>c</em>, <em>ə çe:xd</em></p>")
 
     assert_equal [ "feicim" ], spoken(html)
+    assert_equal [ "feicim (§589)", "-áil", "an t-" ], marked(html) # not the single letter or the phonetics
   end
 
   test "fragments and Irish too long to read aloud are still marked as Irish, with nothing to read" do
@@ -42,9 +43,9 @@ class SpeakableIrishTest < ActiveSupport::TestCase
 
   test "English labels and grammar terms in bold or italics aren't marked as Irish" do
     html = mark("<p><strong>Note:</strong> <em>lenition</em>, <em>eclipsis</em>, <strong>e.g.</strong> " \
-                "<strong>Remember</strong> <em>genitive plural</em> <strong>Note: Tá</strong></p>")
+                "<strong>N.B.</strong> <strong>Remember</strong> <em>genitive plural</em> <strong>Suas</strong></p>")
 
-    assert_equal [ "Note: Tá" ], marked(html)
+    assert_equal [ "Suas" ], marked(html)
   end
 
   test "phonetics are never marked as Irish" do
@@ -53,10 +54,18 @@ class SpeakableIrishTest < ActiveSupport::TestCase
     assert_empty marked(html)
   end
 
-  test "a cell holding marked Irish isn't marked again" do
-    html = mark("<table><tbody><tr><td><em>-áil</em> suas</td></tr></tbody></table>")
+  test "Irish to read inside Irish that can't be read still gets read" do
+    html = mark("<p><strong>-áil <em>maith</em></strong></p>")
 
-    assert_equal [ "-áil" ], marked(html)
+    assert_equal [ "-áil maith", "maith" ], marked(html)
+    assert_equal [ "maith" ], spoken(html)
+  end
+
+  test "Irish inside text the rich text already marks as English is still marked" do
+    html = mark(%(<div lang="en"><p><strong>Tá Cáit thuas</strong> <span lang="en">x</span></p></div>))
+
+    assert_equal [ "Tá Cáit thuas" ], spoken(html)
+    assert_includes html, %(<strong lang="ga" data-speak="Tá Cáit thuas">)
   end
 
   private
