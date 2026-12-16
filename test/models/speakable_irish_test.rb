@@ -30,9 +30,47 @@ class SpeakableIrishTest < ActiveSupport::TestCase
     html = mark("<p><strong>feicim (§589)</strong>, <em>-áil</em>, <em>an t-</em>, <em>c</em>, <em>ə çe:xd</em></p>")
 
     assert_equal [ "feicim" ], spoken(html)
+    assert_equal [ "feicim (§589)", "-áil", "an t-" ], marked(html) # not the single letter or the phonetics
+  end
+
+  test "fragments and Irish too long to read aloud are still marked as Irish, with nothing to read" do
+    long = ([ "Tá Cáit thuas" ] * 30).join(" agus ")
+    html = mark("<p><em>-áil</em>, <em>an t-</em>, <strong>#{long}</strong>, <strong>Tá</strong></p>")
+
+    assert_equal [ "-áil", "an t-", long, "Tá" ], marked(html)
+    assert_equal [ "Tá" ], spoken(html)
+  end
+
+  test "English labels and grammar terms in bold or italics aren't marked as Irish" do
+    html = mark("<p><strong>Note:</strong> <em>lenition</em>, <em>eclipsis</em>, <strong>e.g.</strong> " \
+                "<strong>N.B.</strong> <strong>Remember</strong> <em>genitive plural</em> <strong>Suas</strong></p>")
+
+    assert_equal [ "Suas" ], marked(html)
+  end
+
+  test "phonetics are never marked as Irish" do
+    html = mark("<p><em>ə çe:xd</em></p><table><tbody><tr><td>/hu:sə/</td></tr></tbody></table>")
+
+    assert_empty marked(html)
+  end
+
+  test "Irish to read inside Irish that can't be read still gets read" do
+    html = mark("<p><strong>-áil <em>maith</em></strong></p>")
+
+    assert_equal [ "-áil maith", "maith" ], marked(html)
+    assert_equal [ "maith" ], spoken(html)
+  end
+
+  test "Irish inside text the rich text already marks as English is still marked" do
+    html = mark(%(<div lang="en"><p><strong>Tá Cáit thuas</strong> <span lang="en">x</span></p></div>))
+
+    assert_equal [ "Tá Cáit thuas" ], spoken(html)
+    assert_includes html, %(<strong lang="ga" data-speak="Tá Cáit thuas">)
   end
 
   private
+
+  def marked(html) = Nokogiri::HTML5.fragment(html).css("[lang=ga]").map(&:text)
 
   def mark(html) = SpeakableIrish.new(html, language: @language).to_html
 
