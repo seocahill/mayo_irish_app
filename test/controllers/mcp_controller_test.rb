@@ -169,6 +169,8 @@ class McpControllerTest < ActionDispatch::IntegrationTest
       name: "what_learners_cant_follow", arguments: { kind: "words" }
     }).to_json
     assert_includes @response.body, "Invalid arguments"
+  end
+
   test "recordings_to_review works through the endpoint" do
     post mcp_path, headers: auth_headers, params: rpc("tools/call", {
       name: "recordings_to_review", arguments: { lesson: 1, waiting_only: true }
