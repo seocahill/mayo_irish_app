@@ -128,6 +128,7 @@ read-only; no tool deletes anything.
 | `exercise_words` | a lesson's exercises with the course words in each prompt and any Mayo forms pair (read-only; answers are written by designers) |
 | `repeated_words` | the words taught more than once, with each place, repeated meanings and where the word lists disagree (read-only) |
 | `what_learners_miss` | the words, phrases, genders, plurals, genitives and exercises learners get wrong most often in review, with figures, each phrase's grammar rule, each noun's gender or form and each exercise's prompt and answer (read-only, counts only) |
+| `what_learners_cant_follow` | the Mayo speakers' phrases (listening clips) learners couldn't make out and the whole conversations they couldn't follow yet, with figures, each phrase's speaker, recording and word, and each conversation's first lesson and question count (read-only, counts only) |
 | `mayo_forms` | Mayo forms pairs and where the other form still appears |
 | `search_corpus` | search lessons, Abairt, monograph reports |
 
