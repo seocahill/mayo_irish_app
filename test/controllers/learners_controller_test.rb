@@ -43,6 +43,7 @@ class LearnersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 3, figures.size
     figures.each { |figure| assert_equal %w[dt dd], figure.element_children.map(&:name) }
     assert_select "dl > div > dt", "Words known"
+    assert_select "dl > div > dd.stat-figure", 3
   end
 
   test "learners can't see the page or approve anyone" do

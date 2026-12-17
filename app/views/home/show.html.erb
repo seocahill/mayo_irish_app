@@ -54,25 +54,25 @@
     <h2 id="progress-heading" class="font-mono text-xs uppercase tracking-wider text-muted"><%= t(".so_far") %></h2>
     <div class="flex flex-wrap gap-x-8 gap-y-2">
       <p class="text-muted">
-        <span class="font-display text-3xl text-ink"><%= @daily_path.known_words %></span>
+        <span class="stat-figure text-3xl text-ink"><%= @daily_path.known_words %></span>
         <%= t(".words_known", count: @daily_path.known_words) %>
       </p>
       <% if @answers_this_week.positive? %>
         <p class="text-muted">
-          <span class="font-display text-3xl text-ink"><%= @answers_this_week %></span>
+          <span class="stat-figure text-3xl text-ink"><%= @answers_this_week %></span>
           <%= t(".answers_this_week", count: @answers_this_week) %>
           <span class="text-sm">· <%= t(".right_this_week", right: @correct_this_week) %></span>
         </p>
       <% end %>
       <p class="text-muted">
-        <span class="font-display text-3xl text-ink"><%= @spoken_time.minutes %></span>
+        <span class="stat-figure text-3xl text-ink"><%= @spoken_time.minutes %></span>
         <%= t(".minutes_spoken", count: @spoken_time.minutes) %>
         <% if @spoken_time.minutes.positive? %>
           <span class="text-sm">· <%= t(".this_week", count: @spoken_time.minutes_this_week) %></span>
         <% end %>
       </p>
       <p class="text-muted">
-        <span class="font-display text-3xl text-ink"><%= @listening_minutes %></span>
+        <span class="stat-figure text-3xl text-ink"><%= @listening_minutes %></span>
         <%= t(".minutes_listened", count: @listening_minutes) %>
         <% if @listening_minutes_this_week.positive? %>
           <span class="text-sm">· <%= t(".this_week", count: @listening_minutes_this_week) %></span>

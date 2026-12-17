@@ -418,3 +418,8 @@
   title: Easier to tap on a phone
   body: Quit, Start again, the back links, the next and previous lesson links and the links at the foot of each page now have a bigger tap area, so they're easier to hit with a thumb. They look the same.
   path: /
+- id: 77
+  date: 2026-12-17
+  title: Clearer numbers on Today
+  body: The big numbers on Today and on Your weeks are now in the app's plain typeface, so a zero looks like a zero rather than a letter O, and the digits line up from week to week.
+  path: /
