@@ -46,6 +46,18 @@ class Mcp::RecordingsToReviewTest < ActiveSupport::TestCase
     assert_equal [ "Speaker C", false, [] ], dog.values_at("in_use", "searched", "suggestions")
   end
 
+  test "a word with an uploaded recording is left out" do
+    @house.audio.attach(io: StringIO.new("RIFF"), filename: "teach.wav", content_type: "audio/wav")
+
+    assert_not_includes data["words"].map { |w| w["id"] }, @house.id
+  end
+
+  test "checked_waiting counts each word once" do
+    2.times { |n| suggest(@dog, 10 + n, check_passed: true) }
+
+    assert_equal [ 1, 1 ], data.values_at("words_waiting", "checked_waiting")
+  end
+
   test "waiting_only keeps just the words with a suggestion waiting" do
     suggest(@house, 4)
 
