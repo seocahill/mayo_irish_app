@@ -37,6 +37,7 @@ class WeeksControllerTest < ActionDispatch::IntegrationTest
       assert_select "ol > li:first-child", text: /minutes spoken\s+0\b/
       assert_select "ol > li:first-child p", text: "1 new word practised"
       assert_select "ol > li:nth-child(2) p", text: /new words? practised/, count: 0
+      assert_select "ol > li:first-child dd.stat-figure", 3
     end
   end
 

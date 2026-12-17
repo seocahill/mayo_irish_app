@@ -19,16 +19,16 @@
           <dl class="grid grid-cols-3 gap-2">
             <div class="flex flex-col">
               <dt class="text-xs text-muted leading-tight order-2"><%= t(".answers", count: week.answers) %></dt>
-              <dd class="font-display text-2xl text-ink order-1"><%= week.answers %></dd>
+              <dd class="stat-figure text-2xl text-ink order-1"><%= week.answers %></dd>
               <% if week.answers.positive? %><dd class="text-xs text-muted order-3"><%= t(".right", count: week.correct) %></dd><% end %>
             </div>
             <div class="flex flex-col">
               <dt class="text-xs text-muted leading-tight order-2"><%= t(".minutes_listened", count: week.minutes_listened) %></dt>
-              <dd class="font-display text-2xl text-ink order-1"><%= week.minutes_listened %></dd>
+              <dd class="stat-figure text-2xl text-ink order-1"><%= week.minutes_listened %></dd>
             </div>
             <div class="flex flex-col">
               <dt class="text-xs text-muted leading-tight order-2"><%= t(".minutes_spoken", count: week.minutes_spoken) %></dt>
-              <dd class="font-display text-2xl text-ink order-1"><%= week.minutes_spoken %></dd>
+              <dd class="stat-figure text-2xl text-ink order-1"><%= week.minutes_spoken %></dd>
             </div>
           </dl>
           <% if week.new_words.positive? %>

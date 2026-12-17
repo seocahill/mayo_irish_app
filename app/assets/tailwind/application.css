@@ -170,6 +170,13 @@
     @apply inline-flex items-center gap-1 min-h-11;
   }
 
+  /* A big progress number. Young Serif's zero is round and reads as a capital O
+     ("O words known"), so numbers are set in Figtree with tabular figures,
+     which also keeps the digits lined up week to week (#421). */
+  .stat-figure {
+    @apply font-sans font-semibold tabular-nums tracking-tight;
+  }
+
   .btn-solid {
     @apply inline-flex items-center justify-center gap-2 bg-ink text-surface font-semibold
            rounded-sm px-5 py-3 text-sm cursor-pointer hover:opacity-90 transition-opacity;

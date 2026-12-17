@@ -53,6 +53,16 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "Today's progress numbers are set as figures, not in the display serif" do
+    user = users(:two)
+    user.review_logs.create!(prompt: "p", correct: true, box_before: 1, box_after: 2, answered_at: Time.current)
+    sign_in_as(user)
+    get root_path
+
+    assert_select "#progress-heading ~ div span.stat-figure", 4
+    assert_select "#progress-heading ~ div span.font-display", 0
+  end
+
   test "Today shows review answers given this week, and hides the count when there are none" do
     user = users(:two)
     user.review_logs.delete_all
