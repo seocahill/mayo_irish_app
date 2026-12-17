@@ -9,6 +9,7 @@ class HardClips
     def not_yet_percent = (not_yet * 100.0 / answers).round
   end
 
+  # limit: nil lists every row (the MCP tool filters by lesson first).
   def initialize(limit: LIMIT)
     @limit = limit
   end
@@ -27,7 +28,7 @@ class HardClips
     clips = ListeningClip.listed.where(id: stats.map(&:first)).includes(vocabulary_item: :lesson).index_by(&:id)
     stats.filter_map { |id, answers, not_yet| clips[id] && Row.new(clip: clips[id], answers:, not_yet:) }
          .sort_by { |row| [ -row.not_yet.fdiv(row.answers), -row.not_yet, row.clip.word_count, row.clip.id ] }
-         .first(@limit)
+         .then { |all| @limit ? all.first(@limit) : all }
   end
 
   def listens

@@ -10,6 +10,7 @@ class HardRecordings
     def not_yet_percent = (not_yet * 100.0 / answers).round
   end
 
+  # limit: nil lists every row (the MCP tool filters by lesson first).
   def initialize(limit: LIMIT)
     @limit = limit
   end
@@ -32,7 +33,7 @@ class HardRecordings
       lesson, title = leads[id]
       lesson && Row.new(recording_id: id, title:, lesson:, questions: questions.fetch(id, 0), answers:, not_yet:)
     end.sort_by { |row| [ -row.not_yet.fdiv(row.answers), -row.not_yet, row.lesson.position.to_i, row.recording_id ] }
-       .first(@limit)
+       .then { |all| @limit ? all.first(@limit) : all }
   end
 
   def answers
