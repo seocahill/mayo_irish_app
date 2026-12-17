@@ -69,7 +69,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = JSON.parse(@response.body)
     names = body.dig("result", "tools").map { |t| t["name"] }
-    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_record exercise_words fill_queue get_proposal get_record learner_questions list_ideas list_records mayo_forms repeated_words review_queue search_course update_record what_changed what_learners_miss where_is_taught], names.sort
+    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_record exercise_words fill_queue get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words review_queue search_course update_record what_changed what_learners_miss where_is_taught], names.sort
   end
 
   test "capture_idea saves an idea through the endpoint" do
@@ -156,6 +156,19 @@ class McpControllerTest < ActionDispatch::IntegrationTest
       name: "what_learners_miss", arguments: { kind: "everything" }
     }).to_json
     assert_includes @response.body, "Invalid arguments"
+  end
+
+  test "recordings_to_review works through the endpoint" do
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "recordings_to_review", arguments: { lesson: 1, waiting_only: true }
+    }).to_json
+    assert_response :success
+    assert_includes @response.body, "checked_waiting"
+
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "recordings_to_review", arguments: {}
+    }).to_json
+    assert_includes @response.body, "Missing required arguments: lesson"
   end
 
   test "fill_queue works through the endpoint" do

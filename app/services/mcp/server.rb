@@ -23,7 +23,8 @@ module Mcp
       Tools::FillQueue,
       Tools::ExerciseWords,
       Tools::RepeatedWords,
-      Tools::WhatLearnersMiss
+      Tools::WhatLearnersMiss,
+      Tools::RecordingsToReview
     ].freeze
 
     def self.build(user)
