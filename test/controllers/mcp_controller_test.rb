@@ -69,7 +69,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = JSON.parse(@response.body)
     names = body.dig("result", "tools").map { |t| t["name"] }
-    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_record exercise_words fill_queue get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words review_queue search_course update_record what_changed what_learners_miss where_is_taught], names.sort
+    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_record exercise_words fill_queue get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words review_queue search_course update_record what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
   end
 
   test "capture_idea saves an idea through the endpoint" do
@@ -158,6 +158,17 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.body, "Invalid arguments"
   end
 
+  test "what_learners_cant_follow works through the endpoint" do
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "what_learners_cant_follow", arguments: { kind: "recordings" }
+    }).to_json
+    assert_response :success
+    assert_includes @response.body, "recordings_more"
+
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "what_learners_cant_follow", arguments: { kind: "words" }
+    }).to_json
+    assert_includes @response.body, "Invalid arguments"
   test "recordings_to_review works through the endpoint" do
     post mcp_path, headers: auth_headers, params: rpc("tools/call", {
       name: "recordings_to_review", arguments: { lesson: 1, waiting_only: true }

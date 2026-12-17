@@ -24,6 +24,7 @@ module Mcp
       Tools::ExerciseWords,
       Tools::RepeatedWords,
       Tools::WhatLearnersMiss,
+      Tools::WhatLearnersCantFollow,
       Tools::RecordingsToReview
     ].freeze
 
