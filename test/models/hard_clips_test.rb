@@ -56,4 +56,11 @@ class HardClipsTest < ActiveSupport::TestCase
 
     assert_empty HardClips.new.rows
   end
+
+  test "limit nil lists every row" do
+    [ clip(1), clip(2) ].each { |c| @learner.listens.create!(listening_clip: c, understood: false) }
+
+    assert_equal 1, HardClips.new(limit: 1).rows.size
+    assert_equal 2, HardClips.new(limit: nil).rows.size
+  end
 end

@@ -76,4 +76,14 @@ class HardRecordingsTest < ActiveSupport::TestCase
 
     assert_equal [ 16 ], HardRecordings.new(limit: 1).rows.map(&:recording_id)
   end
+
+  test "limit nil lists every row" do
+    clip(1, 15)
+    clip(2, 16)
+    answer(@learner, 15, false)
+    answer(@learner, 16, false)
+
+    assert_equal 1, HardRecordings.new(limit: 1).rows.size
+    assert_equal 2, HardRecordings.new(limit: nil).rows.size
+  end
 end

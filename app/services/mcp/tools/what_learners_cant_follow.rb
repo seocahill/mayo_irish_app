@@ -32,7 +32,7 @@ module Mcp
         open_world_hint: false
       )
       input_schema(properties: {
-                     lesson: { type: "integer", description: "Only clips and recordings from this lesson number" },
+                     lesson: { type: "integer", description: "Only clips found for this lesson number's words, and the recordings behind them" },
                      kind: { type: "string", enum: KINDS, description: "Only clips or recordings; default both" }
                    })
 

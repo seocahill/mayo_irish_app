@@ -49,6 +49,30 @@ class Mcp::WhatLearnersCantFollowTest < ActiveSupport::TestCase
     assert_nil entry["recording"]
   end
 
+  test "a recording with no title gives null, and admins and unapproved learners don't count" do
+    clip(8, abairt_recording_id: 30, abairt_recording_title: "")
+    @learner.listening_times.create!(abairt_recording_id: 30, seconds: 60, followed: false)
+    users(:admin).listening_times.create!(abairt_recording_id: 30, seconds: 60, followed: false)
+    users(:one).listening_times.create!(abairt_recording_id: 30, seconds: 60, followed: true)
+
+    entry = data(kind: "recordings")["recordings"].sole
+
+    assert_nil entry["title"]
+    assert_equal [ 1, 1 ], entry.values_at("answers", "not_yet")
+  end
+
+  test "says when there are more recordings than it lists" do
+    (Mcp::Tools::WhatLearnersCantFollow::LIMIT + 1).times do |n|
+      clip(200 + n, abairt_recording_id: 500 + n)
+      @learner.listening_times.create!(abairt_recording_id: 500 + n, seconds: 60, followed: false)
+    end
+
+    result = data(kind: "recordings")
+
+    assert_equal Mcp::Tools::WhatLearnersCantFollow::LIMIT, result["recordings"].size
+    assert result["recordings_more"]
+  end
+
   test "only clips or only recordings" do
     assert_equal %w[clips clips_more], data(kind: "clips").keys
     assert_equal %w[recordings recordings_more], data(kind: "recordings").keys
