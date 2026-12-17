@@ -55,6 +55,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
   test "Today's progress numbers are set as figures, not in the display serif" do
     user = users(:two)
+    # An answer this week, so all four numbers show (answers this week hides at zero).
     user.review_logs.create!(prompt: "p", correct: true, box_before: 1, box_after: 2, answered_at: Time.current)
     sign_in_as(user)
     get root_path
