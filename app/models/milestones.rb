@@ -1,11 +1,14 @@
 # Honest markers of how far a learner has got, from what they have actually done:
-# words known, time spent listening, sentences made out, whole conversations
+# words known, whole phrases known, time spent listening, sentences made out, whole conversations
 # followed, speaking (the longest conversation and minutes spoken in all),
 # grammar used, exercises known, noun forms and genders known. Each strand is a
 # short ladder; a learner sees the last step they reached and the next one,
 # never points or streaks.
 class Milestones
   WORD_STEPS = [ 10, 25, 50, 100, 250, 500, 1000 ].freeze
+  # Whole phrases (a lesson's short phrases, as they come back in the daily
+  # review) the learner knows both ways round, by the same bar as a known word.
+  PHRASE_STEPS = [ 5, 10, 25, 50, 100, 250, 500 ].freeze
   LISTENING_MINUTE_STEPS = [ 5, 15, 30, 60, 180, 600 ].freeze
   # Listening clips (a short phrase from a Mayo speaker) the learner said they
   # made out: their own answer, one per clip, not a test score. Counted the way
@@ -50,6 +53,7 @@ class Milestones
 
   def strands
     [ strand(:words, known_words, WORD_STEPS),
+      phrase_strand,
       strand(:listening, @listening_minutes || ListeningTime.minutes_for(@user), LISTENING_MINUTE_STEPS),
       strand(:understood, understood_clips, UNDERSTOOD_CLIP_STEPS),
       strand(:followed, followed_recordings, FOLLOWED_RECORDING_STEPS),
@@ -88,6 +92,24 @@ class Milestones
     QuizReview.known.where(user: @user).joins(:quiz_question)
               .merge(QuizQuestion.exercise_cards.still_answerable)
               .where(quiz_questions: { lesson_id: Lesson.visible_to(@user).select(:id) }).count
+  end
+
+  # Only once a lesson this learner can see has a phrase in the review.
+  # A phrase counts once every one of its cards (Irish to English and English
+  # to Irish) is known, the way Lesson.known_word_counts_for counts a word.
+  # Cards for a phrase later edited too long stay in the review, so they count.
+  def phrase_strand
+    cards = phrase_cards.group(:source_id).count
+    return if cards.empty?
+
+    known = QuizReview.known.where(user: @user).joins(:quiz_question)
+                      .merge(phrase_cards).group("quiz_questions.source_id").count
+    strand(:phrases, cards.count { |source_id, n| known[source_id].to_i >= n }, PHRASE_STEPS)
+  end
+
+  def phrase_cards
+    QuizQuestion.where(source_type: "Phrase", direction: QuizQuestion::DIRECTIONS)
+                .where(lesson_id: Lesson.visible_to(@user).select(:id))
   end
 
   # Only once a lesson this learner can see has a word with a plural or
