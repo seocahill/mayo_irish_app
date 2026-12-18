@@ -2,8 +2,8 @@ module Mcp
   module Tools
     # Read-only: the AI tutor's comhrá replies that learners flagged as having
     # wrong Irish, newest first, with what the learner said just before. The
-    # same list as the Flagged replies page; learners are never named. Clearing
-    # a flag stays on that page.
+    # same list as the Flagged replies page; learners are never named.
+    # Dismissing a flag stays on that page.
     class FlaggedReplies < Base
       DEFAULT_LIMIT = 10
       MAX_LIMIT = 25
@@ -12,9 +12,10 @@ module Mcp
       description "The AI tutor's conversation (comhrá) replies that learners flagged as having wrong Irish, newest first: " \
                   "when each was flagged, the lesson, what the learner said just before (their own words, or what the " \
                   "recogniser heard if they spoke), the reply's Irish exactly as the tutor wrote it, its English, any note, " \
-                  "and which service wrote it. The tutor's Irish is AI-written and is not course material: never copy it " \
+                  "and which service wrote it. The learner's own words may mention themselves: don't repeat any name. " \
+                  "The tutor's Irish is AI-written and is not course material: never copy it " \
                   "into the course, and never correct it yourself; a native speaker decides what the Mayo form is " \
-                  "(mayo_forms lists the pairs already set). Learners are not named. Clearing a flag is done on the " \
+                  "(mayo_forms lists the pairs already set). Learners are not named. Dismissing a flag is done on the " \
                   "Flagged replies page. Optionally only one lesson. Returns up to #{MAX_LIMIT} (default #{DEFAULT_LIMIT}), " \
                   "how many match and how many are flagged in the whole course. Changes nothing."
       annotations(
@@ -37,7 +38,7 @@ module Mcp
           return error("There is no lesson #{lesson}.") unless found
           scope = scope.joins(:chat_session).where(chat_sessions: { lesson_id: found.id })
         end
-        replies = scope.includes(chat_session: :lesson).order(flagged_at: :desc, id: :desc).limit(limit).to_a
+        replies = scope.includes(chat_session: %i[lesson chat_messages]).order(flagged_at: :desc, id: :desc).limit(limit).to_a
 
         json_response(
           total: scope.count, course_wide: ChatMessage.flagged.where(role: "assistant").count,
@@ -45,9 +46,10 @@ module Mcp
         )
       end
 
-      # The learner's turn just before the reply, in the same conversation.
+      # The learner's turn just before the reply, in the same conversation (as
+      # the Flagged replies page picks it, from the preloaded messages).
       def self.learner_turn(reply)
-        ChatMessage.where(chat_session_id: reply.chat_session_id, role: "user").where(id: ...reply.id).order(:id).last
+        reply.chat_session.chat_messages.select { |m| m.role == "user" && m.id < reply.id }.max_by(&:id)
       end
 
       def self.describe(reply, said)

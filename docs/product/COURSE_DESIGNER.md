@@ -130,7 +130,7 @@ read-only; no tool deletes anything.
 | `what_learners_miss` | the words, phrases, genders, plurals, genitives and exercises learners get wrong most often in review, with figures, each phrase's grammar rule, each noun's gender or form and each exercise's prompt and answer (read-only, counts only) |
 | `what_learners_cant_follow` | the Mayo speakers' phrases (listening clips) learners couldn't make out and the whole conversations they couldn't follow yet, with figures, each phrase's speaker, recording and word, and each conversation's first lesson and question count (read-only, counts only) |
 | `recordings_to_review` | for one lesson, the Abairt recordings already found for its words and waiting for an editor, confirmed ones first, with speaker, what the recogniser heard and audio (read-only; never searches Abairt; approving stays on the lesson's Abairt recordings page) |
-| `flagged_replies` | the AI tutor's comhrá replies learners flagged as wrong Irish, newest first, with the learner's turn before, the reply's Irish and English, note and service (read-only, learners unnamed; the tutor's Irish is never course material; clearing a flag stays on the Flagged replies page) |
+| `flagged_replies` | the AI tutor's comhrá replies learners flagged as wrong Irish, newest first, with the learner's turn before, the reply's Irish and English, note and service (read-only, learners unnamed; the tutor's Irish is never course material; dismissing a flag stays on the Flagged replies page) |
 | `mayo_forms` | Mayo forms pairs and where the other form still appears |
 | `search_corpus` | search lessons, Abairt, monograph reports |
 
