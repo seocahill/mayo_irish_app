@@ -95,23 +95,21 @@ class Milestones
   end
 
   # Only once a lesson this learner can see has a phrase in the review.
+  # A phrase counts once every one of its cards (Irish to English and English
+  # to Irish) is known, the way Lesson.known_word_counts_for counts a word.
+  # Cards for a phrase later edited too long stay in the review, so they count.
   def phrase_strand
-    known = known_phrases
-    strand(:phrases, known, PHRASE_STEPS) if known.positive? || phrase_cards.exists?
+    cards = phrase_cards.group(:source_id).count
+    return if cards.empty?
+
+    known = QuizReview.known.where(user: @user).joins(:quiz_question)
+                      .merge(phrase_cards).group("quiz_questions.source_id").count
+    strand(:phrases, cards.count { |source_id, n| known[source_id].to_i >= n }, PHRASE_STEPS)
   end
 
   def phrase_cards
     QuizQuestion.where(source_type: "Phrase", direction: QuizQuestion::DIRECTIONS)
                 .where(lesson_id: Lesson.visible_to(@user).select(:id))
-  end
-
-  # A phrase counts once every one of its cards (Irish to English and English
-  # to Irish) is known, the way Lesson.known_word_counts_for counts a word.
-  def known_phrases
-    cards = phrase_cards.group(:source_id).count
-    known = QuizReview.known.where(user: @user).joins(:quiz_question)
-                      .merge(phrase_cards).group("quiz_questions.source_id").count
-    cards.count { |source_id, n| known[source_id].to_i >= n }
   end
 
   # Only once a lesson this learner can see has a word with a plural or

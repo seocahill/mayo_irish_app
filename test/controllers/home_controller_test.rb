@@ -202,7 +202,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     sign_in_as(users(:two))
     get root_path
 
-    assert_select "li", text: /A lesson's short phrases come back in your review/
+    assert_select "li", text: /Short phrases from the lessons come back in your review/
   end
 
   test "a learner who hasn't spoken yet sees where speaking time starts" do

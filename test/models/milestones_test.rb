@@ -321,6 +321,7 @@ class MilestonesTest < ActiveSupport::TestCase
 
     assert_equal 0, Milestones.new(@user, known_words: 0).strands.find { |s| s.key == :speaking }.value
   end
+
   def phrase_strand = Milestones.new(@user, known_words: 0).strands.find { |s| s.key == :phrases }
 
   test "phrases known count once both cards are known, after words" do
@@ -355,6 +356,16 @@ class MilestonesTest < ActiveSupport::TestCase
     QuizQuestion.sync_for(hidden)
     QuizQuestion.where(source: phrase).each { |q| known_review(q) }
     assert_nil phrase_strand
+  end
+
+  test "a known phrase later edited too long for new cards still counts, as it stays in the review" do
+    phrase = lessons(:one).phrases.create!(irish: "Tá sé go breá", english: "It is fine")
+    QuizQuestion.sync_for(lessons(:one))
+    QuizQuestion.where(source: phrase).each { |q| known_review(q) }
+    phrase.update!(irish: "Tá sé go breá " + ("fada " * 20))
+    QuizQuestion.sync_for(lessons(:one))
+
+    assert_equal 1, phrase_strand.value
   end
 
   test "five known phrases reach the first step" do
