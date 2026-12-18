@@ -34,6 +34,9 @@
           <% if week.new_words.positive? %>
             <p class="text-xs text-muted"><%= t(".new_words", count: week.new_words) %></p>
           <% end %>
+          <% if week.new_phrases.positive? %>
+            <p class="text-xs text-muted"><%= t(".new_phrases", count: week.new_phrases) %></p>
+          <% end %>
           <% if week.clips.positive? %>
             <p class="text-xs text-muted"><%= t(".clips", count: week.clips) %></p>
           <% end %>
