@@ -321,4 +321,50 @@ class MilestonesTest < ActiveSupport::TestCase
 
     assert_equal 0, Milestones.new(@user, known_words: 0).strands.find { |s| s.key == :speaking }.value
   end
+  def phrase_strand = Milestones.new(@user, known_words: 0).strands.find { |s| s.key == :phrases }
+
+  test "phrases known count once both cards are known, after words" do
+    assert_nil phrase_strand, "no phrase in the review yet"
+
+    phrase = lessons(:one).phrases.create!(irish: "Tá sé go breá", english: "It is fine")
+    QuizQuestion.sync_for(lessons(:one))
+    assert_equal :phrases, Milestones.new(@user, known_words: 0).strands.second.key
+    assert_equal 0, phrase_strand.value
+    assert_equal 5, phrase_strand.next_step
+
+    ga_en, en_ga = QuizQuestion.where(source: phrase).order(:direction).to_a
+    known_review(ga_en)
+    assert_equal 0, phrase_strand.value, "one way round isn't enough"
+
+    review = known_review(en_ga, stability: 3.0)
+    assert_equal 0, phrase_strand.value, "not yet stable"
+
+    review.update!(stability: QuizReview::KNOWN_STABILITY)
+    assert_equal 1, phrase_strand.value
+    assert_nil phrase_strand.reached
+    assert_equal 4, phrase_strand.remaining
+  end
+
+  test "known word cards and phrases in hidden lessons don't count as phrases" do
+    QuizQuestion.sync_for(lessons(:one))
+    QuizQuestion.meaning_cards.where(lesson: lessons(:one)).each { |q| known_review(q) }
+    assert_nil phrase_strand
+
+    hidden = Lesson.create!(number: 97, title: "Hidden", lesson_type: "curriculum", position: 97, published: false)
+    phrase = hidden.phrases.create!(irish: "Slán abhaile", english: "Safe home")
+    QuizQuestion.sync_for(hidden)
+    QuizQuestion.where(source: phrase).each { |q| known_review(q) }
+    assert_nil phrase_strand
+  end
+
+  test "five known phrases reach the first step" do
+    5.times do |i|
+      phrase = lessons(:one).phrases.create!(irish: "frása #{i}", english: "phrase #{i}")
+      QuizQuestion.sync_phrases(lessons(:one))
+      QuizQuestion.where(source: phrase).each { |q| known_review(q) }
+    end
+
+    assert_equal 5, phrase_strand.reached
+    assert_equal 10, phrase_strand.next_step
+  end
 end
