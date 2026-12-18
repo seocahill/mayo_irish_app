@@ -1131,8 +1131,8 @@ en:
           rating
     phrases:
       next: 'next: %{count}'
-      not_yet: Short phrases from the lessons come back in your review; the ones
-        you know both ways round count here
+      not_yet: Short phrases from the lessons come back in your review; the ones you
+        know both ways round count here
       reached: You know %{count} whole phrases from your review, both ways round
     speaking:
       next: 'next: %{count} minutes'
