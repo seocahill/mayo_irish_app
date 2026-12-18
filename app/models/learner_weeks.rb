@@ -44,7 +44,7 @@ class LearnerWeeks
 
   # New phrases practised, the same way: the week of the first answer on either
   # of a phrase's cards.
-  def new_phrases = @new_phrases ||= first_practised(QuizQuestion.where(source_type: "Phrase", direction: QuizQuestion::DIRECTIONS))
+  def new_phrases = @new_phrases ||= first_practised(QuizQuestion.phrase_cards)
 
   def first_practised(cards)
     user.review_logs.joins(:quiz_question).merge(cards)

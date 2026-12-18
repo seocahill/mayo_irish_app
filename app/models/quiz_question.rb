@@ -39,6 +39,8 @@ class QuizQuestion < ApplicationRecord
   scope :word_cards, -> { where.not(source_type: "Exercise").where(direction: DIRECTIONS) }
   # A word's meaning in either direction: what "words known" counts.
   scope :meaning_cards, -> { where(source_type: "VocabularyItem", direction: DIRECTIONS) }
+  # A lesson phrase's meaning in either direction.
+  scope :phrase_cards, -> { where(source_type: "Phrase", direction: DIRECTIONS) }
   scope :noun_form_cards, -> { where(source_type: "VocabularyItem", direction: FORM_DIRECTIONS) }
   scope :gender_cards, -> { where(source_type: "VocabularyItem", direction: GENDER) }
   # Everything learned about a noun after its meaning: forms and gender.
