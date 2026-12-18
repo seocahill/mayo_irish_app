@@ -423,3 +423,8 @@
   title: Clearer numbers on Today
   body: The big numbers on Today and on Your weeks are now in the app's plain typeface, so a zero looks like a zero rather than a letter O, and the digits line up from week to week.
   path: /
+- id: 78
+  date: 2026-12-18
+  title: Phrases you know now show on Today
+  body: 'Under "So far" on Today there''s a new line for the whole phrases you know from your daily review. A phrase counts once you know it both ways round, Irish to English and English to Irish, by the same bar as a word, so one lucky answer isn''t enough.'
+  path: /

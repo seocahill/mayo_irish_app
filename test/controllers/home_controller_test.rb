@@ -181,6 +181,30 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "shows the whole phrases the learner knows from review, linking to the review" do
+    5.times { |i| lessons(:one).phrases.create!(irish: "frása #{i}", english: "phrase #{i}") }
+    QuizQuestion.sync_for(lessons(:one))
+    QuizQuestion.where(source_type: "Phrase").each do |question|
+      QuizReview.create!(user: users(:two), quiz_question: question, fsrs_state: QuizReview::REVIEW_STATE,
+                         stability: QuizReview::KNOWN_STABILITY, due_at: 1.day.from_now)
+    end
+    sign_in_as(users(:two))
+    get root_path
+
+    assert_select "li", text: /You know 5 whole phrases from your review, both ways round.*next: 10/m do
+      assert_select "a[href=?]", review_path, text: "next: 10"
+    end
+  end
+
+  test "a learner with phrases in the course but none known sees where phrases start" do
+    lessons(:one).phrases.create!(irish: "Slán abhaile", english: "Safe home")
+    QuizQuestion.sync_for(lessons(:one))
+    sign_in_as(users(:two))
+    get root_path
+
+    assert_select "li", text: /Short phrases from the lessons come back in your review/
+  end
+
   test "a learner who hasn't spoken yet sees where speaking time starts" do
     sign_in_as(users(:two))
     get root_path
