@@ -1796,6 +1796,9 @@ en:
       minutes_spoken:
         one: minute spoken
         other: minutes spoken
+      new_phrases:
+        one: 1 new phrase practised
+        other: "%{count} new phrases practised"
       new_words:
         one: 1 new word practised
         other: "%{count} new words practised"

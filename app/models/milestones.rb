@@ -108,8 +108,7 @@ class Milestones
   end
 
   def phrase_cards
-    QuizQuestion.where(source_type: "Phrase", direction: QuizQuestion::DIRECTIONS)
-                .where(lesson_id: Lesson.visible_to(@user).select(:id))
+    QuizQuestion.phrase_cards.where(lesson_id: Lesson.visible_to(@user).select(:id))
   end
 
   # Only once a lesson this learner can see has a word with a plural or

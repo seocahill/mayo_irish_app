@@ -428,3 +428,8 @@
   title: Phrases you know now show on Today
   body: 'Under "So far" on Today there''s a new line for the whole phrases you know from your daily review. A phrase counts once you know it both ways round, Irish to English and English to Irish, by the same bar as a word, so one lucky answer isn''t enough.'
   path: /
+- id: 79
+  date: 2026-12-18
+  title: New phrases on Your weeks
+  body: Your weeks now says how many new phrases you practised each week, next to the new words, counted from the first time you answered each one in a lesson's quiz or your daily review.
+  path: /weeks

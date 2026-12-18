@@ -69,6 +69,27 @@ class LearnerWeeksTest < ActiveSupport::TestCase
     end
   end
 
+  test "counts the phrases practised for the first time each week, apart from words" do
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      fine, home, bye = [ [ "Tá sé go breá", "It is fine" ], [ "Slán abhaile", "Safe home" ], [ "Slán", "Goodbye" ] ]
+                        .map { |ga, en| lessons(:one).phrases.create!(irish: ga, english: en) }
+      QuizQuestion.sync_for(lessons(:one))
+      cards = ->(phrase) { QuizQuestion.where(source: phrase).order(:direction).to_a }
+      answered(correct: true, question: cards.(fine).first, at: 1.week.ago)
+      answered(correct: false, question: cards.(fine).last) # both cards are one phrase, met last week
+      answered(correct: true, question: cards.(home).first)
+      answered(correct: true, question: cards.(home).last)
+      answered(correct: true, question: cards.(bye).first, at: 20.weeks.ago) # met before the eight weeks
+      answered(correct: true, question: cards.(bye).first)
+      answered(correct: true, question: QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:dog), direction: "ga_en"))
+
+      this_week, last_week, earlier = LearnerWeeks.new(@learner).weeks
+
+      assert_equal [ 1, 1, 0 ], [ this_week.new_phrases, last_week.new_phrases, earlier.new_phrases ]
+      assert_equal 1, this_week.new_words
+    end
+  end
+
   test "covers eight weeks, quiet ones included" do
     weeks = LearnerWeeks.new(@learner).weeks
 

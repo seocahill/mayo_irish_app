@@ -41,6 +41,23 @@ class WeeksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "says how many new phrases were practised in a week that had some" do
+    travel_to Time.zone.parse("2026-11-18 12:00") do
+      phrase = lessons(:one).phrases.create!(irish: "Tá sé go breá", english: "It is fine")
+      QuizQuestion.sync_for(lessons(:one))
+      QuizQuestion.where(source: phrase).each do |question|
+        @learner.review_logs.create!(quiz_question: question, prompt: phrase.irish, correct: true, box_before: 1, box_after: 1, answered_at: Time.current)
+      end
+      sign_in_as(@learner)
+
+      get weeks_path
+
+      assert_select "ol > li:first-child p", text: "1 new phrase practised"
+      assert_select "ol > li:first-child p", text: /new words? practised/, count: 0
+      assert_select "ol > li:nth-child(2) p", text: /new phrases? practised/, count: 0
+    end
+  end
+
   test "Today links to Your weeks under So far" do
     sign_in_as(@learner)
 
