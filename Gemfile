@@ -38,14 +38,14 @@ gem "lexxy", "~> 1.0.4"
 
 gem "dockerfile-rails", ">= 1.7", group: :development
 
-gem "litestream", "~> 0.16.1"
+gem "litestream", "~> 0.17.0"
 
-gem "aws-sdk-s3", "~> 1.247", require: false
+gem "aws-sdk-s3", "~> 1.248", require: false
 
 gem "bcrypt", "~> 3.1"
 
 # MCP server + OAuth 2.1 provider for the claude.ai web connector
-gem "mcp", "~> 1.13.1"
+gem "mcp", "~> 1.14.0"
 gem "doorkeeper", "~> 5.9"
 gem "paper_trail", "~> 17.0"
 
