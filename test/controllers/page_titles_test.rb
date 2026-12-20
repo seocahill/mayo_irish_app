@@ -52,7 +52,7 @@ class PageTitlesTest < ActionDispatch::IntegrationTest
 
   test "no two learner pages share a title" do
     sign_in_as(@user)
-    paths = [ root_path, lessons_path, lesson_path(@lesson), lesson_quiz_path(@lesson), review_path, weeks_path,
+    paths = [ root_path, lessons_path, lesson_path(@lesson), lesson_quiz_path(@lesson), review_path, weeks_path, words_path,
               listens_path, search_path, search_path(q: "house"), new_course_question_path, guide_path, devices_path,
               whats_new_path, lesson_chat_path(@lesson), lesson_conversation_path(@lesson), native_questions_path,
               new_onboarding_path, offline_path ]

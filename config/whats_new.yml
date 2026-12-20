@@ -433,3 +433,8 @@
   title: New phrases on Your weeks
   body: Your weeks now says how many new phrases you practised each week, next to the new words, counted from the first time you answered each one in a lesson's quiz or your daily review.
   path: /weeks
+- id: 80
+  date: 2026-12-20
+  title: Your words
+  body: 'A new page, Your words (linked from Today under "So far"), lists every word in your daily review, lesson by lesson: the ones you know and the ones still on their way. It uses the same bar as the "words known" number on Today, so you can see exactly which words it counts.'
+  path: /words

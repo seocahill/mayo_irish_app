@@ -77,7 +77,7 @@ jobs:
           echo "The app did not start"; tail -50 log/test.log; exit 1
 
       - name: Learner pages
-        run: node script/a11y_audit.js two@example.com password / /lessons /lessons/1 /lessons/1/quiz /review "/search?q=madra" /weeks /offline
+        run: node script/a11y_audit.js two@example.com password / /lessons /lessons/1 /lessons/1/quiz /review "/search?q=madra" /weeks /words /offline
 
       # Each group runs even when an earlier one fails, so the log lists everything.
       - name: Editor pages
