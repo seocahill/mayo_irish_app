@@ -97,6 +97,31 @@ class CourseProposalsControllerTest < ActionDispatch::IntegrationTest
     assert_nil proposal.decided_at
   end
 
+  test "an admin accepts a proposal: Accept comes first, the list says who accepted, and no lesson changes" do
+    proposal = CourseProposal.create!(kind: "revise_lesson", title: "Weather")
+    lesson_before = lessons(:one).updated_at
+    sign_in_as(users(:admin))
+    get course_proposals_path
+    assert_select "#proposal-#{proposal.id} form:first-of-type input[name=decision][value=accept]"
+    patch course_proposal_path(proposal), params: { decision: "accept" }
+    assert_redirected_to course_proposals_path
+    assert_equal I18n.t("course_proposals.update.accept"), flash[:notice]
+    assert_equal "accepted", proposal.reload.status
+    get course_proposals_path
+    assert_select "#proposal-#{proposal.id}", /Accepted by #{proposal.decided_by} on/
+    assert_select "#proposal-#{proposal.id} input[name=decision]", 1
+    assert_select "#proposal-#{proposal.id} input[name=decision][value=reopen]"
+    assert_equal lesson_before, lessons(:one).reload.updated_at
+  end
+
+  test "accepting an idea saved from a learner's question tells that learner a designer will use it" do
+    question = users(:one).native_questions.create!(abairt_question_id: 77, status: "waiting")
+    idea = question.save_as_idea!("Use this in lesson one", origin: "admin")
+    sign_in_as(users(:admin))
+    patch course_proposal_path(idea), params: { decision: "accept" }
+    assert_equal :accepted, question.reload.course_use
+  end
+
   test "an applied proposal cannot be dismissed" do
     proposal = CourseProposal.create!(kind: "gap", title: "Done", status: "applied")
     sign_in_as(users(:admin))
