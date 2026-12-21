@@ -69,7 +69,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = JSON.parse(@response.body)
     names = body.dig("result", "tools").map { |t| t["name"] }
-    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_record exercise_words fill_queue flagged_replies get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words review_queue search_course update_record what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
+    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_proposal create_record exercise_words fill_queue flagged_replies get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words review_queue search_course update_record what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
   end
 
   test "capture_idea saves an idea through the endpoint" do
@@ -80,6 +80,27 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :success
     assert_equal "A lesson on turf cutting", CourseProposal.order(:id).last.raw_text
+  end
+
+  test "initialize sends the server instructions" do
+    post mcp_path, headers: auth_headers, params: rpc("initialize", {
+      protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" }
+    }).to_json
+    assert_response :success
+    assert_includes JSON.parse(@response.body).dig("result", "instructions"), "Never compose, correct or guess Irish"
+  end
+
+  test "create_proposal works through the endpoint with nested evidence" do
+    assert_difference -> { CourseProposal.count } => 1, -> { ProposalEvidence.count } => 2 do
+      post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+        name: "create_proposal",
+        arguments: { kind: "gap", title: "Weather words", rationale: "Asked about three times",
+                     evidence: [ { source: "learner_questions #4" }, { source: "Erris p. 12", quote: "Tá sé fliuch" } ] }
+      }).to_json
+    end
+    assert_response :success
+    assert_nil JSON.parse(@response.body).dig("result", "isError").presence
+    assert_equal "designer", CourseProposal.last.origin
   end
 
   test "search_course works through the endpoint" do

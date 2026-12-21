@@ -68,6 +68,7 @@ en:
         retire: Retire
         revise_lesson: Revise a lesson
       origin: from %{origin}
+      origin_agent: from the designer agent
       statuses:
         accepted: Accepted
         applied: Applied

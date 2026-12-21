@@ -13,6 +13,7 @@ module Mcp
       Tools::GetProposal,
       Tools::CommentOnProposal,
       Tools::AddProposalEvidence,
+      Tools::CreateProposal,
       Tools::WhereIsTaught,
       Tools::MayoForms,
       Tools::WhatChanged,
@@ -29,11 +30,20 @@ module Mcp
       Tools::FlaggedReplies
     ].freeze
 
+    # Sent to the chat app when it connects. The one rule from VISION.md that
+    # every write tool must keep.
+    INSTRUCTIONS = "Admin tools for the Gaeilge Mhaigh Eo course. Write proposals, comments and notes in " \
+                   "English. Never compose, correct or guess Irish: Irish comes only from the course, Abairt, " \
+                   "speakers or transcripts, quoted word for word with where it came from. Before proposing " \
+                   "anything (create_proposal), check review_queue and get_proposal so nothing is proposed twice. " \
+                   "A person decides every proposal; nothing here applies one to a lesson."
+
     def self.build(user)
       ::MCP::Server.new(
         name: "mayo-irish",
         title: "Gaeilge Mhaigh Eo Admin",
         version: "1.0.0",
+        instructions: INSTRUCTIONS,
         tools: TOOLS,
         server_context: { user: user }
       )
