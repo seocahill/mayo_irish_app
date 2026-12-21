@@ -69,7 +69,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = JSON.parse(@response.body)
     names = body.dig("result", "tools").map { |t| t["name"] }
-    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_proposal create_record exercise_words fill_queue flagged_replies get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words review_queue search_course update_record what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
+    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_proposal create_record exercise_words fill_queue flagged_replies get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words respond review_queue search_course update_record what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
   end
 
   test "capture_idea saves an idea through the endpoint" do
@@ -124,6 +124,18 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes @response.body, "madra"
     assert_includes @response.body, "truncated"
+  end
+
+  test "respond decides a proposal through the endpoint as the token's user" do
+    prop = CourseProposal.create!(kind: "gap", title: "Weather")
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "respond", arguments: { id: prop.id, decision: "defer", note: "after Christmas" }
+    }).to_json
+    assert_response :success
+    prop.reload
+    assert_equal "deferred", prop.status
+    assert_equal @admin.email_address.split("@").first, prop.decided_by
+    assert_equal "after Christmas", prop.proposal_comments.sole.body
   end
 
   test "what_changed works through the endpoint and changes nothing" do

@@ -12,6 +12,7 @@ module Mcp
       Tools::ListIdeas,
       Tools::GetProposal,
       Tools::CommentOnProposal,
+      Tools::Respond,
       Tools::AddProposalEvidence,
       Tools::CreateProposal,
       Tools::WhereIsTaught,
