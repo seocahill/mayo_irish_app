@@ -77,4 +77,23 @@ class Mcp::RespondTest < ActiveSupport::TestCase
     call(id: @p.id, decision: "discuss")
     assert_equal "mcp", @p.reload.decided_by
   end
+
+  test "a new note on an unchanged decision is still kept" do
+    call(id: @p.id, decision: "discuss")
+    assert_difference -> { ProposalComment.count }, 1 do
+      res = call(id: @p.id, decision: "discuss", note: "ask the speaker")
+      assert body(res)["unchanged"]
+      assert body(res)["comment_id"]
+    end
+  end
+
+  test "reopen on an open proposal changes nothing, and a blank note saves no comment" do
+    assert_no_difference -> { ProposalComment.count } do
+      res = call(id: @p.id, decision: "reopen", note: "   ")
+      assert_not res.error?
+      assert body(res)["unchanged"]
+    end
+    assert_equal "proposed", @p.reload.status
+    assert_nil @p.decided_by
+  end
 end

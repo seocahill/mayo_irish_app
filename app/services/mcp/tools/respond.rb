@@ -30,8 +30,15 @@ module Mcp
         return error("Unknown decision. Choose one of: #{CourseProposal::DECISIONS.keys.join(", ")}") unless CourseProposal::DECISIONS.key?(decision)
 
         who = server_context[:user]&.email_address.to_s.split("@").first.presence || "mcp"
-        # Asking again for the status it already has changes nothing.
-        return result(proposal, unchanged: true) if proposal.status == CourseProposal::DECISIONS[decision]
+        # Asking again for the status it already has leaves the decision as it
+        # was; a new note is still kept, but a retry doesn't repeat it.
+        if proposal.status == CourseProposal::DECISIONS[decision]
+          last = proposal.proposal_comments.last
+          repeat = note.blank? || (last && last.author == who && last.body == note.to_s.strip)
+          comment = proposal.proposal_comments.create(author: who, body: note.to_s.strip) unless repeat
+          return error(comment.errors.full_messages.join(", ")) if comment && !comment.persisted?
+          return result(proposal, unchanged: true, comment_id: comment&.id)
+        end
         unless proposal.decisions.include?(decision)
           allowed = proposal.decisions.presence&.join(", ") || "none (it has already changed the course)"
           return error("Can't #{decision} a proposal that is #{proposal.status}. Possible now: #{allowed}")
