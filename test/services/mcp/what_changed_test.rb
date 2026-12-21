@@ -29,6 +29,13 @@ class Mcp::WhatChangedTest < ActiveSupport::TestCase
     assert_equal 1, body["waiting"]["open"]
   end
 
+  test "an accepted proposal is listed as decided and no longer waiting" do
+    @old.decide!("accept", by: "darren")
+    _, body = run_tool
+    assert_equal [ @old.id, "accepted", "darren" ], body["decided"].sole.values_at("id", "status", "decided_by")
+    assert_equal 1, body["waiting"]["open"]
+  end
+
   test "lists other people's comments but not the caller's own" do
     @old.proposal_comments.create!(author: "seosamh", body: "Maith an smaoineamh")
     @old.proposal_comments.create!(author: "darren", body: "my own note")

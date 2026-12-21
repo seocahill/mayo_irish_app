@@ -37,11 +37,13 @@ en:
       saved: Idea saved, in your words.
       too_long: That idea is too long. Keep it under 2,000 characters.
     index:
+      accepted_by: Accepted by %{by} on %{date}
       comment_by: "%{author} wrote on %{date}"
       comment_label: Add to the discussion
       comment_save: Add comment
       decided: "%{by} decided on %{date}"
       decisions:
+        accept: Accept
         defer: Not now
         discuss: Discuss
         dismiss: Dismiss
@@ -83,6 +85,7 @@ en:
         decides.
       title: Proposals
     update:
+      accept: Accepted. Nothing in the course changes until it is applied.
       defer: Put aside for later.
       discuss: Marked for discussion.
       dismiss: Dismissed. It stays in the list and can be reopened.

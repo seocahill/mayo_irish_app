@@ -96,4 +96,11 @@ class Mcp::RespondTest < ActiveSupport::TestCase
     assert_equal "proposed", @p.reload.status
     assert_nil @p.decided_by
   end
+
+  test "accept works from the chat app too, and an accepted proposal can only be reopened" do
+    res = call(id: @p.id, decision: "accept", note: "yes, for lesson 3")
+    assert_equal [ "accepted", [ "reopen" ] ], body(res).values_at("status", "possible_now")
+    assert_equal "darren", @p.reload.decided_by
+    assert call(id: @p.id, decision: "dismiss").error?
+  end
 end

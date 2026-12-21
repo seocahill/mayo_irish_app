@@ -30,19 +30,23 @@ class CourseProposal < ApplicationRecord
   end
 
   # What a person can do with a proposal from the list. Each only changes the
-  # proposal's own status; nothing here touches a lesson.
-  DECISIONS = { "discuss" => "discussing", "defer" => "deferred", "dismiss" => "dismissed",
-                "reopen" => "proposed" }.freeze
+  # proposal's own status; nothing here touches a lesson. Accepting only
+  # records that a designer has decided to use it. Applying an accepted
+  # proposal to a lesson (COURSE_DESIGNER.md §8) is not built yet, and each
+  # kind of apply needs its own data-change yes first (DECISIONS.md, #71).
+  DECISIONS = { "accept" => "accepted", "discuss" => "discussing", "defer" => "deferred",
+                "dismiss" => "dismissed", "reopen" => "proposed" }.freeze
 
   PARKED_STATUSES = %w[dismissed deferred].freeze
   # Statuses meaning the proposal has changed the course.
   USED_STATUSES = %w[applied edited].freeze
 
-  # Decisions allowed now: open ones can be discussed, deferred or dismissed,
-  # parked ones reopened. Accepted, applied and edited ones are left alone.
+  # Decisions allowed now: open ones can be accepted, discussed, deferred or
+  # dismissed; parked and accepted ones reopened. Applied and edited ones have
+  # changed the course and are left alone.
   def decisions
-    if status.in?(OPEN_STATUSES) then %w[discuss defer dismiss]
-    elsif status.in?(PARKED_STATUSES) then %w[reopen]
+    if status.in?(OPEN_STATUSES) then %w[accept discuss defer dismiss]
+    elsif status.in?(PARKED_STATUSES) || status == "accepted" then %w[reopen]
     else []
     end
   end
