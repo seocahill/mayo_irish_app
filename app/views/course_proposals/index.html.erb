@@ -24,9 +24,10 @@
       <% @proposals.each do |p| %>
         <li id="proposal-<%= p.id %>" class="card px-4 py-3 flex flex-col gap-1 text-sm">
           <p class="font-medium"><%= p.title %></p>
-          <p class="text-xs text-muted"><%= t(".kinds.#{p.kind}") %> · <%= t(".statuses.#{p.status}") %> · <%= t(".origin", origin: p.origin) %></p>
+          <p class="text-xs text-muted"><%= t(".kinds.#{p.kind}") %> · <%= t(".statuses.#{p.status}") %> · <%= p.origin == CourseProposal::AGENT_ORIGIN ? t(".origin_agent") : t(".origin", origin: p.origin) %></p>
           <% if p.raw_text.present? && p.raw_text != p.title %><p class="whitespace-pre-line"><%= p.raw_text %></p><% end %>
           <% if p.rationale.present? %><p><%= p.rationale %></p><% end %>
+          <% if p.outline.present? %><p class="whitespace-pre-line text-muted"><%= p.outline %></p><% end %>
           <% if p.decided_by.present? %><p class="text-xs text-muted"><%= t(p.status == "accepted" ? ".accepted_by" : ".decided", by: p.decided_by, date: l(p.decided_at.to_date, format: :long)) %></p><% end %>
           <% if p.proposal_evidence.any? %>
             <div class="flex flex-col gap-2 pt-1" id="evidence-<%= p.id %>">

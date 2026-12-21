@@ -27,6 +27,16 @@ class CourseProposalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#evidence-#{pr.id} a[href='https://abairt.ie/a.mp3']"
   end
 
+  test "the designer agent's proposals are marked as the agent's and show their outline" do
+    agent = CourseProposal.create!(kind: "gap", title: "Numbers", origin: "designer", outline: "For lesson 1: Lesson One")
+    person = CourseProposal.create!(kind: "gap", title: "Turf", origin: "darren")
+    sign_in_as(users(:admin))
+    get course_proposals_path
+    assert_select "#proposal-#{agent.id}", /from the designer agent/
+    assert_select "#proposal-#{agent.id}", /For lesson 1: Lesson One/
+    assert_select "#proposal-#{person.id}", /from darren/
+  end
+
   test "learners cannot open it" do
     sign_in_as(users(:two))
     get course_proposals_path
