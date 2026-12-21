@@ -23,7 +23,20 @@ class ErrorReportingTest < ActiveSupport::TestCase
       ErrorReporting.configure(config)
     end
 
-    assert_equal false, config.send_default_pii
+    assert_not config.send_default_pii
+    collection = config.data_collection
+    assert_not collection.user_info
+    assert_equal :off, collection.cookies.mode
+    assert_equal :off, collection.url_query_params.mode
+    assert_equal :off, collection.http_headers.response.mode
+    assert_equal :allow_list, collection.http_headers.request.mode
+    assert_empty collection.http_bodies
+    assert_not collection.collect_incoming_http_body?
+    assert_not collection.database_query_data
+    assert_not collection.queues
+    assert_not collection.graphql.document
+    assert_not collection.graphql.variables
+    assert_not collection.collect_stack_frame_variables?
     assert_not config.tracing_enabled?
     assert_equal false, config.propagate_traces
     assert_equal [], config.breadcrumbs_logger
@@ -65,6 +78,23 @@ class ErrorReportingTest < ActiveSupport::TestCase
     assert_includes json, "No account for [email]"
     assert_equal 3, event.extra[:lesson_id]
     assert_equal "/lessons/3", event.contexts["rails.error"][:path]
+  end
+
+  test "even before scrub, the SDK collects no cookies, body, query string or personal headers" do
+    config = Sentry::Configuration.new
+    with_env("SENTRY_DSN" => "https://key@o1.ingest.sentry.io/1") { ErrorReporting.configure(config) }
+    event = Sentry::ErrorEvent.new(configuration: config)
+    event.rack_env = Rack::MockRequest.env_for(
+      "https://mayo.example/session?email=#{EMAIL}",
+      method: "POST", input: "email=#{EMAIL}&password=secret1",
+      "HTTP_COOKIE" => "session_id=abc", "HTTP_X_FORWARDED_FOR" => "203.0.113.9", "REMOTE_ADDR" => "203.0.113.9",
+      "HTTP_USER_AGENT" => "Phone"
+    )
+
+    json = event.to_json_compatible.to_json
+
+    [ EMAIL, "secret1", "session_id", "203.0.113.9" ].each { |leak| assert_not_includes json, leak }
+    assert_equal "Phone", event.request.headers["User-Agent"]
   end
 
   test "a reported error reaches the transport scrubbed" do
