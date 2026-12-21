@@ -43,7 +43,7 @@ Steps:
    several learners.
 5. For each, call `create_proposal` once: `kind`, a short `title`, a
    `rationale` that says what the data shows with the numbers, an `outline`
-   of what could change, `lesson_number` if it is about one lesson, a
+   of what could change, `lesson` (its number) if it is about one lesson, a
    `priority` (0 to 3; 3 only when many learners are affected), and the
    `evidence` items (source: the report and lesson it came from, or the book
    and page, Abairt entry and speaker; quote only verbatim).

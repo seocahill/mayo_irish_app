@@ -103,6 +103,19 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_equal "designer", CourseProposal.last.origin
   end
 
+  test "create_proposal through the endpoint rejects too much evidence and an out-of-range priority" do
+    six = Array.new(6) { |i| { source: "s#{i}" } }
+    assert_no_difference -> { CourseProposal.count } do
+      [ { evidence: six }, { priority: 9 } ].each do |extra|
+        post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+          name: "create_proposal", arguments: { kind: "gap", title: "x", rationale: "y" }.merge(extra)
+        }).to_json
+        body = JSON.parse(@response.body)
+        assert(body["error"].present? || body.dig("result", "isError"), "expected #{extra.keys.first} to be rejected")
+      end
+    end
+  end
+
   test "search_course works through the endpoint" do
     SearchIndex.rebuild!
     post mcp_path, headers: auth_headers, params: rpc("tools/call", {

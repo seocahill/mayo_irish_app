@@ -12,7 +12,7 @@ class Mcp::CreateProposalTest < ActiveSupport::TestCase
     res = nil
     assert_difference -> { CourseProposal.count } => 1, -> { ProposalEvidence.count } => 2 do
       res = call(kind: "revise_lesson", title: "  Lesson 1 needs   weather words ", rationale: "Missed by 4 learners",
-                 outline: "Add two example sentences", priority: 2, lesson_number: 1,
+                 outline: "Add two example sentences", priority: 2, lesson: 1,
                  evidence: [ { "source" => "what_learners_miss", "quote" => nil },
                              { source: "Erris p. 40", quote: " Tá sé fliuch ", audio_url: "https://abairt.ie/a.mp3" } ])
     end
@@ -59,7 +59,7 @@ class Mcp::CreateProposalTest < ActiveSupport::TestCase
     assert_no_difference -> { CourseProposal.count } do
       assert call(kind: "gap", title: " ", rationale: "y").error?
       assert call(kind: "gap", title: "x", rationale: "  ").error?
-      assert call(kind: "gap", title: "x", rationale: "y", lesson_number: 999).error?
+      assert call(kind: "gap", title: "x", rationale: "y", lesson: 999).error?
     end
   end
 

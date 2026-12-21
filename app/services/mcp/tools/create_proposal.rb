@@ -31,7 +31,7 @@ module Mcp
           rationale: { type: "string", maxLength: 2000, description: "Why, in English: what the data shows" },
           outline: { type: "string", maxLength: 4000, description: "What would change, in English" },
           priority: { type: "integer", minimum: 0, maximum: MAX_PRIORITY, description: "0 (default) to #{MAX_PRIORITY}, higher is more urgent" },
-          lesson_number: { type: "integer", minimum: 1, description: "The lesson it is about, if one" },
+          lesson: { type: "integer", minimum: 0, description: "The number of the lesson it is about, if one" },
           evidence: {
             type: "array", maxItems: MAX_EVIDENCE,
             items: {
@@ -48,16 +48,16 @@ module Mcp
         required: [ "kind", "title", "rationale" ]
       )
 
-      def self.call(kind:, title:, rationale:, server_context:, outline: nil, priority: nil, lesson_number: nil, evidence: nil)
+      def self.call(kind:, title:, rationale:, server_context:, outline: nil, priority: nil, lesson: nil, evidence: nil)
         return error("kind must be one of: #{KINDS.join(", ")}") unless KINDS.include?(kind)
         evidence = Array(evidence)
         return error("At most #{MAX_EVIDENCE} evidence items") if evidence.size > MAX_EVIDENCE
         return error("A rationale is needed: say what the data shows") if rationale.to_s.strip.empty?
 
-        if lesson_number
-          lesson = Lesson.find_by(number: lesson_number)
-          return error("No lesson number #{lesson_number}") unless lesson
-          outline = [ "For lesson #{lesson.number}: #{lesson.title}", outline.to_s.strip.presence ].compact.join("\n")
+        if lesson
+          target = Lesson.find_by(number: lesson)
+          return error("No lesson number #{lesson}") unless target
+          outline = [ "For lesson #{target.number}: #{target.title}", outline.to_s.strip.presence ].compact.join("\n")
         end
 
         proposal = CourseProposal.new(
