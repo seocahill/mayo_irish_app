@@ -99,7 +99,7 @@ class CourseProposalsControllerTest < ActionDispatch::IntegrationTest
 
   test "an admin accepts a proposal: Accept comes first, the list says who accepted, and no lesson changes" do
     proposal = CourseProposal.create!(kind: "revise_lesson", title: "Weather")
-    lesson_before = lessons(:one).updated_at
+    lessons_before = Lesson.maximum(:updated_at)
     sign_in_as(users(:admin))
     get course_proposals_path
     assert_select "#proposal-#{proposal.id} form:first-of-type input[name=decision][value=accept]"
@@ -111,7 +111,7 @@ class CourseProposalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#proposal-#{proposal.id}", /Accepted by #{proposal.decided_by} on/
     assert_select "#proposal-#{proposal.id} input[name=decision]", 1
     assert_select "#proposal-#{proposal.id} input[name=decision][value=reopen]"
-    assert_equal lesson_before, lessons(:one).reload.updated_at
+    assert_equal lessons_before, Lesson.maximum(:updated_at)
   end
 
   test "accepting an idea saved from a learner's question tells that learner a designer will use it" do

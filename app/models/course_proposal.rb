@@ -30,9 +30,10 @@ class CourseProposal < ApplicationRecord
   end
 
   # What a person can do with a proposal from the list. Each only changes the
-  # proposal's own status; nothing here touches a lesson. Accepting says a
-  # designer has decided to use it; applying it to the course is a separate,
-  # later step (COURSE_DESIGNER.md §8).
+  # proposal's own status; nothing here touches a lesson. Accepting only
+  # records that a designer has decided to use it. Applying an accepted
+  # proposal to a lesson (COURSE_DESIGNER.md §8) is not built yet, and each
+  # kind of apply needs its own data-change yes first (DECISIONS.md, #71).
   DECISIONS = { "accept" => "accepted", "discuss" => "discussing", "defer" => "deferred",
                 "dismiss" => "dismissed", "reopen" => "proposed" }.freeze
 
