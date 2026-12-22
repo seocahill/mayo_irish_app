@@ -27,6 +27,10 @@ Doorkeeper.configure do
   pkce_code_challenge_methods %w[S256]
 
   default_scopes "mcp:access"
+  # ChatGPT asks for offline_access and expects it in scopes_supported before it
+  # keeps a refresh token (#446). It grants nothing on its own: refresh tokens
+  # are issued anyway (use_refresh_token) and /mcp checks only mcp:access.
+  optional_scopes "offline_access"
   enforce_configured_scopes
 
   access_token_expires_in 2.hours

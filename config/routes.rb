@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
-  use_doorkeeper
+  use_doorkeeper do
+    controllers authorizations: "oauth/authorizations", tokens: "oauth/tokens"
+  end
 
   # claude.ai MCP connector: OAuth 2.1 discovery, dynamic client registration,
   # and the MCP endpoint itself.
