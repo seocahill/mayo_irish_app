@@ -12,6 +12,38 @@ class CourseToolsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "each tool shows how much is waiting there, and nothing when there's none" do
+    User.pending_approval.update_all(approved: true)
+    CourseProposal.create!(kind: "gap", title: "Weather")
+    CourseProposal.create!(kind: "gap", title: "Turf")
+    sign_in_as(users(:admin))
+
+    get course_tools_path
+
+    assert_select "[data-waiting=proposals]", text: "2 to decide"
+    assert_select "#course-tools a[href='#{course_proposals_path}'] [data-waiting=proposals]"
+    assert_select "[data-waiting=flagged_replies]", count: 0
+    assert_select "[data-waiting=learners]", count: 0
+    assert_select "[data-waiting]", count: 1
+    assert_select "#course-tools a[href='#{lesson_recording_suggestions_path(lessons(:one))}']", count: 0
+    assert_select "[data-waiting=open_slots]", count: 0
+    assert_select "#course-tools", text: /Drafts needing Irish/, count: 0
+  end
+
+  test "waiting Abairt recordings and open slots get their own cards" do
+    item = vocabulary_items(:dog)
+    item.recording_suggestions.create!(abairt_entry_id: 1, irish: item.irish, audio_url: "https://clips.test/1",
+                                       speaker_name: "Speaker", check_passed: true)
+    draft = Lesson.create!(number: 901, title: "Draft", position: 901, published: false)
+    draft.lesson_slots.create!(slot_type: "dialogue", spec: "At the shop")
+    sign_in_as(users(:admin))
+
+    get course_tools_path
+
+    assert_select "#course-tools a[href='#{lesson_recording_suggestions_path(lessons(:one))}'] [data-waiting=recordings]", text: "1 word waiting"
+    assert_select "#course-tools a[href='#{edit_lesson_path(draft)}'] [data-waiting=open_slots]", text: "1 open slot"
+  end
+
   test "the lessons page links admins to the menu" do
     sign_in_as(users(:admin))
 

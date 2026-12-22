@@ -163,10 +163,18 @@ en:
         learners:
           description: Approve new learners and see how each one is getting on.
           name: Learners
+        open_slots:
+          description: Places in draft lessons waiting for Irish from a person. Opens
+            the draft with the oldest one.
+          name: Drafts needing Irish
         proposals:
           description: Suggestions for the course from the designer and contributors,
             waiting for a decision.
           name: Proposals
+        recordings:
+          description: Words with an Abairt recording that passed the check and is
+            waiting for an editor to approve it. Opens the lesson with the most.
+          name: Abairt recordings
         repeated_words:
           description: The Irish words that turn up in more than one place in the
             word lists, to spot duplicates and word lists that disagree.
@@ -183,6 +191,25 @@ en:
             listening clips and review questions, and where it turns up in phrases
             and exercises.
           name: Where is it taught
+      waiting:
+        flagged_replies:
+          one: 1 flagged
+          other: "%{count} flagged"
+        learner_questions:
+          one: 1 answered, no idea saved yet
+          other: "%{count} answered, no idea saved yet"
+        learners:
+          one: 1 waiting for approval
+          other: "%{count} waiting for approval"
+        open_slots:
+          one: 1 open slot
+          other: "%{count} open slots"
+        proposals:
+          one: 1 to decide
+          other: "%{count} to decide"
+        recordings:
+          one: 1 word waiting
+          other: "%{count} words waiting"
   daily_path:
     answer_label: Listen · native speaker
     answer_title:

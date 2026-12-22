@@ -1,4 +1,5 @@
-# One page linking the admin-only course-design tools.
+# One page linking the admin-only course-design tools, with how much is
+# waiting on each (#447).
 class CourseToolsController < ApplicationController
   before_action :require_admin
 
@@ -23,5 +24,6 @@ class CourseToolsController < ApplicationController
 
   def show
     @tools = TOOLS
+    @counts = CourseToolCounts.new
   end
 end
