@@ -11,6 +11,26 @@
     </p>
   </header>
 
+  <% unless @learner.admin? %>
+    <section aria-labelledby="editor-heading" class="flex flex-col gap-3">
+      <h2 id="editor-heading" class="lesson-section-heading"><%= t(".editor_heading") %></h2>
+      <div class="card px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <p class="max-w-prose">
+          <% if @learner.editor? %>
+            <%= t(".editor_on") %>
+          <% else %>
+            <%= t(".editor_off") %>
+          <% end %>
+        </p>
+        <% if @learner.editor? %>
+          <%= button_to t(".editor_remove"), learner_editor_role_path(@learner), method: :delete, class: "btn-outline text-xs" %>
+        <% else %>
+          <%= button_to t(".editor_make"), learner_editor_role_path(@learner), class: "btn-solid text-xs" %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
   <section aria-labelledby="totals-heading" class="flex flex-col gap-3">
     <h2 id="totals-heading" class="lesson-section-heading"><%= t(".so_far") %></h2>
     <dl class="card px-4 py-4 grid grid-cols-3 gap-2 text-center">

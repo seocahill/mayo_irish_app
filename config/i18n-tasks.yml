@@ -44,3 +44,4 @@ ignore_unused:
   - lessons.parts_of_speech.*
   - search.types.*
   - daily_path.*
+  - doorkeeper.scopes.*  # read by the Doorkeeper consent page (gem view)

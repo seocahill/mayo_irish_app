@@ -299,6 +299,10 @@ en:
       then_some: Play it again and listen for the marked words, then say how it went
         below.
       you_typed: you typed
+  doorkeeper:
+    scopes:
+      mcp:access: Use the course tools from a chat app, as you (admins get every tool;
+        editors get the course-design tools only)
   errors:
     messages:
       open_slots:
@@ -622,6 +626,13 @@ en:
   learner_approvals:
     create:
       approved: "%{email} can now sign in to the course."
+  learner_editor_roles:
+    create:
+      made_editor: "%{email} is now an editor and can use the course-design tools
+        from a chat app."
+    destroy:
+      no_longer_editor: "%{email} is no longer an editor. Their chat-app connector
+        stops working on its next call."
   learner_question_ideas:
     create:
       blank: Write the idea first.
@@ -690,6 +701,15 @@ en:
       correct:
         one: "(1 right)"
         other: "(%{count} right)"
+      editor_heading: Course design
+      editor_make: Make editor
+      editor_off: Not an editor. An editor can connect a chat app and use the course-design
+        tools there, such as the review queue, proposals and the learner reports,
+        but not the tools that write lessons directly.
+      editor_on: Editor. They can connect a chat app and use the course-design tools
+        there (review queue, proposals, learner reports), but not the tools that write
+        lessons directly.
+      editor_remove: Remove editor role
       eyebrow: Learner
       joined: Joined %{date}
       lesson: Lesson %{number} · %{title}

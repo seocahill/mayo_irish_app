@@ -1,7 +1,9 @@
 module Mcp
-  # Builds the MCP server exposing the resource tools. `user` is the admin who
-  # authorized the connector; it's passed through as server context. There is
-  # deliberately no delete tool — destructive operations stay in the admin UI.
+  # Builds the MCP server exposing the resource tools. `user` is the person who
+  # authorized the connector; it's passed through as server context. Admins get
+  # every tool; editors (course designers) get only EDITOR_TOOLS, never the
+  # generic record tools or create_proposal (#445). There is deliberately no
+  # delete tool — destructive operations stay in the admin UI.
   class Server
     TOOLS = [
       Tools::ListRecords,
@@ -31,6 +33,19 @@ module Mcp
       Tools::FlaggedReplies
     ].freeze
 
+    # Admin-only: the generic record tools write lessons, vocabulary and phrases
+    # directly, and create_proposal is the designer agent's tool. An editor's
+    # server doesn't list them, so a call to one is refused as an unknown tool.
+    ADMIN_ONLY_TOOLS = [
+      Tools::ListRecords,
+      Tools::GetRecord,
+      Tools::CreateRecord,
+      Tools::UpdateRecord,
+      Tools::CreateProposal
+    ].freeze
+
+    EDITOR_TOOLS = (TOOLS - ADMIN_ONLY_TOOLS).freeze
+
     # Sent to the chat app when it connects. The one rule from VISION.md that
     # every write tool must keep.
     INSTRUCTIONS = "Admin tools for the Gaeilge Mhaigh Eo course. Write proposals, comments and notes in " \
@@ -42,12 +57,16 @@ module Mcp
     def self.build(user)
       ::MCP::Server.new(
         name: "mayo-irish",
-        title: "Gaeilge Mhaigh Eo Admin",
+        title: user&.admin? ? "Gaeilge Mhaigh Eo Admin" : "Gaeilge Mhaigh Eo Course Design",
         version: "1.0.0",
         instructions: INSTRUCTIONS,
-        tools: TOOLS,
+        tools: tools_for(user),
         server_context: { user: user }
       )
+    end
+
+    def self.tools_for(user)
+      user&.admin? ? TOOLS : EDITOR_TOOLS
     end
   end
 end
