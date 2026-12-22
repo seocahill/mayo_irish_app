@@ -86,6 +86,30 @@ class LearnersControllerTest < ActionDispatch::IntegrationTest
     assert_not users(:two).reload.editor?
   end
 
+  test "taking the editor role back revokes their chat app's tokens" do
+    users(:two).update!(editor: true)
+    app = Doorkeeper::Application.create!(name: "Chat app", redirect_uri: "https://claude.ai/api/mcp/auth_callback",
+                                          scopes: "mcp:access", confidential: false)
+    token = Doorkeeper::AccessToken.create!(resource_owner_id: users(:two).id, application: app,
+                                            scopes: "mcp:access", expires_in: 2.hours, refresh_token: "r-#{SecureRandom.hex}")
+    other = Doorkeeper::AccessToken.create!(resource_owner_id: users(:admin).id, application: app,
+                                            scopes: "mcp:access", expires_in: 2.hours)
+    sign_in_as(users(:admin))
+
+    delete learner_editor_role_path(users(:two))
+
+    assert token.reload.revoked?
+    assert_not other.reload.revoked?
+  end
+
+  test "a learner still waiting for approval has no editor switch" do
+    sign_in_as(users(:admin))
+
+    get learner_path(users(:one))
+
+    assert_select "#editor-heading", count: 0
+  end
+
   test "an admin's own page has no editor switch" do
     sign_in_as(users(:admin))
 

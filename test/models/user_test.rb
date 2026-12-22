@@ -45,4 +45,22 @@ class UserTest < ActiveSupport::TestCase
     assert users(:two).valid?
     assert users(:newcomer).valid?
   end
+
+  test "admins and approved editors may use the chat-app connector" do
+    assert users(:admin).mcp_access?
+    assert_not users(:two).mcp_access?
+
+    users(:two).editor = true
+    assert users(:two).mcp_access?
+
+    users(:one).editor = true
+    assert_not users(:one).mcp_access?, "an editor still waiting for approval"
+  end
+
+  test "the MCP server gives admins every tool and anyone else the editor set" do
+    assert_equal Mcp::Server::TOOLS, Mcp::Server.tools_for(users(:admin))
+    assert_equal Mcp::Server::EDITOR_TOOLS, Mcp::Server.tools_for(users(:two))
+    assert_equal Mcp::Server::EDITOR_TOOLS, Mcp::Server.tools_for(nil)
+    assert_empty Mcp::Server::EDITOR_TOOLS - Mcp::Server::TOOLS
+  end
 end

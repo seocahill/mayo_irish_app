@@ -19,6 +19,23 @@ class Oauth::EditorAuthorizationTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "an admin sees the consent page" do
+    sign_in_as(users(:admin))
+
+    get authorize_path
+
+    assert_response :success
+  end
+
+  test "an editor who hasn't been let into the beta is sent to sign in" do
+    users(:two).update!(editor: true, approved: false)
+    sign_in_as(users(:two))
+
+    get authorize_path
+
+    assert_redirected_to new_session_path
+  end
+
   test "a plain learner is sent to sign in" do
     sign_in_as(users(:two))
 

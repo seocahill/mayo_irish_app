@@ -10,7 +10,7 @@ module Mcp
                   "lesson text) for Irish or English words, fadas optional, partial words match. " \
                   "Returns each match's type, lesson number, title and a short snippet with the " \
                   "matched words in **bold**, best first, and total (counted up to #{Search::MAX_RESULTS}; truncated " \
-                  "is true when there may be more). Draft lessons are included for admins. " \
+                  "is true when there may be more). Draft lessons are included for admins and editors. " \
                   "Returns the course's own text only; Abairt and the monographs are not searched. Read-only."
       annotations(
         title: "Search the course",
@@ -29,7 +29,7 @@ module Mcp
       )
 
       def self.call(query:, server_context:, limit: nil)
-        search = Search.new(query, include_unpublished: server_context[:user].try(:admin?) == true)
+        search = Search.new(query, include_unpublished: server_context[:user].try(:mcp_access?) == true)
         return error("Give a word or words to search for") if search.blank?
 
         count = (limit || DEFAULT_LIMIT).to_i.clamp(1, Search::MAX_RESULTS)

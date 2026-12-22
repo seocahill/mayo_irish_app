@@ -33,18 +33,35 @@ module Mcp
       Tools::FlaggedReplies
     ].freeze
 
-    # Admin-only: the generic record tools write lessons, vocabulary and phrases
-    # directly, and create_proposal is the designer agent's tool. An editor's
-    # server doesn't list them, so a call to one is refused as an unknown tool.
-    ADMIN_ONLY_TOOLS = [
-      Tools::ListRecords,
-      Tools::GetRecord,
-      Tools::CreateRecord,
-      Tools::UpdateRecord,
-      Tools::CreateProposal
+    # What an editor (a course designer) reaches: the course-design tools and
+    # the read-only reports. An allow-list, so a tool added to TOOLS later stays
+    # admin-only until someone decides editors should have it. Left out on
+    # purpose: list_records, get_record, create_record and update_record (they
+    # read and write lessons, words and grammar directly) and create_proposal
+    # (the designer agent's tool). An editor's server doesn't list them, so a
+    # call to one is refused as an unknown tool.
+    EDITOR_TOOLS = [
+      Tools::CaptureIdea,
+      Tools::ListIdeas,
+      Tools::GetProposal,
+      Tools::CommentOnProposal,
+      Tools::Respond,
+      Tools::AddProposalEvidence,
+      Tools::WhereIsTaught,
+      Tools::MayoForms,
+      Tools::WhatChanged,
+      Tools::SearchCourse,
+      Tools::ReviewQueue,
+      Tools::CourseGaps,
+      Tools::LearnerQuestions,
+      Tools::FillQueue,
+      Tools::ExerciseWords,
+      Tools::RepeatedWords,
+      Tools::WhatLearnersMiss,
+      Tools::WhatLearnersCantFollow,
+      Tools::RecordingsToReview,
+      Tools::FlaggedReplies
     ].freeze
-
-    EDITOR_TOOLS = (TOOLS - ADMIN_ONLY_TOOLS).freeze
 
     # Sent to the chat app when it connects. The one rule from VISION.md that
     # every write tool must keep.
@@ -54,12 +71,19 @@ module Mcp
                    "anything (create_proposal), check review_queue and get_proposal so nothing is proposed twice. " \
                    "A person decides every proposal; nothing here applies one to a lesson."
 
+    # The same rule for an editor's narrower server, which has no create_proposal.
+    EDITOR_INSTRUCTIONS = "Course-design tools for the Gaeilge Mhaigh Eo course. Write comments, evidence and notes " \
+                          "in English. Never compose, correct or guess Irish: Irish comes only from the course, " \
+                          "Abairt, speakers or transcripts, quoted word for word with where it came from. Before " \
+                          "capturing an idea, check review_queue and list_ideas so nothing is suggested twice. " \
+                          "A person decides every proposal; nothing here applies one to a lesson."
+
     def self.build(user)
       ::MCP::Server.new(
         name: "mayo-irish",
         title: user&.admin? ? "Gaeilge Mhaigh Eo Admin" : "Gaeilge Mhaigh Eo Course Design",
         version: "1.0.0",
-        instructions: INSTRUCTIONS,
+        instructions: user&.admin? ? INSTRUCTIONS : EDITOR_INSTRUCTIONS,
         tools: tools_for(user),
         server_context: { user: user }
       )

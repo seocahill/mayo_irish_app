@@ -11,7 +11,7 @@
     </p>
   </header>
 
-  <% unless @learner.admin? %>
+  <% if !@learner.admin? && (@learner.approved? || @learner.editor?) %>
     <section aria-labelledby="editor-heading" class="flex flex-col gap-3">
       <h2 id="editor-heading" class="lesson-section-heading"><%= t(".editor_heading") %></h2>
       <div class="card px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-sm">

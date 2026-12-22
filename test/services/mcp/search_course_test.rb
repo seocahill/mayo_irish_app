@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Mcp::SearchCourseTest < ActiveSupport::TestCase
-  Admin = Struct.new(:email_address, :admin?)
+  Admin = Struct.new(:email_address, :mcp_access?)
 
   setup { SearchIndex.rebuild! }
 
@@ -41,12 +41,18 @@ class Mcp::SearchCourseTest < ActiveSupport::TestCase
     assert_equal Mcp::Tools::SearchCourse::DEFAULT_LIMIT, body["results"].size
   end
 
-  test "drafts are found for admins only" do
+  test "drafts are found for admins and editors only" do
     draft = Lesson.create!(number: 900, title: "Gortbhreac draft", position: 900, published: false)
     SearchIndex.rebuild!
     _, body = run_tool(query: "Gortbhreac")
     assert_includes body["results"].map { |r| r["lesson_number"] }, draft.number
     _, body = run_tool(query: "Gortbhreac", user: Admin.new("x@example.com", false))
+    assert_empty body["results"]
+
+    users(:two).update!(editor: true)
+    _, body = run_tool(query: "Gortbhreac", user: users(:two))
+    assert_includes body["results"].map { |r| r["lesson_number"] }, draft.number
+    _, body = run_tool(query: "Gortbhreac", user: users(:newcomer))
     assert_empty body["results"]
   end
 

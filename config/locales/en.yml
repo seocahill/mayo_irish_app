@@ -631,8 +631,8 @@ en:
       made_editor: "%{email} is now an editor and can use the course-design tools
         from a chat app."
     destroy:
-      no_longer_editor: "%{email} is no longer an editor. Their chat-app connector
-        stops working on its next call."
+      no_longer_editor: "%{email} is no longer an editor, and their chat app has been
+        disconnected."
   learner_question_ideas:
     create:
       blank: Write the idea first.
