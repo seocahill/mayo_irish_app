@@ -1,17 +1,21 @@
 module Oauth
   # RFC 7591 Dynamic Client Registration. Claude POSTs its client metadata here
   # and we provision a public (secret-less) Doorkeeper application scoped to
-  # mcp:access. Access is granted per-user via PKCE + the authorization flow.
+  # mcp:access, plus offline_access for clients like ChatGPT that ask for it to
+  # keep their refresh token (#446). Access is granted per-user via PKCE + the
+  # authorization flow.
   class RegistrationsController < ActionController::Base
     skip_forgery_protection
     rate_limit to: 10, within: 1.minute, with: :rate_limit_exceeded
+
+    SCOPES = "mcp:access offline_access".freeze
 
     def create
       redirect_uris = Array(params[:redirect_uris]).reject(&:blank?)
       application = Doorkeeper::Application.new(
         name: params[:client_name].presence || "MCP Client",
         redirect_uri: redirect_uris.join("\n"),
-        scopes: "mcp:access",
+        scopes: SCOPES,
         confidential: false
       )
 
@@ -23,7 +27,7 @@ module Oauth
           redirect_uris: application.redirect_uri.split,
           grant_types: %w[authorization_code refresh_token],
           token_endpoint_auth_method: "none",
-          scope: "mcp:access"
+          scope: SCOPES
         }, status: :created
       else
         render json: {

@@ -13,7 +13,7 @@ module Oauth
         grant_types_supported: %w[authorization_code refresh_token],
         token_endpoint_auth_methods_supported: %w[none],
         code_challenge_methods_supported: %w[S256],
-        scopes_supported: %w[mcp:access]
+        scopes_supported: %w[mcp:access offline_access]
       }
     end
 
@@ -22,7 +22,7 @@ module Oauth
         resource: mcp_url,
         authorization_servers: [ request.base_url ],
         bearer_methods_supported: %w[header],
-        scopes_supported: %w[mcp:access]
+        scopes_supported: %w[mcp:access offline_access]
       }
     end
   end

@@ -32,7 +32,7 @@ class Oauth::DiscoveryTest < ActionDispatch::IntegrationTest
     body = JSON.parse(@response.body)
     assert body["client_id"].present?
     assert_equal "none", body["token_endpoint_auth_method"]
-    assert_equal "mcp:access", body["scope"]
+    assert_equal "mcp:access offline_access", body["scope"]
 
     application = Doorkeeper::Application.find_by(uid: body["client_id"])
     assert_not application.confidential?, "Claude registers a public (secret-less) client"

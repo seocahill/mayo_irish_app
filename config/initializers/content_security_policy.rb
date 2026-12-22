@@ -63,9 +63,11 @@ end
 
 # The OAuth consent form (MCP connector sign-in) posts to /oauth/authorize,
 # which redirects to the client's https redirect_uri; browsers apply
-# form-action to that redirect too.
+# form-action to that redirect too. Oauth::AuthorizationsController is the
+# app's subclass of Doorkeeper's, which the routes use (#446); it's named here
+# directly so the policy doesn't depend on which class loads first.
 Rails.application.config.to_prepare do
-  Doorkeeper::AuthorizationsController.content_security_policy do |policy|
+  Oauth::AuthorizationsController.content_security_policy do |policy|
     policy.form_action :self, :https
   end
 end

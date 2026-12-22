@@ -303,6 +303,8 @@ en:
     scopes:
       mcp:access: Use the course tools from a chat app, as you (admins get every tool;
         editors get the course-design tools only)
+      offline_access: Stay connected, so the chat app doesn't ask you to sign in again
+        every few hours
   errors:
     messages:
       open_slots:
