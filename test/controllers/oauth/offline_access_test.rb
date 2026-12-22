@@ -46,6 +46,66 @@ class Oauth::OfflineAccessTest < ActionDispatch::IntegrationTest
     assert_equal "mcp:access", app.reload.scopes.to_s, "the stored application is not changed"
   end
 
+  test "an old client's refresh that asks for offline_access still works" do
+    app = Doorkeeper::Application.create!(name: "Claude", redirect_uri: REDIRECT, scopes: "mcp:access", confidential: false)
+    tokens = authorize_and_exchange(app.uid, "mcp:access offline_access")
+
+    post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: tokens["refresh_token"],
+                                     client_id: app.uid, scope: "mcp:access offline_access" }
+
+    assert_response :success
+    assert_equal "mcp:access", JSON.parse(@response.body)["scope"]
+  end
+
+  test "a new client's refresh keeps offline_access, and can't add a scope it never had" do
+    post "/oauth/register", as: :json, params: { client_name: "ChatGPT", redirect_uris: [ REDIRECT ] }
+    client_id = JSON.parse(@response.body)["client_id"]
+    tokens = authorize_and_exchange(client_id, "mcp:access offline_access")
+
+    post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: tokens["refresh_token"],
+                                     client_id: client_id, scope: "mcp:access offline_access" }
+    assert_response :success
+    refreshed = JSON.parse(@response.body)
+    assert_equal "mcp:access offline_access", refreshed["scope"]
+
+    post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: refreshed["refresh_token"],
+                                     client_id: client_id, scope: "mcp:access admin" }
+    assert_response :bad_request
+    assert_equal "invalid_scope", JSON.parse(@response.body)["error"]
+  end
+
+  test "an old client asking for offline_access alone is refused, not given mcp:access" do
+    app = Doorkeeper::Application.create!(name: "Claude", redirect_uri: REDIRECT, scopes: "mcp:access", confidential: false)
+    sign_in_as(users(:admin))
+
+    get oauth_authorization_path(authorize_params(app.uid, "offline_access"))
+
+    assert_no_match(/code=/, @response.location.to_s)
+    assert_match(/invalid_scope|scope is invalid/, @response.location.to_s + @response.body)
+  end
+
+  test "the consent page lets the form post to the client's https redirect" do
+    app = Doorkeeper::Application.create!(name: "ChatGPT", redirect_uri: REDIRECT, scopes: "mcp:access offline_access", confidential: false)
+    sign_in_as(users(:admin))
+
+    get oauth_authorization_path(authorize_params(app.uid, "mcp:access offline_access"))
+
+    assert_response :success
+    assert_match(/form-action 'self' https:/, response.headers["Content-Security-Policy-Report-Only"] || response.headers["Content-Security-Policy"])
+  end
+
+  test "denying on the consent page sends the person back with access_denied" do
+    app = Doorkeeper::Application.create!(name: "ChatGPT", redirect_uri: REDIRECT, scopes: "mcp:access offline_access", confidential: false)
+    sign_in_as(users(:admin))
+
+    delete oauth_authorization_path, params: authorize_params(app.uid, "mcp:access offline_access")
+
+    assert_response :redirect
+    assert_match(/error=access_denied/, @response.location)
+    assert_match(/state=xyz/, @response.location)
+    assert_equal 0, Doorkeeper::AccessGrant.where(application: app).count
+  end
+
   test "claude.ai's current flow, with no scope asked for, is unchanged" do
     app = Doorkeeper::Application.create!(name: "Claude", redirect_uri: REDIRECT, scopes: "mcp:access", confidential: false)
 
