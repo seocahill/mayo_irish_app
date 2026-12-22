@@ -67,4 +67,67 @@ class LearnersControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a[href=?]", learners_path
   end
+
+  test "an admin makes a learner an editor and takes it back" do
+    sign_in_as(users(:admin))
+
+    get learner_path(users(:two))
+    assert_select "form[action=?]", learner_editor_role_path(users(:two)), text: /Make editor/
+
+    post learner_editor_role_path(users(:two))
+    assert_redirected_to learner_path(users(:two))
+    assert users(:two).reload.editor?
+
+    get learner_path(users(:two))
+    assert_select "form[action=?] input[name=_method][value=delete]", learner_editor_role_path(users(:two))
+
+    delete learner_editor_role_path(users(:two))
+    assert_redirected_to learner_path(users(:two))
+    assert_not users(:two).reload.editor?
+  end
+
+  test "taking the editor role back revokes their chat app's tokens" do
+    users(:two).update!(editor: true)
+    app = Doorkeeper::Application.create!(name: "Chat app", redirect_uri: "https://claude.ai/api/mcp/auth_callback",
+                                          scopes: "mcp:access", confidential: false)
+    token = Doorkeeper::AccessToken.create!(resource_owner_id: users(:two).id, application: app,
+                                            scopes: "mcp:access", expires_in: 2.hours, refresh_token: "r-#{SecureRandom.hex}")
+    other = Doorkeeper::AccessToken.create!(resource_owner_id: users(:admin).id, application: app,
+                                            scopes: "mcp:access", expires_in: 2.hours)
+    sign_in_as(users(:admin))
+
+    delete learner_editor_role_path(users(:two))
+
+    assert token.reload.revoked?
+    assert_not other.reload.revoked?
+  end
+
+  test "a learner still waiting for approval has no editor switch" do
+    sign_in_as(users(:admin))
+
+    get learner_path(users(:one))
+
+    assert_select "#editor-heading", count: 0
+  end
+
+  test "an admin's own page has no editor switch" do
+    sign_in_as(users(:admin))
+
+    get learner_path(users(:admin))
+
+    assert_select "#editor-heading", count: 0
+  end
+
+  test "learners and editors can't hand out the editor role" do
+    users(:two).update!(editor: true)
+    sign_in_as(users(:two))
+
+    post learner_editor_role_path(users(:newcomer))
+    assert_redirected_to root_path
+    assert_not users(:newcomer).reload.editor?
+
+    delete learner_editor_role_path(users(:two))
+    assert_redirected_to root_path
+    assert users(:two).reload.editor?
+  end
 end

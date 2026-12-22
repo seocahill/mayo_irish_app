@@ -84,6 +84,7 @@ Rails.application.routes.draw do
   resource :usage, only: :show, controller: "usage"
   resources :learners, only: %i[index show] do
     resource :approval, only: :create, controller: "learner_approvals"
+    resource :editor_role, only: %i[create destroy], controller: "learner_editor_roles"
   end
   resources :native_questions, only: %i[index create]
   resources :course_questions, path: "ask", only: %i[new create]

@@ -64,4 +64,17 @@ class User < ApplicationRecord
   def admin?
     admin
   end
+
+  # Editors are course designers: their chat-app connector reaches the
+  # course-design tools only (Mcp::Server::EDITOR_TOOLS). Admins reach those
+  # and everything else.
+  def editor?
+    editor
+  end
+
+  # Who may authorize and use the chat-app connector. An editor must also have
+  # been let into the beta.
+  def mcp_access?
+    admin? || (editor? && approved?)
+  end
 end

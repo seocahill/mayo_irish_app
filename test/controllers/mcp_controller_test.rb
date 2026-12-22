@@ -355,7 +355,82 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :method_not_allowed
   end
 
+  test "an editor's token lists only the course-design tools" do
+    use_editor_token
+
+    post mcp_path, params: rpc("tools/list").to_json, headers: auth_headers
+    assert_response :success
+    names = JSON.parse(@response.body).dig("result", "tools").map { |t| t["name"] }
+    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps exercise_words fill_queue flagged_replies get_proposal learner_questions list_ideas mayo_forms recordings_to_review repeated_words respond review_queue search_course what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
+    assert_equal "Gaeilge Mhaigh Eo Course Design", Mcp::Server.build(users(:two)).title
+  end
+
+  test "an editor's token is refused the record tools and create_proposal" do
+    use_editor_token
+    lesson = lessons(:one)
+
+    assert_no_difference -> { VocabularyItem.count } do
+      post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+        name: "create_record", arguments: { resource: "vocabulary_items", attributes: { lesson_id: lesson.id, irish: "x", english: "y" } }
+      }).to_json
+    end
+    assert_response :success
+    body = JSON.parse(@response.body)
+    assert(body["error"] || body.dig("result", "isError"), "expected create_record to be refused: #{body}")
+
+    original = lesson.title
+    post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+      name: "update_record", arguments: { resource: "lessons", id: lesson.id, attributes: { title: "Changed" } }
+    }).to_json
+    assert_equal original, lesson.reload.title
+
+    %w[list_records get_record create_proposal].each do |tool|
+      post mcp_path, headers: auth_headers, params: rpc("tools/call", { name: tool, arguments: {} }).to_json
+      body = JSON.parse(@response.body)
+      assert(body["error"] || body.dig("result", "isError"), "expected #{tool} to be refused: #{body}")
+    end
+  end
+
+  test "an editor can use a course-design tool" do
+    use_editor_token
+
+    assert_difference -> { CourseProposal.count }, 1 do
+      post mcp_path, headers: auth_headers, params: rpc("tools/call", {
+        name: "capture_idea", arguments: { text: "A lesson on the bog" }
+      }).to_json
+    end
+    assert_response :success
+  end
+
+  test "an editor's token stops working once the role is taken back" do
+    use_editor_token
+    users(:two).update!(editor: false)
+
+    post mcp_path, params: rpc("tools/list").to_json, headers: auth_headers
+    assert_response :unauthorized
+  end
+
+  test "an editor who hasn't been let into the beta is refused" do
+    use_editor_token
+    users(:two).update!(approved: false)
+
+    post mcp_path, params: rpc("tools/list").to_json, headers: auth_headers
+    assert_response :unauthorized
+  end
+
+  test "a plain learner's token is refused" do
+    @token.update!(resource_owner_id: users(:two).id)
+
+    post mcp_path, params: rpc("tools/list").to_json, headers: auth_headers
+    assert_response :unauthorized
+  end
+
   private
+
+  def use_editor_token
+    users(:two).update!(editor: true)
+    @token.update!(resource_owner_id: users(:two).id)
+  end
 
   def rpc(method, params = {})
     { jsonrpc: "2.0", id: 1, method: method, params: params }
