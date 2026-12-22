@@ -7,13 +7,19 @@
   </header>
 
   <ul class="flex flex-col gap-3" id="course-tools">
+    <% recordings = @counts.recordings %>
+    <% if recordings[:lesson] %>
+      <%= render "tool", key: :recordings, path: lesson_recording_suggestions_path(recordings[:lesson]),
+                         waiting: t(".waiting.recordings", count: recordings[:count]) %>
+    <% end %>
+    <% slots = @counts.open_slots %>
+    <% if slots[:lesson] %>
+      <%= render "tool", key: :open_slots, path: edit_lesson_path(slots[:lesson]),
+                         waiting: t(".waiting.open_slots", count: slots[:count]) %>
+    <% end %>
     <% @tools.each do |key, path| %>
-      <li>
-        <%= link_to send(path), class: "card px-4 py-3 flex flex-col gap-1 min-h-12 hover:border-ink" do %>
-          <span class="font-medium"><%= t(".tools.#{key}.name") %></span>
-          <span class="text-sm text-muted"><%= t(".tools.#{key}.description") %></span>
-        <% end %>
-      </li>
+      <% count = @counts.waiting[key] %>
+      <%= render "tool", key: key, path: send(path), waiting: (t(".waiting.#{key}", count: count) if count) %>
     <% end %>
   </ul>
 </div>
