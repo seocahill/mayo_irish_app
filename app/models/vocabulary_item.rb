@@ -60,6 +60,12 @@ class VocabularyItem < ApplicationRecord
   scope :unclassified, -> { where(part_of_speech: nil) }
   scope :ordered, -> { order(:position) }
   # Said by a speaker: an uploaded recording or an approved one from Abairt.
+  # The SQL side of Lesson#words_open_to_abairt_recordings: no uploaded
+  # recording, and no linked one unless it came from Abairt (it has a credit).
+  scope :open_to_abairt_recordings, -> {
+    left_joins(:audio_attachment).where(active_storage_attachments: { id: nil })
+      .where("COALESCE(vocabulary_items.audio_url, '') = '' OR COALESCE(vocabulary_items.audio_credit, '') <> ''")
+  }
   scope :with_recording, -> { left_joins(:audio_attachment).where("vocabulary_items.audio_url <> '' OR active_storage_attachments.id IS NOT NULL") }
 
   def refresh_noun_form_cards

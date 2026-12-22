@@ -26,6 +26,8 @@ class CourseToolsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-waiting=learners]", count: 0
     assert_select "[data-waiting]", count: 1
     assert_select "#course-tools a[href='#{lesson_recording_suggestions_path(lessons(:one))}']", count: 0
+    assert_select "[data-waiting=open_slots]", count: 0
+    assert_select "#course-tools", text: /Drafts needing Irish/, count: 0
   end
 
   test "waiting Abairt recordings and open slots get their own cards" do

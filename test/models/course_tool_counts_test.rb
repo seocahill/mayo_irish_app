@@ -47,6 +47,24 @@ class CourseToolCountsTest < ActiveSupport::TestCase
     assert_equal lessons(:one), recordings[:lesson]
   end
 
+  test "a word given its own recording since no longer counts as waiting" do
+    dog = vocabulary_items(:dog)
+    suggestion(dog, 1, check_passed: true)
+    dog.update!(audio_url: "https://example.test/dog.mp3", audio_credit: nil)
+
+    assert_equal({ count: 0, lesson: nil }, CourseToolCounts.new.recordings)
+
+    dog.update!(audio_credit: "Abairt")
+    assert_equal 1, CourseToolCounts.new.recordings[:count], "a recording taken from Abairt can still be changed"
+  end
+
+  test "open slots left on a published lesson don't count as drafts needing Irish" do
+    slot = lessons(:one).lesson_slots.new(slot_type: "dialogue", spec: "At the bog")
+    slot.save!(validate: false)
+
+    assert_equal({ count: 0, lesson: nil }, CourseToolCounts.new.open_slots)
+  end
+
   test "counts open slots and leads to the draft with the oldest" do
     draft = Lesson.create!(number: 901, title: "Draft", position: 901, published: false)
     draft.lesson_slots.create!(slot_type: "dialogue", spec: "At the shop", created_at: 2.days.ago)

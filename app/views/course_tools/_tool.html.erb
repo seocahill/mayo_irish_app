@@ -1,4 +1,4 @@
-<%# One course tool card. `waiting` is a short count of the work there ("3 to decide"), or nil when there's none. %>
+<%# locals: key (Symbol, a course_tools.show.tools key), path (String), waiting (String or nil: a short count such as "3 to decide", nil when nothing is waiting) %>
 <li>
   <%= link_to path, class: "card px-4 py-3 flex flex-col gap-1 min-h-12 hover:border-ink" do %>
     <span class="flex flex-wrap items-baseline justify-between gap-x-3">
