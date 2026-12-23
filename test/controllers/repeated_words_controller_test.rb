@@ -72,4 +72,16 @@ class RepeatedWordsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_path
   end
+
+  test "editors see it without the edit links" do
+    users(:two).update!(editor: true)
+    sign_in_as(users(:two))
+
+    get repeated_words_path
+
+    assert_select "#repeated-word-item-#{@repeat.id}" do
+      assert_select "a[href='#{lesson_path(@two)}']"
+      assert_select "a[href='#{edit_lesson_path(@two)}']", count: 0
+    end
+  end
 end

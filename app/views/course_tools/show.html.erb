@@ -18,7 +18,7 @@
                          waiting: t(".waiting.open_slots", count: slots[:count]) %>
     <% end %>
     <% @tools.each do |key, path| %>
-      <% count = @counts.waiting[key] %>
+      <% count = @counts.waiting[key] if @admin %>
       <%= render "tool", key: key, path: send(path), waiting: (t(".waiting.#{key}", count: count) if count) %>
     <% end %>
   </ul>

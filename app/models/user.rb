@@ -79,9 +79,9 @@ class User < ApplicationRecord
     admin? || (editor? && approved?)
   end
 
-  # Who may authorize and use the chat-app connector. An editor must also have
-  # been let into the beta.
+  # Who may authorize and use the chat-app connector: the same people as the
+  # course-design pages.
   def mcp_access?
-    admin? || (editor? && approved?)
+    course_designer?
   end
 end

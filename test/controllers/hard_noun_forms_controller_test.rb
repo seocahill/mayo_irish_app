@@ -76,4 +76,17 @@ class HardNounFormsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_path
   end
+
+  test "editors see it without the edit link" do
+    [ false, false, true ].each { |correct| log(users(:two), correct) }
+    users(:two).update!(editor: true)
+    sign_in_as(users(:two))
+
+    get hard_noun_forms_path
+
+    assert_select "#hard-noun-form-#{@item.id}-plural" do
+      assert_select "a[href='#{lesson_path(@item.lesson)}']"
+      assert_select "a[href='#{edit_lesson_path(@item.lesson)}']", count: 0
+    end
+  end
 end

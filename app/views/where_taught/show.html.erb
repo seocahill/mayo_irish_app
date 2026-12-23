@@ -75,7 +75,7 @@
           <% @locator.clips.each do |clip| %>
             <% item = clip.vocabulary_item %>
             <li class="px-4 py-3" id="where-taught-clip-<%= clip.id %>">
-              <p><%= link_to clip.irish, listening_clip_path(clip), lang: "ga", class: "underline" %>
+              <p><% if clip.hidden? && !current_user.admin? %><span lang="ga"><%= clip.irish %></span><% else %><%= link_to clip.irish, listening_clip_path(clip), lang: "ga", class: "underline" %><% end %>
                 <% if clip.hidden? %><span class="chip text-[10px]"><%= t(".hidden") %></span><% end %></p>
               <p class="text-muted"><%= clip.english %></p>
               <p class="mt-1 text-xs text-muted flex flex-wrap gap-x-3 gap-y-1">

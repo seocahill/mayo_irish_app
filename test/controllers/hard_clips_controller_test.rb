@@ -54,4 +54,20 @@ class HardClipsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_session_path
   end
+
+  test "editors see it without the admin-only lesson clips link" do
+    item = vocabulary_items(:dog)
+    clip = ListeningClip.create!(vocabulary_item: item, abairt_entry_id: 1, irish: "one madra two", english: "a phrase",
+                                 audio_url: "https://clips.test/1", word_count: 3)
+    users(:two).listens.create!(listening_clip: clip, understood: false)
+    users(:two).update!(editor: true)
+    sign_in_as(users(:two))
+
+    get hard_clips_path
+
+    assert_select "#hard-clip-#{clip.id}" do
+      assert_select "a[href='#{listening_clip_path(clip)}']"
+      assert_select "a[href='#{lesson_listening_clips_path(item.lesson)}']", count: 0
+    end
+  end
 end

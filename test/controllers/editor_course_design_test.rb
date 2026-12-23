@@ -88,7 +88,8 @@ class EditorCourseDesignTest < ActionDispatch::IntegrationTest
     sign_in_as(@editor)
 
     [ vocabulary_gaps_path, course_proposals_path, dialect_substitutions_path, usage_path, learners_path,
-      flagged_replies_path, learner_questions_path, edit_lesson_path(lessons(:one)) ].each do |path|
+      flagged_replies_path, learner_questions_path, edit_lesson_path(lessons(:one)), edit_exercise_path(exercises(:one)),
+      lesson_listening_clips_path(lessons(:one)), lesson_recording_suggestions_path(lessons(:one)) ].each do |path|
       get path
       assert_response :redirect, "#{path} should stay admin-only"
     end
@@ -114,6 +115,44 @@ class EditorCourseDesignTest < ActionDispatch::IntegrationTest
     sign_in_as(users(:one).tap { |u| u.update!(approved: true) })
     get lesson_path(draft)
     assert_redirected_to root_path
+  end
+
+  test "an editor reading a draft records no visit and gets no learner or admin buttons" do
+    draft = Lesson.create!(number: 9301, title: "Draft Lesson", position: 9301, published: false)
+    draft.vocabulary_items.create!(irish: "focal", english: "word")
+    sign_in_as(@editor)
+
+    assert_no_difference -> { LessonVisit.count } do
+      get lesson_path(draft)
+    end
+
+    assert_select "[data-test=draft-for-editors]"
+    [ lesson_quiz_path(draft), lesson_conversation_path(draft), lesson_chat_path(draft), edit_lesson_path(draft),
+      lesson_path(draft, preview: 1) ].each do |path|
+      assert_select "a[href='#{path}']", count: 0
+    end
+  end
+
+  test "an editor on a published lesson gets the usual learner buttons and a visit" do
+    sign_in_as(@editor)
+
+    assert_difference -> { LessonVisit.count } do
+      get lesson_path(lessons(:one))
+    end
+
+    assert_select "a[href='#{lesson_quiz_path(lessons(:one))}']"
+    assert_select "[data-test=draft-for-editors]", count: 0
+  end
+
+  test "hidden clips in Where is it taught aren't links for editors" do
+    clip = ListeningClip.create!(vocabulary_item: vocabulary_items(:dog), abairt_entry_id: 7, irish: "one madra two",
+                                 english: "a phrase", audio_url: "https://clips.test/7", word_count: 3, status: "hidden")
+    sign_in_as(@editor)
+
+    get where_taught_path(q: "madra")
+
+    assert_select "a[href='#{listening_clip_path(clip)}']", count: 0
+    assert_select "span[lang=ga]", text: "one madra two"
   end
 
   test "editors get the editors' part of the guide" do
