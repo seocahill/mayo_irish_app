@@ -1,6 +1,6 @@
-# Admin-only: where a word is taught, heard and practised across the course.
+# Admins and editors: where a word is taught, heard and practised across the course.
 class WhereTaughtController < ApplicationController
-  before_action :require_admin
+  before_action :require_course_designer
 
   def show
     @query = params[:q].to_s.strip

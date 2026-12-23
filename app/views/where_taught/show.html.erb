@@ -27,7 +27,7 @@
             <li class="card px-4 py-3 text-sm" id="where-taught-item-<%= item.id %>">
               <p><span lang="ga" class="font-semibold"><%= item.irish %></span> <span class="text-muted">· <%= item.english %></span></p>
               <p class="mt-1"><%= link_to item.lesson.display_title, lesson_path(item.lesson), class: "underline" %><% unless item.lesson.published? %> <span class="chip text-[10px]"><%= t(".draft") %></span><% end %>
-                <span class="text-muted">· <%= link_to t(".edit"), edit_lesson_path(item.lesson), class: "underline" %></span></p>
+                <% if current_user.admin? %><span class="text-muted">· <%= link_to t(".edit"), edit_lesson_path(item.lesson), class: "underline" %></span><% end %></p>
               <p class="mt-1 text-xs text-muted flex flex-wrap gap-x-3 gap-y-1">
                 <span><%= match.has_recording ? t(".recorded") : t(".not_recorded") %></span>
                 <span><%= t(".clips", count: match.listening_clips) %></span>

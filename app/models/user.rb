@@ -72,6 +72,13 @@ class User < ApplicationRecord
     editor
   end
 
+  # Who may open the Course design page, its read-only reports, draft
+  # lessons and the editors' part of the guide (#455). An editor must also
+  # have been let into the beta, as for the connector.
+  def course_designer?
+    admin? || (editor? && approved?)
+  end
+
   # Who may authorize and use the chat-app connector. An editor must also have
   # been let into the beta.
   def mcp_access?

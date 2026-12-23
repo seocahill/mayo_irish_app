@@ -117,6 +117,7 @@ en:
   course_tools:
     show:
       eyebrow: Admin
+      eyebrow_editor: For editors
       summary: Everything for designing and looking after the course, in one place.
       title: Course tools
       tools:

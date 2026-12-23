@@ -30,7 +30,7 @@
           </dl>
           <p class="mt-1 text-xs flex flex-wrap gap-x-4">
             <%= link_to recording_path(row.recording_id), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".open_recording") %><span class="sr-only"> <%= title %></span><% end %>
-            <%= link_to recording_path(row.recording_id, anchor: "questions"), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".add_questions") %><span class="sr-only"> <%= title %></span><% end %>
+            <% if current_user.admin? %><%= link_to recording_path(row.recording_id, anchor: "questions"), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".add_questions") %><span class="sr-only"> <%= title %></span><% end %><% end %>
           </p>
         </li>
       <% end %>

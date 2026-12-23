@@ -44,9 +44,11 @@
                     · <%= t(".fields.genitive") %>: <span lang="ga"><%= item.genitive.presence || t(".blank") %></span>
                   </p>
                 <% end %>
-                <p class="text-xs">
-                  <%= link_to edit_lesson_path(item.lesson), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".edit") %><span class="sr-only"> <%= item.irish %>, <%= item.lesson.display_title %></span><% end %>
-                </p>
+                <% if current_user.admin? %>
+                  <p class="text-xs">
+                    <%= link_to edit_lesson_path(item.lesson), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".edit") %><span class="sr-only"> <%= item.irish %>, <%= item.lesson.display_title %></span><% end %>
+                  </p>
+                <% end %>
               </li>
             <% end %>
           </ul>

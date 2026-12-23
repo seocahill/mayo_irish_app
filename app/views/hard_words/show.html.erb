@@ -32,7 +32,7 @@
             <% if item.irish.to_s.strip.length >= WordLocator::MIN_LENGTH %>
               <%= link_to where_taught_path(q: item.irish), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".where_taught") %><span class="sr-only"> <%= item.irish %></span><% end %>
             <% end %>
-            <%= link_to edit_lesson_path(item.lesson), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".edit") %><span class="sr-only"> <%= item.lesson.display_title %></span><% end %>
+            <% if current_user.admin? %><%= link_to edit_lesson_path(item.lesson), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".edit") %><span class="sr-only"> <%= item.lesson.display_title %></span><% end %><% end %>
           </p>
         </li>
       <% end %>

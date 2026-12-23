@@ -48,8 +48,9 @@ class LessonsController < ApplicationController
 
   def show
     # Draft lessons (e.g. created via the MCP connector) are hidden from learners
-    # until an admin publishes them.
-    unless @lesson.published? || current_user&.admin?
+    # until an admin publishes them. Editors can read them too (#455): the
+    # course-design reports link to drafts.
+    unless @lesson.published? || current_user&.course_designer?
       redirect_to(root_path, alert: t("lessons.flash.not_found")) and return
     end
 

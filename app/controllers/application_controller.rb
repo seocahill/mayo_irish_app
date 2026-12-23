@@ -19,6 +19,13 @@ class ApplicationController < ActionController::Base
     redirect_to root_path unless current_user&.admin?
   end
 
+  # Admins and editors (course designers, #455): the Course design page and
+  # the reports that only read. Anything that changes the course or shows
+  # learners stays behind require_admin.
+  def require_course_designer
+    redirect_to root_path unless current_user&.course_designer?
+  end
+
   def current_user
     Current.session&.user
   end
