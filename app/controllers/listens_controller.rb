@@ -10,6 +10,9 @@ class ListensController < ApplicationController
                                      .distinct.pluck(:abairt_recording_id, :abairt_recording_title).to_h
     @listens = current_user.listens.joins(:listening_clip).merge(ListeningClip.visible_to(current_user))
                            .includes(listening_clip: :vocabulary_item).order(updated_at: :desc).limit(SHOWN)
+    # A clip whose lesson isn't published (any more) stays in the list but has
+    # no Try again link, as its page would be not found (#459).
+    @reachable_clip_ids = ListeningClip.reachable_by(current_user).where(id: @listens.map(&:listening_clip_id)).pluck(:id).to_set
   end
 
   def create

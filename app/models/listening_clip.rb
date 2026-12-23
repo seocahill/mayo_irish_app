@@ -18,10 +18,16 @@ class ListeningClip < ApplicationRecord
   scope :visible_to, ->(user) { user&.admin? ? all : listed }
   scope :in_published_lessons, -> { where(vocabulary_item: VocabularyItem.where(lesson: Lesson.published)) }
   # What a person can open directly (the clip's page, its dictation and its
-  # listening time): for anyone but admins, listed clips whose word is in a
-  # published lesson, since the clip finder also lists clips for drafts (#459).
+  # listening time). The clip finder also lists clips for drafts, so learners
+  # get only listed clips whose word is in a published lesson (#459); editors
+  # get every listed clip, as they read drafts; admins get everything.
   # Progress counts keep using visible_to, so no learner's figures change.
-  scope :reachable_by, ->(user) { user&.admin? ? all : listed.in_published_lessons }
+  scope :reachable_by, ->(user) {
+    if user&.admin? then all
+    elsif user&.course_designer? then listed
+    else listed.in_published_lessons
+    end
+  }
   scope :shortest_first, -> { order(:word_count, :id) }
 
   # The shortest clip the learner hasn't listened to yet that uses a word from these lessons.

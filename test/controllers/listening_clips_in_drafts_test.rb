@@ -29,13 +29,29 @@ class ListeningClipsInDraftsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "editors can't either: they aren't admins" do
+  test "editors can open it, as they read drafts and the reports link to its clips" do
     users(:two).update!(editor: true)
     sign_in_as(users(:two))
 
     get listening_clip_path(@clip)
+    assert_response :success
 
-    assert_response :not_found
+    get where_taught_path(q: "focal")
+    assert_select "a[href='#{listening_clip_path(@clip)}']"
+  end
+
+  test "a learner's listen to a clip whose lesson isn't published stays listed, without a Try again link" do
+    users(:two).listens.create!(listening_clip: @clip, understood: false)
+    published = ListeningClip.create!(vocabulary_item: vocabulary_items(:dog), abairt_entry_id: 951, irish: "an madra sin",
+                                      english: "that dog", audio_url: "https://clips.test/951", word_count: 3)
+    users(:two).listens.create!(listening_clip: published, understood: true)
+    sign_in_as(users(:two))
+
+    get listens_path
+
+    assert_select "audio[src='https://clips.test/950']"
+    assert_select "a[href='#{listening_clip_path(@clip)}']", count: 0
+    assert_select "a[href='#{listening_clip_path(published)}']"
   end
 
   test "learners reach it once the lesson is published" do
@@ -47,11 +63,15 @@ class ListeningClipsInDraftsTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "admins can still open it" do
+  test "admins can still open and use it" do
     sign_in_as(users(:admin))
 
     get listening_clip_path(@clip)
-
     assert_response :success
+
+    post listening_clip_dictation_path(@clip), params: { heard: "an focal" }
+    assert_response :success
+    patch listening_clip_listening_time_path(@clip), params: { seconds: 30 }
+    assert_response :no_content
   end
 end

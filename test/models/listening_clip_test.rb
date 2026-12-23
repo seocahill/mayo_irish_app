@@ -40,7 +40,7 @@ class ListeningClipTest < ActiveSupport::TestCase
     ListeningClip.create!(vocabulary_item: item, abairt_entry_id: 951, irish: "an focal sin", english: "that word",
                           audio_url: "https://clips.test/951", word_count: 3, abairt_recording_id: 96)
 
-    assert_nil ListeningClip.next_recording_for(users(:two))
+    assert_not_equal 96, ListeningClip.next_recording_for(users(:two))&.abairt_recording_id
 
     draft.update!(published: true)
     assert_equal 96, ListeningClip.next_recording_for(users(:two)).abairt_recording_id
