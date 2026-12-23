@@ -62,7 +62,8 @@ class QuizzesController < ApplicationController
   private
 
   def set_lesson
-    @lesson = Lesson.find_by!(number: params[:lesson_id])
+    # A draft has no quiz for anyone but admins, as with its chat (#457).
+    @lesson = Lesson.visible_to(current_user).find_by!(number: params[:lesson_id])
   end
 
   # Cards still to come in a round that have been left out of quizzes since it
