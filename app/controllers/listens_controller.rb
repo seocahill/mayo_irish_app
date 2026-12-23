@@ -13,7 +13,7 @@ class ListensController < ApplicationController
   end
 
   def create
-    clip = ListeningClip.visible_to(current_user).find(params[:listening_clip_id])
+    clip = ListeningClip.reachable_by(current_user).find(params[:listening_clip_id])
     current_user.listens.find_or_initialize_by(listening_clip: clip)
                 .update!(understood: ActiveModel::Type::Boolean.new.cast(params.expect(:understood)))
 

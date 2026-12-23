@@ -1,0 +1,57 @@
+require "test_helper"
+
+# The clip finder lists clips for draft lessons' words too, so learners must
+# not reach those clips, or be offered their whole recordings, until the
+# lesson is published (#459).
+class ListeningClipsInDraftsTest < ActionDispatch::IntegrationTest
+  setup do
+    @draft = Lesson.create!(number: 9500, title: "Draft", position: 9500, published: false)
+    item = @draft.vocabulary_items.create!(irish: "focal", english: "word")
+    @clip = ListeningClip.create!(vocabulary_item: item, abairt_entry_id: 950, irish: "an focal sin", english: "that word",
+                                  audio_url: "https://clips.test/950", word_count: 3, abairt_recording_id: 95)
+  end
+
+  test "learners can't open a draft lesson's clip or use it" do
+    sign_in_as(users(:two))
+
+    get listening_clip_path(@clip)
+    assert_response :not_found
+
+    assert_no_difference -> { Listen.count } do
+      post listening_clip_listen_path(@clip), params: { understood: true }
+    end
+    assert_response :not_found
+
+    post listening_clip_dictation_path(@clip), params: { heard: "an focal" }
+    assert_response :not_found
+
+    patch listening_clip_listening_time_path(@clip), params: { seconds: 30 }
+    assert_response :not_found
+  end
+
+  test "editors can't either: they aren't admins" do
+    users(:two).update!(editor: true)
+    sign_in_as(users(:two))
+
+    get listening_clip_path(@clip)
+
+    assert_response :not_found
+  end
+
+  test "learners reach it once the lesson is published" do
+    @draft.update!(published: true)
+    sign_in_as(users(:two))
+
+    get listening_clip_path(@clip)
+
+    assert_response :success
+  end
+
+  test "admins can still open it" do
+    sign_in_as(users(:admin))
+
+    get listening_clip_path(@clip)
+
+    assert_response :success
+  end
+end

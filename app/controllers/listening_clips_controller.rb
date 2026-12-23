@@ -4,7 +4,7 @@ class ListeningClipsController < ApplicationController
   before_action :require_admin, only: :update
 
   def show
-    @clip = ListeningClip.visible_to(current_user).includes(:vocabulary_item).find(params[:id])
+    @clip = ListeningClip.reachable_by(current_user).includes(:vocabulary_item).find(params[:id])
   end
 
   def update

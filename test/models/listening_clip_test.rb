@@ -33,4 +33,16 @@ class ListeningClipTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordInvalid) { clip(1, words: 1) }
     assert_raises(ActiveRecord::RecordInvalid) { clip(2, words: 20) }
   end
+
+  test "next_recording_for skips recordings only a draft lesson leads to" do
+    draft = Lesson.create!(number: 9501, title: "Draft", position: 0, published: false)
+    item = draft.vocabulary_items.create!(irish: "focal", english: "word")
+    ListeningClip.create!(vocabulary_item: item, abairt_entry_id: 951, irish: "an focal sin", english: "that word",
+                          audio_url: "https://clips.test/951", word_count: 3, abairt_recording_id: 96)
+
+    assert_nil ListeningClip.next_recording_for(users(:two))
+
+    draft.update!(published: true)
+    assert_equal 96, ListeningClip.next_recording_for(users(:two)).abairt_recording_id
+  end
 end
