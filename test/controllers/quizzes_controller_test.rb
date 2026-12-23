@@ -106,4 +106,40 @@ class QuizzesControllerTest < ActionDispatch::IntegrationTest
     ids = session.to_h.values.find { |v| v.is_a?(Hash) && v["ids"] }["ids"]
     assert_empty QuizQuestion.where(id: ids).grammar_of_word_cards
   end
+
+  test "a draft lesson's quiz is not found for learners, and builds nothing" do
+    draft = Lesson.create!(number: 9400, title: "Draft", position: 9400, published: false)
+    draft.vocabulary_items.create!(irish: "focal", english: "word")
+    sign_in_as(@user)
+
+    assert_no_difference -> { QuizQuestion.count } do
+      get lesson_quiz_path(draft)
+    end
+    assert_response :not_found
+
+    delete reset_lesson_quiz_path(draft)
+    assert_response :not_found
+  end
+
+  test "an answer to a round on a lesson since unpublished records nothing" do
+    sign_in_as(@user)
+    get lesson_quiz_path(@lesson)
+    question = current_question
+    @lesson.update!(published: false)
+
+    assert_no_difference -> { QuizReview.count } do
+      post answer_lesson_quiz_path(@lesson), params: { question_id: question.id, choice: question.answer }
+    end
+    assert_response :not_found
+  end
+
+  test "admins can still try a draft lesson's quiz" do
+    draft = Lesson.create!(number: 9401, title: "Draft", position: 9401, published: false)
+    draft.vocabulary_items.create!(irish: "focal", english: "word")
+    sign_in_as(users(:admin))
+
+    get lesson_quiz_path(draft)
+
+    assert_response :success
+  end
 end
