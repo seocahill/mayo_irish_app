@@ -64,4 +64,20 @@ class HardRecordingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_session_path
   end
+
+  test "editors see it without the admin-only questions link" do
+    item = vocabulary_items(:dog)
+    ListeningClip.create!(vocabulary_item: item, abairt_entry_id: 1, irish: "one madra two", english: "a phrase",
+                          audio_url: "https://clips.test/1", word_count: 3, abairt_recording_id: 15)
+    users(:two).listening_times.create!(abairt_recording_id: 15, seconds: 60, followed: false)
+    users(:two).update!(editor: true)
+    sign_in_as(users(:two))
+
+    get hard_recordings_path
+
+    assert_select "#hard-recording-15" do
+      assert_select "a[href='#{recording_path(15)}']"
+      assert_select "a[href='#{recording_path(15, anchor: "questions")}']", count: 0
+    end
+  end
 end

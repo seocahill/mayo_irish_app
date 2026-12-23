@@ -1,24 +1,24 @@
 <% content_for :title, t(".title") %>
 <div class="max-w-2xl mx-auto flex flex-col gap-8">
   <header>
-    <p class="eyebrow"><%= t(".eyebrow") %></p>
+    <p class="eyebrow"><%= @admin ? t(".eyebrow") : t(".eyebrow_editor") %></p>
     <h1 class="font-display text-3xl leading-tight"><%= t(".title") %></h1>
     <p class="text-muted mt-1 text-sm"><%= t(".summary") %></p>
   </header>
 
   <ul class="flex flex-col gap-3" id="course-tools">
-    <% recordings = @counts.recordings %>
-    <% if recordings[:lesson] %>
+    <% recordings = @counts.recordings if @admin %>
+    <% if recordings&.dig(:lesson) %>
       <%= render "tool", key: :recordings, path: lesson_recording_suggestions_path(recordings[:lesson]),
                          waiting: t(".waiting.recordings", count: recordings[:count]) %>
     <% end %>
-    <% slots = @counts.open_slots %>
-    <% if slots[:lesson] %>
+    <% slots = @counts.open_slots if @admin %>
+    <% if slots&.dig(:lesson) %>
       <%= render "tool", key: :open_slots, path: edit_lesson_path(slots[:lesson]),
                          waiting: t(".waiting.open_slots", count: slots[:count]) %>
     <% end %>
     <% @tools.each do |key, path| %>
-      <% count = @counts.waiting[key] %>
+      <% count = @counts.waiting[key] if @admin %>
       <%= render "tool", key: key, path: send(path), waiting: (t(".waiting.#{key}", count: count) if count) %>
     <% end %>
   </ul>

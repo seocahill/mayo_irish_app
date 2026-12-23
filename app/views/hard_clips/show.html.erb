@@ -36,7 +36,7 @@
           </dl>
           <p class="mt-1 text-xs flex flex-wrap gap-x-4">
             <%= link_to listening_clip_path(clip), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".open_clip") %><span class="sr-only"> <%= clip.irish %></span><% end %>
-            <%= link_to lesson_listening_clips_path(item.lesson), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".lesson_clips") %><span class="sr-only"> <%= item.lesson.display_title %></span><% end %>
+            <% if current_user.admin? %><%= link_to lesson_listening_clips_path(item.lesson), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".lesson_clips") %><span class="sr-only"> <%= item.lesson.display_title %></span><% end %><% end %>
           </p>
         </li>
       <% end %>

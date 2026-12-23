@@ -76,4 +76,17 @@ class HardExercisesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_path
   end
+
+  test "editors see it without the edit link" do
+    [ false, false, true ].each { |correct| log(users(:two), correct) }
+    users(:two).update!(editor: true)
+    sign_in_as(users(:two))
+
+    get hard_exercises_path
+
+    assert_select "#hard-exercise-#{@exercise.id}" do
+      assert_select "a[href='#{lesson_path(lessons(:one), anchor: 'exercises')}']"
+      assert_select "a[href='#{edit_exercise_path(@exercise)}']", count: 0
+    end
+  end
 end

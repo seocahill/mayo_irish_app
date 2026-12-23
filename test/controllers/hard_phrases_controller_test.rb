@@ -71,4 +71,24 @@ class HardPhrasesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_session_path
   end
+
+  test "editors see it without the edit link" do
+    lesson = lessons(:one)
+    phrase = lesson.phrases.create!(irish: "Tá sé fuar", english: "it is cold")
+    QuizQuestion.sync_for(lesson)
+    question = QuizQuestion.find_by!(source: phrase, direction: "ga_en")
+    [ false, false, true ].each do |correct|
+      ReviewLog.create!(user: users(:two), quiz_question: question, prompt: question.prompt, correct: correct,
+                        answered_at: 1.day.ago, box_before: 1, box_after: 1)
+    end
+    users(:two).update!(editor: true)
+    sign_in_as(users(:two))
+
+    get hard_phrases_path
+
+    assert_select "#hard-phrase-#{phrase.id}" do
+      assert_select "a[href='#{lesson_path(lesson)}']"
+      assert_select "a[href='#{edit_lesson_path(lesson)}']", count: 0
+    end
+  end
 end

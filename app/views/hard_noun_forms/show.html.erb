@@ -35,9 +35,11 @@
               <dd><%= link_to item.lesson.display_title, lesson_path(item.lesson), class: "underline" %><% unless item.lesson.published? %> <span class="chip text-[10px]"><%= t(".draft") %></span><% end %></dd>
             </div>
           </dl>
-          <p class="mt-1 text-xs flex flex-wrap gap-x-4">
-            <%= link_to edit_lesson_path(item.lesson), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".edit") %><span class="sr-only"> <%= item.irish %>, <%= item.lesson.display_title %></span><% end %>
-          </p>
+          <% if current_user.admin? %>
+            <p class="mt-1 text-xs flex flex-wrap gap-x-4">
+              <%= link_to edit_lesson_path(item.lesson), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".edit") %><span class="sr-only"> <%= item.irish %>, <%= item.lesson.display_title %></span><% end %>
+            </p>
+          <% end %>
         </li>
       <% end %>
     </ol>

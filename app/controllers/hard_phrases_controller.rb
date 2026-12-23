@@ -1,6 +1,6 @@
-# Admin-only: the phrases learners miss most in review, with their grammar rule.
+# Admins and editors: the phrases learners miss most in review, with their grammar rule.
 class HardPhrasesController < ApplicationController
-  before_action :require_admin
+  before_action :require_course_designer
 
   def show
     @rows = HardPhrases.new.rows

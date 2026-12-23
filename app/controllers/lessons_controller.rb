@@ -48,8 +48,9 @@ class LessonsController < ApplicationController
 
   def show
     # Draft lessons (e.g. created via the MCP connector) are hidden from learners
-    # until an admin publishes them.
-    unless @lesson.published? || current_user&.admin?
+    # until an admin publishes them. Editors can read them too (#455): the
+    # course-design reports link to drafts.
+    unless @lesson.published? || current_user&.course_designer?
       redirect_to(root_path, alert: t("lessons.flash.not_found")) and return
     end
 
@@ -63,8 +64,12 @@ class LessonsController < ApplicationController
     @next_lesson = @lesson.next_lesson(reader)
     @also_in = RepeatedWords.elsewhere(@lesson.vocabulary_items, lessons: Lesson.visible_to(reader))
 
+    # An editor reading a draft (#455) is looking at it, not learning it: no
+    # visit is recorded and the learner buttons are left off until it's out.
+    @reading_draft = !@lesson.published? && !current_user&.admin?
+
     if current_user
-      LessonVisit.record(user: current_user, lesson: @lesson)
+      LessonVisit.record(user: current_user, lesson: @lesson) unless @reading_draft
       # Grammar / texts / exercises still come from the chat tutor's mastery
       # markers; vocabulary is now driven by the quiz tracker (source of truth).
       @section_progress = current_user.section_progresses

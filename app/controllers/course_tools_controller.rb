@@ -1,7 +1,9 @@
-# One page linking the admin-only course-design tools, with how much is
-# waiting on each (#447).
+# One page linking the course-design tools, with how much is waiting on each
+# (#447). Editors (course designers, #455) see only the reports that read the
+# course and what learners find hard; the tools that change things or show
+# learners stay admin-only.
 class CourseToolsController < ApplicationController
-  before_action :require_admin
+  before_action :require_course_designer
 
   TOOLS = {
     gaps: :vocabulary_gaps_path,
@@ -22,8 +24,14 @@ class CourseToolsController < ApplicationController
     flagged_replies: :flagged_replies_path
   }.freeze
 
+  EDITOR_TOOLS = %i[
+    where_taught repeated_words hard_words hard_phrases hard_exercises
+    hard_genders hard_noun_forms hard_clips hard_recordings
+  ].freeze
+
   def show
-    @tools = TOOLS
+    @admin = current_user.admin?
+    @tools = @admin ? TOOLS : TOOLS.slice(*EDITOR_TOOLS)
     @counts = CourseToolCounts.new
   end
 end

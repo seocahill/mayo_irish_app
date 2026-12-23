@@ -36,9 +36,11 @@
               <dd><%= link_to exercise.lesson.display_title, lesson_path(exercise.lesson, anchor: ("exercises" if exercise.answer.present?)), class: "underline" %><% unless exercise.lesson.published? %> <span class="chip text-[10px]"><%= t(".draft") %></span><% end %></dd>
             </div>
           </dl>
-          <p class="mt-1 text-xs flex flex-wrap gap-x-4">
-            <%= link_to edit_exercise_path(exercise), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".edit") %><span class="sr-only"> <%= t("exercises.label", number: exercise.number) %>, <%= exercise.lesson.display_title %></span><% end %>
-          </p>
+          <% if current_user.admin? %>
+            <p class="mt-1 text-xs flex flex-wrap gap-x-4">
+              <%= link_to edit_exercise_path(exercise), class: "underline inline-flex items-center min-h-12 sm:min-h-0" do %><%= t(".edit") %><span class="sr-only"> <%= t("exercises.label", number: exercise.number) %>, <%= exercise.lesson.display_title %></span><% end %>
+            </p>
+          <% end %>
         </li>
       <% end %>
     </ol>

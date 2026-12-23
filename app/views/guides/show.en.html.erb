@@ -17,7 +17,7 @@
       <a href="#listening" class="underline underline-offset-2 text-muted hover:text-ink">Listening</a>
       <a href="#native-speakers" class="underline underline-offset-2 text-muted hover:text-ink">Native speakers</a>
       <a href="#your-recordings" class="underline underline-offset-2 text-muted hover:text-ink">Your recordings</a>
-      <% if current_user&.admin? %>
+      <% if current_user&.course_designer? %>
         <a href="#editors" class="underline underline-offset-2 text-muted hover:text-ink">For editors</a>
       <% end %>
     </nav>
@@ -189,7 +189,7 @@
     </p>
   </section>
 
-  <% if current_user&.admin? %>
+  <% if current_user&.course_designer? %>
     <%= render "editors" %>
   <% end %>
 
