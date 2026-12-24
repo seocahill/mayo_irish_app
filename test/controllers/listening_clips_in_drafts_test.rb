@@ -60,6 +60,19 @@ class ListeningClipsInDraftsTest < ActionDispatch::IntegrationTest
     assert_not ListeningClip.recording_offered?(95, to: users(:one))
   end
 
+  test "an editor can open that recording, as they read drafts" do
+    users(:two).update!(editor: true)
+    sign_in_as(users(:two))
+    stub_request(:get, "https://abairt.com/api/voice_recordings/95").to_return(status: 200, body: {
+      id: 95, title: "Draft story", audio_url: "https://abairt.test/95.mp3", lines: []
+    }.to_json)
+
+    with_abairt_token { get recording_path(95) }
+
+    assert_response :success
+    assert_select "h1", text: "Draft story"
+  end
+
   test "a learner's past conversation that is no longer offered stays listed, without a link" do
     published = ListeningClip.create!(vocabulary_item: vocabulary_items(:dog), abairt_entry_id: 951, irish: "an madra sin", english: "that dog",
                                       audio_url: "https://clips.test/951", word_count: 3, abairt_recording_id: 96, abairt_recording_title: "Offered")
