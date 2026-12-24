@@ -13,6 +13,10 @@ class ListensController < ApplicationController
     # A clip whose lesson isn't published (any more) stays in the list but has
     # no Try again link, as its page would be not found (#459).
     @reachable_clip_ids = ListeningClip.reachable_by(current_user).where(id: @listens.map(&:listening_clip_id)).pluck(:id).to_set
+    # Likewise a conversation no longer offered (its only clips are in lessons
+    # that aren't published) stays listed without a link (#465).
+    @offered_recording_ids = ListeningClip.reachable_by(current_user).where(abairt_recording_id: @listening_times.map(&:abairt_recording_id))
+                                          .distinct.pluck(:abairt_recording_id).to_set
   end
 
   def create
