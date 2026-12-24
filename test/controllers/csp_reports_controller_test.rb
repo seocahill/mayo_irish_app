@@ -134,6 +134,27 @@ class CspReportsControllerTest < ActionDispatch::IntegrationTest
       end
 
       assert_equal ErrorReporting::CSP_EVENTS_PER_HOUR, sentry_events.size
+
+      # The ones that missed the ceiling were not marked as sent: they get
+      # through in the next hour.
+      travel 1.hour do
+        post csp_reports_path, params: reports.last(5).to_json, headers: { "Content-Type" => "application/reports+json" }
+      end
+      assert_equal ErrorReporting::CSP_EVENTS_PER_HOUR + 5, sentry_events.size
+    end
+  end
+
+  test "an overlong blocked host is capped in the log line and in Sentry" do
+    with_sentry do
+      host = "a" * 5_000 + ".example"
+      lines = capture_warnings do
+        post csp_reports_path, params: { "csp-report" => { "effective-directive" => "img-src", "blocked-uri" => "https://#{host}/x.png" } }.to_json,
+                               headers: { "Content-Type" => "application/csp-report" }
+      end
+
+      blocked = lines.sole[/blocked=(\S+)/, 1]
+      assert_equal 120, blocked.length
+      assert_equal [ "csp-report-only", "img-src", blocked ], sentry_events.sole.fingerprint
     end
   end
 
@@ -173,8 +194,7 @@ class CspReportsControllerTest < ActionDispatch::IntegrationTest
 
   private
     def with_sentry
-      cache = Rails.cache
-      Rails.cache = ActiveSupport::Cache::MemoryStore.new
+      ErrorReporting::CSP_SENT.clear
       ENV["SENTRY_DSN"] = "https://key@o1.ingest.sentry.io/1"
       Sentry.init do |config|
         ErrorReporting.configure(config)
@@ -184,9 +204,9 @@ class CspReportsControllerTest < ActionDispatch::IntegrationTest
       end
       yield
     ensure
-      Sentry.close
       ENV.delete("SENTRY_DSN")
-      Rails.cache = cache
+      ErrorReporting::CSP_SENT.clear
+      Sentry.close if Sentry.initialized?
     end
 
     def sentry_events

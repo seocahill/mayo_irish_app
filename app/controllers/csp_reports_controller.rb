@@ -55,11 +55,12 @@ class CspReportsController < ActionController::Base
         ("source=#{origin(source)}#{path(source) if same_site?(source)}:#{line.to_s.to_i}" if source.present?) ].compact.join(" ")
     end
 
-    # A keyword like "inline" or "eval", or just the scheme and host.
+    # A keyword like "inline" or "eval", or just the scheme and host, cleaned
+    # and capped like everything else a report says.
     def origin(value)
       uri = parse(value)
       return clean(value) unless uri&.scheme
-      uri.host ? "#{uri.scheme}://#{uri.host}" : "#{uri.scheme}:"
+      clean(uri.host ? "#{uri.scheme}://#{uri.host}" : "#{uri.scheme}:")
     end
 
     def path(value)
