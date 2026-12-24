@@ -1,7 +1,8 @@
 # Content-Security-Policy, in report-only mode for now (#362): browsers report
-# what this policy would block to /csp-reports, which logs one line each, and
-# block nothing. Once two weeks of reports are clean from the app's own pages,
-# switch to enforcing by removing the report_only line.
+# what this policy would block to /csp-reports, which logs one line each and
+# sends it to Sentry as a warning (#463), and block nothing. Once two weeks of
+# reports are clean from the app's own pages, switch to enforcing by removing
+# the report_only line.
 #
 # Every script and stylesheet is served from this site (#315), so the policy is
 # tight: scripts from here or carrying this request's nonce (the importmap and

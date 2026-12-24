@@ -39,6 +39,31 @@ module ErrorReporting
     Sentry.set_user(id: user_id) if user_id && defined?(Sentry) && Sentry.initialized?
   end
 
+  # Most CSP warnings sent to Sentry in one clock hour, whatever they say.
+  CSP_EVENTS_PER_HOUR = 30
+  # Which CSP groups were sent lately, and the hourly count. In memory and
+  # capped in size, so forged reports can't fill the disk, and entries expire
+  # properly (the default file cache never expires an unless_exist key). Per
+  # process: good enough to guard the quota.
+  CSP_SENT = ActiveSupport::Cache::MemoryStore.new(size: 1.megabyte)
+
+  # A Content-Security-Policy report-only violation (#463), as a warning
+  # grouped by directive and blocked source. Each group is sent at most once
+  # an hour and no more than CSP_EVENTS_PER_HOUR in all, so a noisy page or a
+  # flood of fake reports can't eat the Sentry quota; the log line still
+  # records every report. A group that misses the hourly ceiling is not marked
+  # as sent, so it gets through once the hour turns.
+  def csp_violation(line, directive:, blocked:)
+    return unless defined?(Sentry) && Sentry.initialized?
+    group = [ "csp-report-only", directive, blocked ]
+    return if CSP_SENT.exist?(group)
+    return if CSP_SENT.increment([ "count", Time.current.beginning_of_hour.to_i ], 1, expires_in: 2.hours).to_i > CSP_EVENTS_PER_HOUR
+
+    CSP_SENT.write(group, true, expires_in: 1.hour)
+    # No backtrace: where the report was received says nothing about it.
+    Sentry.capture_message(line, level: :warning, backtrace: [], fingerprint: group, tags: { csp_directive: directive })
+  end
+
   def scrub(event)
     if (request = event.request)
       request.data = nil

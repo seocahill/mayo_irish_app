@@ -1,8 +1,11 @@
 # Where browsers send Content-Security-Policy violation reports (#362). While
 # the policy is report-only, each report becomes one log line, so the policy
-# can be checked against real pages before it is enforced. Nothing is stored,
-# and only what is needed to fix the policy is logged: the directive, the
-# blocked source's origin and the page path (no query strings).
+# can be checked against real pages before it is enforced. The same line goes
+# to Sentry as a warning (#463), grouped by directive and blocked source and
+# sent at most once an hour for each, because Sentry is where the builder can
+# read them. Nothing is stored, and only what is needed to fix the policy is
+# logged: the directive, the blocked source's origin and the page path (no
+# query strings).
 class CspReportsController < ActionController::Base
   MAX_BODY = 16.kilobytes
 
@@ -13,7 +16,11 @@ class CspReportsController < ActionController::Base
   rate_limit to: 60, within: 1.minute, with: -> { head :too_many_requests }
 
   def create
-    reports.first(10).each { |report| Rails.logger.warn("CSP report-only: #{describe(report)}") }
+    reports.first(10).each do |report|
+      line = "CSP report-only: #{describe(report)}"
+      Rails.logger.warn(line)
+      ErrorReporting.csp_violation(line, directive: clean(directive(report)), blocked: origin(blocked(report)))
+    end
     head :no_content
   end
 
@@ -31,22 +38,29 @@ class CspReportsController < ActionController::Base
       []
     end
 
+    def directive(report)
+      report["effective-directive"] || report["effectiveDirective"] || report["violated-directive"]
+    end
+
+    def blocked(report)
+      report["blocked-uri"] || report["blockedURL"]
+    end
+
     def describe(report)
-      directive = report["effective-directive"] || report["effectiveDirective"] || report["violated-directive"]
-      blocked = report["blocked-uri"] || report["blockedURL"]
       page = report["document-uri"] || report["documentURL"]
       source = report["source-file"] || report["sourceFile"]
       line = report["line-number"] || report["lineNumber"]
 
-      [ "directive=#{clean(directive)}", "blocked=#{origin(blocked)}", "page=#{path(page)}",
+      [ "directive=#{clean(directive(report))}", "blocked=#{origin(blocked(report))}", "page=#{path(page)}",
         ("source=#{origin(source)}#{path(source) if same_site?(source)}:#{line.to_s.to_i}" if source.present?) ].compact.join(" ")
     end
 
-    # A keyword like "inline" or "eval", or just the scheme and host.
+    # A keyword like "inline" or "eval", or just the scheme and host, cleaned
+    # and capped like everything else a report says.
     def origin(value)
       uri = parse(value)
       return clean(value) unless uri&.scheme
-      uri.host ? "#{uri.scheme}://#{uri.host}" : "#{uri.scheme}:"
+      clean(uri.host ? "#{uri.scheme}://#{uri.host}" : "#{uri.scheme}:")
     end
 
     def path(value)
