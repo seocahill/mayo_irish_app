@@ -39,6 +39,24 @@ module ErrorReporting
     Sentry.set_user(id: user_id) if user_id && defined?(Sentry) && Sentry.initialized?
   end
 
+  # Most CSP warnings sent to Sentry in one clock hour, whatever they say.
+  CSP_EVENTS_PER_HOUR = 30
+
+  # A Content-Security-Policy report-only violation (#463), as a warning
+  # grouped by directive and blocked source. Each group is sent at most once
+  # an hour and no more than CSP_EVENTS_PER_HOUR in all, so a noisy page or a
+  # flood of fake reports can't eat the Sentry quota; the log line still
+  # records every report.
+  def csp_violation(line, directive:, blocked:)
+    return unless defined?(Sentry) && Sentry.initialized?
+    return unless Rails.cache.write([ "csp-report-sentry", directive, blocked ], true, expires_in: 1.hour, unless_exist: true)
+    return if Rails.cache.increment([ "csp-report-sentry-count", Time.current.beginning_of_hour.to_i ], 1, expires_in: 2.hours).to_i > CSP_EVENTS_PER_HOUR
+
+    # No backtrace: where the report was received says nothing about it.
+    Sentry.capture_message(line, level: :warning, backtrace: [], fingerprint: [ "csp-report-only", directive, blocked ],
+                                 tags: { csp_directive: directive })
+  end
+
   def scrub(event)
     if (request = event.request)
       request.data = nil

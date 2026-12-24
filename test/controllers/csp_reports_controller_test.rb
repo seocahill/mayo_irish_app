@@ -93,6 +93,60 @@ class CspReportsControllerTest < ActionDispatch::IntegrationTest
     assert_includes lines, "CSP report-only: directive=script-srcxpage/adminFAKE blocked=inline page=-"
   end
 
+  test "a report reaches Sentry as a warning grouped by directive and blocked source, once an hour" do
+    with_sentry do
+      report = { "csp-report" => {
+        "document-uri" => "https://mayo.example/passwords/RESETTOKEN99/edit?email=a@b.ie",
+        "effective-directive" => "script-src-elem", "blocked-uri" => "https://evil.example/x.js?steal=1"
+      } }
+      other = { "csp-report" => { "document-uri" => "https://mayo.example/lessons/3", "effective-directive" => "img-src", "blocked-uri" => "data:" } }
+
+      3.times { post csp_reports_path, params: report.to_json, headers: { "Content-Type" => "application/csp-report" } }
+      post csp_reports_path, params: other.to_json, headers: { "Content-Type" => "application/csp-report" }
+      assert_response :no_content
+
+      first, second = sentry_events
+      assert_equal 2, sentry_events.size, "repeats of the same violation are sent once an hour"
+      assert_equal "warning", first.level.to_s
+      assert_equal "CSP report-only: directive=script-src-elem blocked=https://evil.example page=/passwords/[FILTERED]/edit", first.message
+      assert_equal [ "csp-report-only", "script-src-elem", "https://evil.example" ], first.fingerprint
+      assert_equal "script-src-elem", first.tags[:csp_directive]
+      assert_equal [ "csp-report-only", "img-src", "data:" ], second.fingerprint
+
+      json = first.to_json_compatible.to_json
+      [ "RESETTOKEN99", "a@b.ie", "steal" ].each { |leak| assert_not_includes json, leak }
+      assert_empty first.user
+
+      travel 61.minutes do
+        post csp_reports_path, params: report.to_json, headers: { "Content-Type" => "application/csp-report" }
+      end
+      assert_equal 3, sentry_events.size, "sent again after the hour"
+    end
+  end
+
+  test "no more than the hourly ceiling of CSP warnings reach Sentry, however varied" do
+    with_sentry do
+      reports = (1..ErrorReporting::CSP_EVENTS_PER_HOUR + 5).map do |i|
+        { "type" => "csp-violation", "body" => { "effectiveDirective" => "img-src", "blockedURL" => "https://x#{i}.example/a.png" } }
+      end
+      reports.each_slice(10) do |slice|
+        post csp_reports_path, params: slice.to_json, headers: { "Content-Type" => "application/reports+json" }
+      end
+
+      assert_equal ErrorReporting::CSP_EVENTS_PER_HOUR, sentry_events.size
+    end
+  end
+
+  test "without Sentry configured, reports are only logged" do
+    assert_not Sentry.initialized?
+    lines = capture_warnings do
+      post csp_reports_path, params: { "csp-report" => { "effective-directive" => "img-src", "blocked-uri" => "data:" } }.to_json,
+                             headers: { "Content-Type" => "application/csp-report" }
+    end
+    assert_response :no_content
+    assert_equal [ "CSP report-only: directive=img-src blocked=data: page=-" ], lines
+  end
+
   test "only browser report formats are accepted" do
     post csp_reports_path, params: { a: 1 }.to_json, headers: { "Content-Type" => "application/json" }
     assert_response :unsupported_media_type
@@ -118,6 +172,27 @@ class CspReportsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def with_sentry
+      cache = Rails.cache
+      Rails.cache = ActiveSupport::Cache::MemoryStore.new
+      ENV["SENTRY_DSN"] = "https://key@o1.ingest.sentry.io/1"
+      Sentry.init do |config|
+        ErrorReporting.configure(config)
+        config.enabled_environments = %w[test]
+        config.transport.transport_class = Sentry::DummyTransport
+        config.background_worker_threads = 0
+      end
+      yield
+    ensure
+      Sentry.close
+      ENV.delete("SENTRY_DSN")
+      Rails.cache = cache
+    end
+
+    def sentry_events
+      Sentry.get_current_client.transport.events
+    end
+
     def capture_warnings
       logger, sink = Rails.logger, StringIO.new
       Rails.logger = ActiveSupport::Logger.new(sink)
