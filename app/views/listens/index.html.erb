@@ -14,7 +14,7 @@
       <ul class="bg-surface border border-line rounded-sm divide-y divide-line">
         <% @listening_times.each do |time| %>
           <li>
-            <%= link_to recording_path(time.abairt_recording_id), class: "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 hover:bg-canvas" do %>
+            <% row = capture do %>
               <span><%= @recording_titles[time.abairt_recording_id].presence || t(".untitled") %></span>
               <span class="text-xs text-muted">
                 <%= t(".listened", count: time.seconds.fdiv(60).ceil) %> · <%= t(".ago", time: time_ago_in_words(time.updated_at)) %>
@@ -22,6 +22,12 @@
                   <span class="chip ml-1 <%= time.followed? ? "border-foghlaim text-foghlaim" : "border-labhair text-labhair" %>"><%= time.followed? ? t(".followed") : t(".not_followed_yet") %></span>
                 <% end %>
               </span>
+            <% end %>
+            <%# A conversation no longer offered (#465) stays listed, without a link. %>
+            <% if @offered_recording_ids.include?(time.abairt_recording_id) %>
+              <%= link_to row, recording_path(time.abairt_recording_id), class: "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 hover:bg-canvas" %>
+            <% else %>
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3"><%= row %></div>
             <% end %>
           </li>
         <% end %>

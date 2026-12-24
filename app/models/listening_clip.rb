@@ -37,8 +37,9 @@ class ListeningClip < ApplicationRecord
           .shortest_first.first
   end
 
-  # Whole recordings are only offered where they're behind a clip the user can see.
-  def self.recording_offered?(id, to:) = visible_to(to).exists?(abairt_recording_id: id)
+  # Whole recordings are only offered where they're behind a clip the user can
+  # reach: for learners, a listed clip in a published lesson (#465).
+  def self.recording_offered?(id, to:) = reachable_by(to).exists?(abairt_recording_id: id)
 
   # A clip whose whole recording the learner hasn't listened to yet: one they
   # heard most recently first, otherwise the first in the course. Only clips in
