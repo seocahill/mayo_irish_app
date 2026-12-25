@@ -79,6 +79,38 @@ class SearchTest < ActiveSupport::TestCase
     assert_includes Search.new("wrestling", include_unpublished: true).results.map(&:record_id), item.id
   end
 
+  test "a renumbered draft lesson's content stays hidden" do
+    draft = Lesson.create!(number: 9301, title: "Wrestling draft", position: 9301, published: false)
+    item = draft.vocabulary_items.create!(irish: "iomrascáil", english: "wrestling", position: 1)
+    phrase = draft.phrases.create!(irish: "Tá sé ag iomrascáil", english: "He is wrestling")
+    rule = draft.grammar_rules.create!(number: 1, title: "Wrestling rule", position: 1)
+    section = rule.grammar_sections.create!(label: "Wrestling section", position: 1)
+
+    draft.update!(number: 9302)
+    # Even rows still carrying the old number (from before this fix) stay hidden.
+    SearchIndex.connection.execute("UPDATE search_documents SET lesson_number = 9301 WHERE lesson_number = 9302")
+
+    learner_ids = Search.new("wrestling").results.map { |r| [ r.record_type, r.record_id ] }
+    [ draft, item, phrase, rule, section ].each do |record|
+      assert_not_includes learner_ids, [ record.class.name, record.id ]
+    end
+    admin_ids = Search.new("wrestling", include_unpublished: true).results.map { |r| [ r.record_type, r.record_id ] }
+    assert_includes admin_ids, [ "VocabularyItem", item.id ]
+  end
+
+  test "renumbering a lesson reindexes its content under the new number" do
+    item = @lesson.vocabulary_items.create!(irish: "ainmhí", english: "beast", position: 98)
+    rule = @lesson.grammar_rules.create!(number: 98, title: "Beastly rule", position: 98)
+    section = rule.grammar_sections.create!(label: "Beastly section", position: 1)
+
+    @lesson.update!(number: 9400)
+
+    numbers = Search.new("beast").results.to_h { |r| [ [ r.record_type, r.record_id ], r.lesson_number ] }
+    assert_equal 9400, numbers[[ "VocabularyItem", item.id ]]
+    assert_equal 9400, numbers[[ "GrammarRule", rule.id ]]
+    assert_equal 9400, numbers[[ "GrammarSection", section.id ]]
+  end
+
   test "table_exists? detects the FTS5 virtual table" do
     assert SearchIndex.table_exists?, "virtual table should be detected via sqlite_master"
   end
