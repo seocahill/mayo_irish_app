@@ -39,7 +39,7 @@ class Search
 
     rows = ApplicationRecord.connection.select_all(sanitized_sql, "Search")
     rows.filter_map do |row|
-      next if hidden_lesson_numbers.include?(row["lesson_number"])
+      next if hidden?(row)
 
       Result.new(
         record_type: row["record_type"],
@@ -54,10 +54,29 @@ class Search
   private
 
   # Content belonging to unpublished (draft) lessons is hidden from learners.
-  # Admins pass include_unpublished: true to search everything.
-  def hidden_lesson_numbers
-    return @hidden_lesson_numbers if defined?(@hidden_lesson_numbers)
-    @hidden_lesson_numbers = @include_unpublished ? [] : Lesson.where(published: false).pluck(:number)
+  # Admins pass include_unpublished: true to search everything. Drafts are
+  # matched by the records they hold, not by the lesson number stored in the
+  # index, so a draft stays hidden even if its rows carry an old number.
+  def hidden?(row)
+    hidden_records[row["record_type"]]&.include?(row["record_id"].to_i)
+  end
+
+  def hidden_records
+    @hidden_records ||= begin
+      draft_ids = @include_unpublished ? [] : Lesson.where(published: false).ids
+      if draft_ids.empty?
+        {}
+      else
+        {
+          "Lesson" => draft_ids,
+          "VocabularyItem" => VocabularyItem.where(lesson_id: draft_ids).ids,
+          "Phrase" => Phrase.where(lesson_id: draft_ids).ids,
+          "GrammarRule" => GrammarRule.where(lesson_id: draft_ids).ids,
+          "GrammarSection" => GrammarSection.joins(:grammar_rule).where(grammar_rules: { lesson_id: draft_ids }).ids,
+          "LessonBlock" => LessonBlock.where(lesson_id: draft_ids).ids
+        }.transform_values(&:to_set)
+      end
+    end
   end
 
   # Turn free-form user input into a safe FTS5 MATCH expression. Each word is

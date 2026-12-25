@@ -50,6 +50,10 @@ class Lesson < ApplicationRecord
   validates :title, presence: true
   validates :position, presence: true
 
+  # Its words, phrases, grammar, texts, exercises and blocks carry the lesson's
+  # number in the search index (results link by it), so they follow a renumber.
+  after_update_commit :reindex_lesson_content, if: :saved_change_to_number?
+
   TYPES = %w[curriculum thematic_vocab dias_material].freeze
 
   scope :ordered,      -> { order(:position, :id) }
@@ -152,6 +156,13 @@ class Lesson < ApplicationRecord
   end
 
   private
+
+  def reindex_lesson_content
+    records = [ vocabulary_items, phrases, grammar_rules.includes(:lesson),
+                grammar_sections.includes(:rich_text_body, grammar_rule: :lesson),
+                text_passages.with_rich_text_body, exercises, lesson_blocks.with_rich_text_body ]
+    SearchIndex.connection.transaction { records.each { |set| set.each(&:sync_search_document) } }
+  end
 
   def neighbours_for(user)
     Lesson.visible_to(user).where(lesson_type: lesson_type)
