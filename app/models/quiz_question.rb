@@ -127,7 +127,9 @@ class QuizQuestion < ApplicationRecord
           pool = phrases.reject { |o| o.id == phrase.id }.map { |o| o.public_send(attr) }
           pool = pool.compact.uniq.reject { |v| v.casecmp?(answer) }
           if pool.size < DISTRACTOR_COUNT
-            extra = Phrase.where.not(id: phrase.id).where.not(lesson_id: lesson.id)
+            # Never a draft lesson's phrase: learners don't see drafts.
+            extra = Phrase.where(lesson: Lesson.published)
+                          .where.not(id: phrase.id).where.not(lesson_id: lesson.id)
                           .where("length(#{attr}) <= ?", MAX_PHRASE_LENGTH).order(Arel.sql("RANDOM()")).limit(200).pluck(attr)
             pool = (pool + extra.compact_blank).uniq.reject { |v| v.casecmp?(answer) }
           end
@@ -194,7 +196,8 @@ class QuizQuestion < ApplicationRecord
   end
 
   # Pick up to DISTRACTOR_COUNT wrong answers from sibling vocab (same lesson first,
-  # then the wider course if the lesson is too small), excluding the correct answer.
+  # then the wider published course if the lesson is too small), excluding the
+  # correct answer. A draft lesson's words never fill in: learners don't see drafts.
   def self.distractors_for(item, direction, lesson_items)
     attr = direction == "ga_en" ? :english : :irish
     answer = item.public_send(attr)
@@ -206,7 +209,9 @@ class QuizQuestion < ApplicationRecord
     candidates = pool.compact.uniq.reject { |v| v.casecmp?(answer) }
 
     if candidates.size < DISTRACTOR_COUNT
-      extra = (attr == :english ? VocabularyItem.recallable : VocabularyItem).where.not(id: item.id)
+      extra = (attr == :english ? VocabularyItem.recallable : VocabularyItem)
+                            .where(lesson: Lesson.published)
+                            .where.not(id: item.id)
                             .where.not(lesson_id: item.lesson_id)
                             .limit(200)
                             .pluck(attr)
