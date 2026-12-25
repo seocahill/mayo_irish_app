@@ -98,6 +98,20 @@ class SearchTest < ActiveSupport::TestCase
     assert_includes admin_ids, [ "VocabularyItem", item.id ]
   end
 
+  test "draft matches don't crowd published ones out of learners' results" do
+    draft = Lesson.create!(number: 9310, title: "Draft", position: 9310, published: false)
+    # The repeated word ranks every draft row above the published one, so on a
+    # filter applied after LIMIT the published word would never be reached.
+    (Search::MAX_RESULTS + 5).times do |i|
+      draft.vocabulary_items.create!(irish: "geansaí #{i}", english: "jumper jumper jumper #{i}", position: i + 1)
+    end
+    published = @lesson.vocabulary_items.create!(irish: "geansaí olla", english: "woollen jumper", position: 97)
+
+    learner = Search.new("jumper").results
+    assert_equal [ [ "VocabularyItem", published.id ] ], learner.map { |r| [ r.record_type, r.record_id ] }
+    assert_equal Search::MAX_RESULTS, Search.new("jumper", include_unpublished: true).results.size
+  end
+
   test "renumbering a lesson reindexes its content under the new number" do
     item = @lesson.vocabulary_items.create!(irish: "ainmhí", english: "beast", position: 98)
     rule = @lesson.grammar_rules.create!(number: 98, title: "Beastly rule", position: 98)

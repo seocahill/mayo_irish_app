@@ -38,9 +38,7 @@ class Search
     return [] if blank?
 
     rows = ApplicationRecord.connection.select_all(sanitized_sql, "Search")
-    rows.filter_map do |row|
-      next if hidden?(row)
-
+    rows.map do |row|
       Result.new(
         record_type: row["record_type"],
         record_id: row["record_id"],
@@ -56,27 +54,26 @@ class Search
   # Content belonging to unpublished (draft) lessons is hidden from learners.
   # Admins pass include_unpublished: true to search everything. Drafts are
   # matched by the records they hold, not by the lesson number stored in the
-  # index, so a draft stays hidden even if its rows carry an old number.
-  def hidden?(row)
-    hidden_records[row["record_type"]]&.include?(row["record_id"].to_i)
-  end
+  # index, so a draft stays hidden even if its rows carry an old number. The
+  # filter runs in the query, before LIMIT, so draft matches never crowd out
+  # published ones.
+  def draft_records_condition
+    return "" if @include_unpublished
 
-  def hidden_records
-    @hidden_records ||= begin
-      draft_ids = @include_unpublished ? [] : Lesson.where(published: false).ids
-      if draft_ids.empty?
-        {}
-      else
-        {
-          "Lesson" => draft_ids,
-          "VocabularyItem" => VocabularyItem.where(lesson_id: draft_ids).ids,
-          "Phrase" => Phrase.where(lesson_id: draft_ids).ids,
-          "GrammarRule" => GrammarRule.where(lesson_id: draft_ids).ids,
-          "GrammarSection" => GrammarSection.joins(:grammar_rule).where(grammar_rules: { lesson_id: draft_ids }).ids,
-          "LessonBlock" => LessonBlock.where(lesson_id: draft_ids).ids
-        }.transform_values(&:to_set)
-      end
+    drafts = Lesson.where(published: false).select(:id)
+    draft_rules = GrammarRule.where(lesson_id: drafts).select(:id)
+    subqueries = {
+      "Lesson" => drafts,
+      "VocabularyItem" => VocabularyItem.where(lesson_id: drafts).select(:id),
+      "Phrase" => Phrase.where(lesson_id: drafts).select(:id),
+      "GrammarRule" => draft_rules,
+      "GrammarSection" => GrammarSection.where(grammar_rule_id: draft_rules).select(:id),
+      "LessonBlock" => LessonBlock.where(lesson_id: drafts).select(:id)
+    }
+    clauses = subqueries.map do |type, ids|
+      ApplicationRecord.sanitize_sql_array([ "(record_type = ? AND record_id IN (?))", type, ids ])
     end
+    "AND NOT (#{clauses.join(' OR ')})"
   end
 
   # Turn free-form user input into a safe FTS5 MATCH expression. Each word is
@@ -97,6 +94,7 @@ class Search
         FROM search_documents
         WHERE search_documents MATCH ?
           AND record_type IN (?)
+          #{draft_records_condition}
         ORDER BY rank
         LIMIT ?
       SQL
