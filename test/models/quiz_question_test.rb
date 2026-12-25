@@ -222,4 +222,34 @@ class QuizQuestionTest < ActiveSupport::TestCase
     assert QuizReview.exists?(review.id)
     assert_equal 0, QuizReview.forecast_for(users(:one))[:today], "not due: it is out of reviews"
   end
+
+  test "wrong answers that fill a small lesson never come from a draft lesson" do
+    # Every other lesson is a draft, so the only course-wide candidates are
+    # draft words and phrases, which learners must not see.
+    @lesson.update!(published: false)
+    [ [ "Dia duit ar maidin", "Good morning to you" ], [ "Go raibh maith agat", "Thank you" ],
+      [ "Slán go fóill", "Goodbye for now" ] ].each { |ga, en| @lesson.phrases.create!(irish: ga, english: en) }
+    small = Lesson.create!(number: 50, title: "Small", position: 50)
+    word = small.vocabulary_items.create!(irish: "cat", english: "a cat")
+    phrase = small.phrases.create!(irish: "Tá sé fuar", english: "It is cold")
+
+    QuizQuestion.sync_for(small)
+
+    draft_strings = @lesson.vocabulary_items.pluck(:irish, :english).flatten +
+                    @lesson.phrases.pluck(:irish, :english).flatten
+    questions = QuizQuestion.where(source: [ word, phrase ], direction: QuizQuestion::DIRECTIONS)
+    assert_equal 4, questions.count
+    questions.each do |q|
+      assert_empty q.distractors & draft_strings, "#{q.source_type} #{q.direction} drew on a draft lesson"
+    end
+
+    # Once the lesson is published its words and phrases fill in as before.
+    @lesson.update!(published: true)
+    questions.update_all(distractors: [])
+    QuizQuestion.sync_for(small)
+    questions.reload.each do |q|
+      assert_equal QuizQuestion::DISTRACTOR_COUNT, q.distractors.size, "#{q.source_type} #{q.direction}"
+      assert_empty q.distractors - draft_strings, "#{q.source_type} #{q.direction} filled from the published lesson"
+    end
+  end
 end
