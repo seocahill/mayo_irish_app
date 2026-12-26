@@ -32,7 +32,7 @@ class TapTargetsTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "a.tap-link[href=?]", guide_path
 
-    [ whats_new_path, devices_path, weeks_path, words_path ].each do |path|
+    [ whats_new_path, devices_path, weeks_path, words_path, phrases_path ].each do |path|
       get path
       assert_select "a.tap-link[href=?]", root_path, { minimum: 1 }, path
     end
@@ -46,10 +46,13 @@ class TapTargetsTest < ActionDispatch::IntegrationTest
     assert_select "a.tap-link[href=?]", lessons_path
   end
 
-  test "Your weeks, Your words and Your listening on Today" do
+  test "Your weeks, Your words, Your phrases and Your listening on Today" do
+    lessons(:one).phrases.create!(irish: "Slán abhaile", english: "Safe home")
+    QuizQuestion.sync_for(lessons(:one))
     get root_path
     assert_select "a.tap-link[href=?]", weeks_path
     assert_select "a.tap-link[href=?]", words_path
+    assert_select "a.tap-link[href=?]", phrases_path
     assert_select "a.tap-link[href=?]", listens_path
   end
 

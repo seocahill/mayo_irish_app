@@ -52,17 +52,17 @@ class Milestones
   end
 
   def strands
-    [ strand(:words, known_words, WORD_STEPS),
-      phrase_strand,
-      strand(:listening, @listening_minutes || ListeningTime.minutes_for(@user), LISTENING_MINUTE_STEPS),
-      strand(:understood, understood_clips, UNDERSTOOD_CLIP_STEPS),
-      strand(:followed, followed_recordings, FOLLOWED_RECORDING_STEPS),
-      strand(:conversation, longest_conversation_minutes, CONVERSATION_MINUTE_STEPS),
-      strand(:speaking, @spoken_minutes || SpokenTime.new(@user).minutes, SPOKEN_MINUTE_STEPS),
-      strand(:grammar, grammar_lessons, GRAMMAR_LESSON_STEPS),
-      (strand(:exercises, known_exercises, EXERCISE_STEPS) if exercises_offered?),
-      noun_form_strand,
-      gender_strand ].compact
+    @strands ||= [ strand(:words, known_words, WORD_STEPS),
+                   phrase_strand,
+                   strand(:listening, @listening_minutes || ListeningTime.minutes_for(@user), LISTENING_MINUTE_STEPS),
+                   strand(:understood, understood_clips, UNDERSTOOD_CLIP_STEPS),
+                   strand(:followed, followed_recordings, FOLLOWED_RECORDING_STEPS),
+                   strand(:conversation, longest_conversation_minutes, CONVERSATION_MINUTE_STEPS),
+                   strand(:speaking, @spoken_minutes || SpokenTime.new(@user).minutes, SPOKEN_MINUTE_STEPS),
+                   strand(:grammar, grammar_lessons, GRAMMAR_LESSON_STEPS),
+                   (strand(:exercises, known_exercises, EXERCISE_STEPS) if exercises_offered?),
+                   noun_form_strand,
+                   gender_strand ].compact
   end
 
   private

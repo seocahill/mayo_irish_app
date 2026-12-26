@@ -1,0 +1,38 @@
+<% content_for :title, t(".title") %>
+<div class="max-w-xl mx-auto flex flex-col gap-8">
+  <header class="flex flex-col gap-2">
+    <%= link_to t(".back"), root_path, class: "tap-link text-sm text-muted underline underline-offset-2 hover:text-ink self-start" %>
+    <p class="eyebrow"><%= t(".eyebrow") %></p>
+    <h1 class="font-display text-3xl leading-tight"><%= t(".title") %></h1>
+    <p class="text-muted text-sm"><%= t(".summary") %></p>
+  </header>
+
+  <% if @phrases.groups.empty? %>
+    <div class="bg-surface border border-line rounded-sm px-4 py-5 text-muted">
+      <%= t(".none_yet_html", link: link_to(t(".pick_a_lesson"), lessons_path, class: "text-foghlaim underline underline-offset-2")) %>
+    </div>
+  <% else %>
+    <p class="flex flex-wrap gap-x-8 gap-y-2 text-muted">
+      <span><span class="stat-figure text-3xl text-ink"><%= @phrases.known_count %></span> <%= t(".known", count: @phrases.known_count) %></span>
+      <span><span class="stat-figure text-3xl text-ink"><%= @phrases.learning_count %></span> <%= t(".learning", count: @phrases.learning_count) %></span>
+    </p>
+
+    <% @phrases.groups.each do |group| %>
+      <section class="flex flex-col gap-2" aria-labelledby="phrases-lesson-<%= group.lesson.id %>">
+        <h2 id="phrases-lesson-<%= group.lesson.id %>" class="flex flex-wrap items-baseline justify-between gap-x-4">
+          <%= link_to group.lesson.display_title, lesson_path(group.lesson), class: "tap-link font-semibold underline underline-offset-2 hover:text-foghlaim" %>
+          <span class="text-xs text-muted font-normal"><%= t(".lesson_known", known: group.known_count, total: group.total) %></span>
+        </h2>
+        <ul class="bg-surface border border-line rounded-sm divide-y divide-line text-sm">
+          <% (group.known + group.learning).each do |entry| %>
+            <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3">
+              <%= irish_tag(entry.phrase.irish, class: "font-semibold text-ink") %>
+              <span class="text-muted"><%= entry.phrase.english %></span>
+              <span class="chip ml-auto <%= entry.known ? "border-foghlaim text-foghlaim" : "border-line text-muted" %>"><%= entry.known ? t(".phrase_known") : t(".phrase_learning") %></span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  <% end %>
+</div>

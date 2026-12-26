@@ -44,6 +44,7 @@ Rails.application.routes.draw do
   resource :speaking_time, only: :create
   resource :weeks, only: :show
   resource :words, only: :show
+  resource :phrases, only: :show
   resources :recordings, only: :show do
     resource :listening_time, only: :update
     resource :follow, only: :update, controller: "recording_follows"

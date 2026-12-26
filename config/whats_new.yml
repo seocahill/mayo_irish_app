@@ -438,3 +438,8 @@
   title: Your words
   body: 'A new page, Your words (linked from Today under "So far"), lists every word in your daily review, lesson by lesson: the ones you know and the ones still on their way. It uses the same bar as the "words known" number on Today, so you can see exactly which words it counts.'
   path: /words
+- id: 81
+  date: 2026-12-26
+  title: Your phrases
+  body: 'A new page, Your phrases (linked from Today under "So far"), lists every whole phrase in your daily review, lesson by lesson: the ones you know and the ones still on their way. It uses the same bar as the "phrases known" line on Today, so you can see exactly which phrases it counts.'
+  path: /phrases
