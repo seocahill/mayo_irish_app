@@ -56,6 +56,11 @@ class WordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "li li", text: /Plural:\s+dog-pl\s+· known/
     assert_select "li li", text: /Genitive:\s+dog-gen\s+· on its way/
     assert_select "li li span[lang=ga]", 2
+    assert_select "li li span[aria-hidden=true]", 3
+
+    item.update!(plural: "dog-pl2")
+    get words_path
+    assert_select "li li", text: /Plural:\s+dog-pl2\s+· known/
   end
 
   test "says how to start when nothing is in the review yet" do

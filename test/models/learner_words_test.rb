@@ -91,6 +91,18 @@ class LearnerWordsTest < ActiveSupport::TestCase
     assert_empty words["teach"].forms
   end
 
+  test "a word still on its way shows the forms it has started too" do
+    item = vocabulary_items(:dog)
+    item.update!(plural: "dog-pl")
+    start(item)
+    QuizReview.create!(user: @user, quiz_question: QuizQuestion.noun_form_cards.find_by!(source: item, direction: "plural"),
+                       box: 3, fsrs_state: QuizReview::REVIEW_STATE, stability: 30.0)
+
+    word = LearnerWords.new(@user).groups.sole.learning.sole
+
+    assert_equal [ [ "plural", true ] ], word.forms.map { |f| [ f.kind, f.known ] }
+  end
+
   test "a gender card for a word no longer marked a noun isn't shown" do
     item = vocabulary_items(:dog)
     item.update!(part_of_speech: "noun")

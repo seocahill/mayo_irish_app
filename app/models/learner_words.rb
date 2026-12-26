@@ -7,7 +7,9 @@
 # listed, so a lesson since unpublished drops out here (Today still counts its
 # known words, so the two totals can differ by those). A noun's gender, plural
 # and genitive cards the learner has started come with it, each known by the
-# same bar (as Today's genders and noun forms count them). Read-only.
+# same bar (as Today's genders and noun forms count them); a form whose word
+# is no longer listed (its English now only a note) drops out here but Today
+# still counts it. Read-only.
 class LearnerWords
   # kind is "gender", "plural" or "genitive", in that order.
   Form = Data.define(:kind, :known)

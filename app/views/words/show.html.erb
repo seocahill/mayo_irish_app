@@ -40,7 +40,8 @@
                       <% else %>
                         <%= irish_tag(word.item.public_send(form.kind), class: "text-ink") %>
                       <% end %>
-                      <span class="<%= form.known ? "text-foghlaim" : "" %>">· <%= form.known ? t(".form_known") : t(".form_learning") %></span>
+                      <span aria-hidden="true">·</span>
+                      <%= tag.span(form.known ? t(".form_known") : t(".form_learning"), class: ("text-foghlaim" if form.known)) %>
                     </li>
                   <% end %>
                 </ul>
