@@ -39,6 +39,25 @@ class WordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /1\s+word on its way/
   end
 
+  test "a noun's gender, plural and genitive show under it, as the course gives them" do
+    item = vocabulary_items(:dog)
+    item.update!(part_of_speech: "noun", gender: "f", plural: "dog-pl", genitive: "dog-gen")
+    QuizQuestion.where(source: item).find_each do |q|
+      known = q.direction != "genitive"
+      QuizReview.create!(user: @learner, quiz_question: q, box: known ? 3 : 1, fsrs_state: known ? QuizReview::REVIEW_STATE : 1,
+                         stability: known ? 7.0 : 1.0)
+    end
+    sign_in_as(@learner)
+
+    get words_path
+
+    assert_select "li li", 3
+    assert_select "li li", text: /Gender:\s+Feminine\s+· known/
+    assert_select "li li", text: /Plural:\s+dog-pl\s+· known/
+    assert_select "li li", text: /Genitive:\s+dog-gen\s+· on its way/
+    assert_select "li li span[lang=ga]", 2
+  end
+
   test "says how to start when nothing is in the review yet" do
     sign_in_as(@learner)
 

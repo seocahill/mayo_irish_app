@@ -1,4 +1,5 @@
 <% content_for :title, t(".title") %>
+<% form_names = { "gender" => t(".forms.gender"), "plural" => t(".forms.plural"), "genitive" => t(".forms.genitive") } %>
 <div class="max-w-xl mx-auto flex flex-col gap-8">
   <header class="flex flex-col gap-2">
     <%= link_to t(".back"), root_path, class: "tap-link text-sm text-muted underline underline-offset-2 hover:text-ink self-start" %>
@@ -29,6 +30,21 @@
               <%= irish_tag(word.item.irish, class: "font-semibold text-ink") %>
               <span class="text-muted"><%= word.item.english %></span>
               <span class="chip ml-auto <%= word.known ? "border-foghlaim text-foghlaim" : "border-line text-muted" %>"><%= word.known ? t(".word_known") : t(".word_learning") %></span>
+              <% if word.forms.any? %>
+                <ul class="basis-full flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+                  <% word.forms.each do |form| %>
+                    <li>
+                      <%= form_names.fetch(form.kind) %>:
+                      <% if form.kind == QuizQuestion::GENDER %>
+                        <span class="text-ink"><%= gender_name(word.item.gender) %></span>
+                      <% else %>
+                        <%= irish_tag(word.item.public_send(form.kind), class: "text-ink") %>
+                      <% end %>
+                      <span class="<%= form.known ? "text-foghlaim" : "" %>">· <%= form.known ? t(".form_known") : t(".form_learning") %></span>
+                    </li>
+                  <% end %>
+                </ul>
+              <% end %>
             </li>
           <% end %>
         </ul>

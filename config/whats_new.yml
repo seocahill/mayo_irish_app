@@ -443,3 +443,8 @@
   title: Your phrases
   body: 'A new page, Your phrases (linked from Today under "So far"), lists every whole phrase in your daily review, lesson by lesson: the ones you know and the ones still on their way. It uses the same bar as the "phrases known" line on Today, so you can see exactly which phrases it counts.'
   path: /phrases
+- id: 82
+  date: 2026-12-26
+  title: A noun's gender and forms on Your words
+  body: 'On Your words, a noun you are learning now shows its gender, plural and genitive (as the course gives them) underneath, each marked known or on its way, once they have come up in your daily review. So you can see you know the whole noun, not just what it means.'
+  path: /words
