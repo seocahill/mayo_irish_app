@@ -40,7 +40,7 @@ gem "dockerfile-rails", ">= 1.7", group: :development
 
 gem "litestream", "~> 0.17.0"
 
-gem "aws-sdk-s3", "~> 1.248", require: false
+gem "aws-sdk-s3", "~> 1.250", require: false
 
 gem "bcrypt", "~> 3.1"
 
