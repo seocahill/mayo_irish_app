@@ -32,7 +32,7 @@ class TapTargetsTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "a.tap-link[href=?]", guide_path
 
-    [ whats_new_path, devices_path, weeks_path, words_path ].each do |path|
+    [ whats_new_path, devices_path, weeks_path, words_path, phrases_path ].each do |path|
       get path
       assert_select "a.tap-link[href=?]", root_path, { minimum: 1 }, path
     end

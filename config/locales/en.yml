@@ -591,6 +591,7 @@ en:
         one: word known
         other: words known
       your_listening: Your listening
+      your_phrases: Your phrases
       your_place: Your place
       your_weeks: Your weeks
       your_words: Your words
@@ -1337,6 +1338,28 @@ en:
       intro_html: You can reset your password on %{link}.
       link_text: this password reset page
       subject: Reset your password
+  phrases:
+    show:
+      back: "← Today"
+      eyebrow: Progress
+      known:
+        one: phrase known
+        other: phrases known
+      learning:
+        one: phrase on its way
+        other: phrases on their way
+      lesson_known: "%{known} of %{total} known"
+      none_yet_html: No phrases in your daily review yet. A lesson's short phrases
+        join it the first time you answer them, in the lesson's quiz or in the daily
+        review. %{link}
+      phrase_known: Known
+      phrase_learning: On its way
+      pick_a_lesson: Pick a lesson
+      summary: The whole phrases you have started in the review, lesson by lesson.
+        A phrase counts as known once you know it both ways round, Irish to English
+        and English to Irish, and it has stayed with you for a week or more; until
+        then it is on its way.
+      title: Your phrases
   proposal_comments:
     create:
       invalid: Write something first (up to 2,000 characters).
