@@ -75,6 +75,47 @@ class LearnerWordsTest < ActiveSupport::TestCase
     assert_empty LearnerWords.new(@user).groups
   end
 
+  test "a noun's gender, plural and genitive come with it, in that order, each known or on its way" do
+    item = vocabulary_items(:dog)
+    item.update!(part_of_speech: "noun", plural: "dog-pl", genitive: "dog-gen")
+    know(item)
+    cards = QuizQuestion.grammar_of_word_cards.where(source: item).index_by(&:direction)
+    QuizReview.create!(user: @user, quiz_question: cards["genitive"], box: 3, fsrs_state: QuizReview::REVIEW_STATE, stability: 30.0)
+    QuizReview.create!(user: @user, quiz_question: cards["gender"], box: 1, fsrs_state: 1, stability: 1.0)
+    QuizReview.create!(user: users(:admin), quiz_question: cards["plural"], box: 3, fsrs_state: QuizReview::REVIEW_STATE, stability: 30.0)
+    know(vocabulary_items(:house))
+
+    words = LearnerWords.new(@user).groups.sole.known.index_by { |w| w.item.irish }
+
+    assert_equal [ [ "gender", false ], [ "genitive", true ] ], words["madra"].forms.map { |f| [ f.kind, f.known ] }
+    assert_empty words["teach"].forms
+  end
+
+  test "a word still on its way shows the forms it has started too" do
+    item = vocabulary_items(:dog)
+    item.update!(plural: "dog-pl")
+    start(item)
+    QuizReview.create!(user: @user, quiz_question: QuizQuestion.noun_form_cards.find_by!(source: item, direction: "plural"),
+                       box: 3, fsrs_state: QuizReview::REVIEW_STATE, stability: 30.0)
+
+    word = LearnerWords.new(@user).groups.sole.learning.sole
+
+    assert_equal [ [ "plural", true ] ], word.forms.map { |f| [ f.kind, f.known ] }
+  end
+
+  test "a gender card for a word no longer marked a noun isn't shown" do
+    item = vocabulary_items(:dog)
+    item.update!(part_of_speech: "noun")
+    know(item)
+    QuizReview.create!(user: @user, quiz_question: QuizQuestion.gender_cards.find_by!(source: item), box: 3,
+                       fsrs_state: QuizReview::REVIEW_STATE, stability: 30.0)
+    assert_equal [ "gender" ], LearnerWords.new(@user).groups.sole.known.sole.forms.map(&:kind)
+
+    item.update!(part_of_speech: "verb")
+
+    assert_empty LearnerWords.new(@user).groups.sole.known.sole.forms
+  end
+
   test "nothing reviewed lists nothing" do
     assert_empty LearnerWords.new(@user).groups
     assert_equal 0, LearnerWords.new(@user).known_count

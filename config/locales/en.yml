@@ -1955,6 +1955,12 @@ en:
     show:
       back: "← Today"
       eyebrow: Progress
+      form_known: known
+      form_learning: on its way
+      forms:
+        gender: Gender
+        genitive: Genitive
+        plural: Plural
       known:
         one: word known
         other: words known
@@ -1968,7 +1974,8 @@ en:
       summary: The words you have started in the review, lesson by lesson. A word
         counts as known once you know its cards (usually both ways round, Irish to
         English and English to Irish) and they have stayed with you for a week or
-        more; until then it is on its way.
+        more; until then it is on its way. A noun's gender, plural and genitive show
+        under it once they come up in your review, each known by the same bar.
       title: Your words
       word_known: Known
       word_learning: On its way
