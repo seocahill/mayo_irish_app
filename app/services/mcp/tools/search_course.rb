@@ -1,7 +1,8 @@
 module Mcp
   module Tools
     # Read-only: the site's full-text search, for a designer working from a
-    # chat app. Covers the course itself; Abairt and the monographs are not in it.
+    # chat app. Covers the course itself; Abairt is search_abairt, and the
+    # monographs are not searched yet.
     class SearchCourse < Base
       DEFAULT_LIMIT = 20
 
@@ -11,7 +12,7 @@ module Mcp
                   "Returns each match's type, lesson number, title and a short snippet with the " \
                   "matched words in **bold**, best first, and total (counted up to #{Search::MAX_RESULTS}; truncated " \
                   "is true when there may be more). Draft lessons are included for admins and editors. " \
-                  "Returns the course's own text only; Abairt and the monographs are not searched. Read-only."
+                  "Returns the course's own text only (search_abairt searches Abairt). Read-only."
       annotations(
         title: "Search the course",
         read_only_hint: true,

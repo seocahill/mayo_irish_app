@@ -133,6 +133,7 @@ read-only; no tool deletes anything.
 | `flagged_replies` | the AI tutor's comhrá replies learners flagged as wrong Irish, newest first, with the learner's turn before, the reply's Irish and English, note and service (read-only, learners unnamed; the tutor's Irish is never course material; dismissing a flag stays on the Flagged replies page) |
 | `mayo_forms` | Mayo forms pairs and where the other form still appears |
 | `search_corpus` | search lessons, Abairt, monograph reports |
+| `search_abairt` | first slice of `search_corpus`: Mayo speakers' Abairt entries containing an Irish word or phrase, confirmed first, with speaker, English and audio, exactly as Abairt gives them (read-only, cached a day, 30 new searches per person an hour; the course itself is `search_course`) |
 
 The server's own MCP `instructions` field tells the chat app how to behave:
 never guess Irish spelling from dictation; ask Darren to type it or pick a

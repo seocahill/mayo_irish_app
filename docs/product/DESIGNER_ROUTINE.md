@@ -46,7 +46,10 @@ Steps:
    of what could change, `lesson` (its number) if it is about one lesson, a
    `priority` (0 to 3; 3 only when many learners are affected), and the
    `evidence` items (source: the report and lesson it came from, or the book
-   and page, Abairt entry and speaker; quote only verbatim).
+   and page, Abairt entry and speaker; quote only verbatim). To show how
+   Mayo speakers really use a word, `search_abairt` finds their entries with
+   speaker and audio; quote one word for word as evidence (sparingly: Abairt
+   has an hourly limit).
 6. Finish with a short summary: what you proposed (ids), and what you looked
    at and didn't propose, and why.
 

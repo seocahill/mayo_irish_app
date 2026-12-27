@@ -69,7 +69,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = JSON.parse(@response.body)
     names = body.dig("result", "tools").map { |t| t["name"] }
-    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_proposal create_record exercise_words fill_queue flagged_replies get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words respond review_queue search_course update_record what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
+    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_proposal create_record exercise_words fill_queue flagged_replies get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words respond review_queue search_abairt search_course update_record what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
   end
 
   test "capture_idea saves an idea through the endpoint" do
@@ -361,7 +361,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     post mcp_path, params: rpc("tools/list").to_json, headers: auth_headers
     assert_response :success
     names = JSON.parse(@response.body).dig("result", "tools").map { |t| t["name"] }
-    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps exercise_words fill_queue flagged_replies get_proposal learner_questions list_ideas mayo_forms recordings_to_review repeated_words respond review_queue search_course what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
+    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps exercise_words fill_queue flagged_replies get_proposal learner_questions list_ideas mayo_forms recordings_to_review repeated_words respond review_queue search_abairt search_course what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
     assert_equal "Gaeilge Mhaigh Eo Course Design", Mcp::Server.build(users(:two)).title
   end
 
@@ -389,6 +389,21 @@ class McpControllerTest < ActionDispatch::IntegrationTest
       body = JSON.parse(@response.body)
       assert(body["error"] || body.dig("result", "isError"), "expected #{tool} to be refused: #{body}")
     end
+  end
+
+  test "an editor can search Abairt" do
+    use_editor_token
+    stub_request(:get, %r{\Ahttps://abairt\.com/api/transcriptions})
+      .to_return(status: 200, body: { entries: [ { id: 4, word_or_phrase: "Tá an madra amuigh", audio_url: "https://clips.test/4" } ] }.to_json)
+
+    with_abairt_token do
+      post mcp_path, headers: auth_headers, params: rpc("tools/call", { name: "search_abairt", arguments: { query: "madra" } }).to_json
+    end
+
+    assert_response :success
+    result = JSON.parse(@response.body)["result"]
+    assert_not result["isError"]
+    assert_equal [ "Tá an madra amuigh" ], JSON.parse(result["content"].first["text"])["entries"].map { |e| e["irish"] }
   end
 
   test "an editor can use a course-design tool" do
