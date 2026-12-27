@@ -67,6 +67,7 @@ class PhrasesControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "a.tap-link[href=?]", phrases_path, text: "Your phrases"
   end
+
   test "a phrase with a recording can be heard; one without has no speaker" do
     add_phrases
     @fine.update!(audio_url: "https://clips.test/fine.mp3")
