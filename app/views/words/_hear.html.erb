@@ -1,0 +1,20 @@
+<%# A button to hear one word on Your words: the Mayo speaker's recording (uploaded, else from Abairt) when the course has one, else ABAIR's synthetic voice with its visible "Synthetic" tag. Plays through the pronounce controller, so nothing loads until it is tapped. Renders nothing when there is no audio. %>
+<% src = item.audio.attached? ? rails_storage_proxy_path(item.audio) : item.audio_url.presence %>
+<% if src %>
+  <% label = item.audio_credit.present? ? t(".recorded_by", word: item.irish, name: item.audio_credit) : t(".speaker", word: item.irish) %>
+  <span data-controller="pronounce" data-pronounce-src-value="<%= src %>" class="inline-flex items-center gap-1" data-word-recording>
+    <button type="button" data-pronounce-target="button" data-action="pronounce#play"
+            class="inline-flex items-center justify-center min-h-11 min-w-11 -my-3 text-foghlaim hover:text-ink transition-colors data-[state=loading]:animate-pulse data-[state=error]:text-red-600"
+            aria-label="<%= label %>" title="<%= label %>">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
+      </svg>
+    </button>
+    <span data-pronounce-target="status" class="sr-only" aria-live="polite"></span>
+    <% if item.audio_credit.present? %>
+      <span class="text-[11px] text-muted" aria-hidden="true"><%= item.audio_credit %></span>
+    <% end %>
+  </span>
+<% elsif AbairClient.configured? %>
+  <%= render "shared/speak_button", src: vocabulary_item_pronunciation_path(item), label: t(".hear", word: item.irish) %>
+<% end %>

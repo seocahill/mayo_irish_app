@@ -29,7 +29,10 @@
             <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3">
               <%= irish_tag(word.item.irish, class: "font-semibold text-ink") %>
               <span class="text-muted"><%= word.item.english %></span>
-              <span class="chip ml-auto <%= word.known ? "border-foghlaim text-foghlaim" : "border-line text-muted" %>"><%= word.known ? t(".word_known") : t(".word_learning") %></span>
+              <span class="ml-auto inline-flex items-center gap-3">
+                <%= render "words/hear", item: word.item %>
+                <span class="chip <%= word.known ? "border-foghlaim text-foghlaim" : "border-line text-muted" %>"><%= word.known ? t(".word_known") : t(".word_learning") %></span>
+              </span>
               <% if word.forms.any? %>
                 <ul class="basis-full flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
                   <% word.forms.each do |form| %>

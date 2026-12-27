@@ -67,7 +67,7 @@ class LearnerWords
     words = started.keys.select { |key| cards[key].to_i.positive? }
     return [] if words.empty?
 
-    items = VocabularyItem.where(id: words.map(&:last)).index_by(&:id)
+    items = VocabularyItem.with_attached_audio.where(id: words.map(&:last)).index_by(&:id)
     totals = cards.keys.map(&:first).tally
     by_lesson = words.group_by(&:first)
 

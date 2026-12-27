@@ -1952,6 +1952,10 @@ en:
       too_short: Type at least %{count} letters.
       words_heading: In lesson word lists
   words:
+    hear:
+      hear: Hear %{word}
+      recorded_by: Hear %{word}, recorded by %{name}
+      speaker: Hear %{word} from a Mayo speaker
     show:
       back: "← Today"
       eyebrow: Progress
@@ -1975,7 +1979,9 @@ en:
         counts as known once you know its cards (usually both ways round, Irish to
         English and English to Irish) and they have stayed with you for a week or
         more; until then it is on its way. A noun's gender, plural and genitive show
-        under it once they come up in your review, each known by the same bar.
+        under it once they come up in your review, each known by the same bar. Tap
+        the speaker to hear a word. It plays a Mayo speaker where the course has a
+        recording, otherwise ABAIR's synthetic voice.
       title: Your words
       word_known: Known
       word_learning: On its way
