@@ -77,18 +77,20 @@ class WordsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "li", text: /madra/ do
-      assert_select "[data-word-recording][data-pronounce-src-value=?]", rails_storage_proxy_path(dog.audio)
-      assert_select "button[aria-label=?]", "Hear madra from a Mayo speaker"
+      assert_select "[data-speaker-recording][data-pronounce-src-value=?]", rails_storage_proxy_path(dog.audio)
+      assert_select "button.tap-icon[aria-label=?]", "Hear madra (recording)"
       assert_select "[data-synthetic-tag]", count: 0
     end
     assert_select "li", text: /teach/ do
-      assert_select "[data-word-recording][data-pronounce-src-value=?]", "https://abair.ie/clips/teach.mp3"
+      assert_select "[data-speaker-recording][data-pronounce-src-value=?]", "https://abair.ie/clips/teach.mp3"
       assert_select "button[aria-label=?]", "Hear teach, recorded by Máire"
-      assert_select "[data-word-recording] span", text: "Máire"
+      assert_select "[data-speaker-recording] span", text: "Máire"
+      assert_select "[data-synthetic-tag]", count: 0
     end
     assert_select "li", text: /uisce/ do
-      assert_select "[data-word-recording]", count: 0
+      assert_select "[data-speaker-recording]", count: 0
       assert_select "[data-pronounce-src-value=?]", vocabulary_item_pronunciation_path(water)
+      assert_select "button.tap-icon"
       assert_select "[data-synthetic-tag]", text: "Synthetic"
       assert_select "button[aria-label=?]", "Hear uisce (synthetic voice)"
     end

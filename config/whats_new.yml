@@ -452,6 +452,7 @@
   date: 2026-12-27
   title: Hear your words
   body: Each word on Your words now has a speaker button, so you can hear it while
-    you check your progress. It plays a Mayo speaker where the course has a
-    recording, and ABAIR's synthetic voice (marked Synthetic) where it doesn't yet.
+    you check your progress. It plays the course's recording of the word where
+    there is one, with the speaker's name, and ABAIR's synthetic voice (marked
+    Synthetic) where there isn't yet.
   path: /words
