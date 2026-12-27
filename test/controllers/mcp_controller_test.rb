@@ -69,7 +69,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = JSON.parse(@response.body)
     names = body.dig("result", "tools").map { |t| t["name"] }
-    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_proposal create_record exercise_words fill_queue flagged_replies get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words respond review_queue search_course update_record what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
+    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps create_proposal create_record exercise_words fill_queue flagged_replies get_proposal get_record learner_questions list_ideas list_records mayo_forms recordings_to_review repeated_words respond review_queue search_abairt search_course update_record what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
   end
 
   test "capture_idea saves an idea through the endpoint" do
@@ -361,7 +361,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     post mcp_path, params: rpc("tools/list").to_json, headers: auth_headers
     assert_response :success
     names = JSON.parse(@response.body).dig("result", "tools").map { |t| t["name"] }
-    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps exercise_words fill_queue flagged_replies get_proposal learner_questions list_ideas mayo_forms recordings_to_review repeated_words respond review_queue search_course what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
+    assert_equal %w[add_proposal_evidence capture_idea comment_on_proposal course_gaps exercise_words fill_queue flagged_replies get_proposal learner_questions list_ideas mayo_forms recordings_to_review repeated_words respond review_queue search_abairt search_course what_changed what_learners_cant_follow what_learners_miss where_is_taught], names.sort
     assert_equal "Gaeilge Mhaigh Eo Course Design", Mcp::Server.build(users(:two)).title
   end
 
