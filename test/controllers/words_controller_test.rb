@@ -63,6 +63,51 @@ class WordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "li li", text: /Plural:\s+dog-pl2\s+· known/
   end
 
+  test "each word can be heard: an uploaded recording, then an Abairt one with its speaker, then the synthetic voice" do
+    dog, house, water = vocabulary_items(:dog), vocabulary_items(:house), vocabulary_items(:water)
+    dog.audio.attach(io: StringIO.new("0123456789"), filename: "madra.mp3", content_type: "audio/mpeg")
+    house.update!(audio_url: "https://abair.ie/clips/teach.mp3", audio_credit: "Máire")
+    [ dog, house, water ].each do |item|
+      QuizReview.create!(user: @learner, quiz_question: QuizQuestion.meaning_cards.find_by!(source: item),
+                         box: 1, fsrs_state: 1, stability: 1.0)
+    end
+    sign_in_as(@learner)
+
+    with_abair_key { get words_path }
+
+    assert_response :success
+    assert_select "li", text: /madra/ do
+      assert_select "[data-speaker-recording][data-pronounce-src-value=?]", rails_storage_proxy_path(dog.audio)
+      assert_select "button.tap-icon[aria-label=?]", "Hear madra (recording)"
+      assert_select "[data-synthetic-tag]", count: 0
+    end
+    assert_select "li", text: /teach/ do
+      assert_select "[data-speaker-recording][data-pronounce-src-value=?]", "https://abair.ie/clips/teach.mp3"
+      assert_select "button[aria-label=?]", "Hear teach, recorded by Máire"
+      assert_select "[data-speaker-recording] span", text: "Máire"
+      assert_select "[data-synthetic-tag]", count: 0
+    end
+    assert_select "li", text: /uisce/ do
+      assert_select "[data-speaker-recording]", count: 0
+      assert_select "[data-pronounce-src-value=?]", vocabulary_item_pronunciation_path(water)
+      assert_select "button.tap-icon"
+      assert_select "[data-synthetic-tag]", text: "Synthetic"
+      assert_select "button[aria-label=?]", "Hear uisce (synthetic voice)"
+    end
+    assert_select "audio", count: 0
+  end
+
+  test "a word with no recording has no speaker button when the synthetic voice is not set up" do
+    QuizReview.create!(user: @learner, quiz_question: QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:water)),
+                       box: 1, fsrs_state: 1, stability: 1.0)
+    sign_in_as(@learner)
+
+    with_abair_key(nil) { get words_path }
+
+    assert_select "li", text: /uisce/
+    assert_select "[data-controller=pronounce]", count: 0
+  end
+
   test "says how to start when nothing is in the review yet" do
     sign_in_as(@learner)
 

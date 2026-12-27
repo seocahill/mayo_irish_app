@@ -1,0 +1,8 @@
+<%# A button to hear one word on Your words: the word's recording (uploaded, else its audio link, with the speaker's name where the course has it), else ABAIR's synthetic voice with its visible "Synthetic" tag. Nothing loads until it is tapped. Renders nothing when there is no audio. %>
+<% src = item.audio.attached? ? rails_storage_proxy_path(item.audio) : item.audio_url.presence %>
+<% if src %>
+  <% label = item.audio_credit.present? ? t(".recorded_by", word: item.irish, name: item.audio_credit) : t(".recording", word: item.irish) %>
+  <%= render "shared/speak_button", src: src, label: label, synthetic: false, credit: item.audio_credit, tap: true %>
+<% elsif AbairClient.configured? %>
+  <%= render "shared/speak_button", src: vocabulary_item_pronunciation_path(item), label: t(".hear", word: item.irish), tap: true %>
+<% end %>
