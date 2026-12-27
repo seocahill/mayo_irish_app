@@ -67,4 +67,26 @@ class PhrasesControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "a.tap-link[href=?]", phrases_path, text: "Your phrases"
   end
+
+  test "a phrase with a recording can be heard; one without has no speaker" do
+    add_phrases
+    @fine.update!(audio_url: "https://clips.test/fine.mp3")
+    [ @fine, @home ].each do |phrase|
+      QuizReview.create!(user: @learner, quiz_question: QuizQuestion.phrase_cards.where(source: phrase).first,
+                         box: 1, fsrs_state: 1, stability: 1.0)
+    end
+    sign_in_as(@learner)
+
+    with_abair_key { get phrases_path }
+
+    assert_select "li", text: /Tá sé go breá/ do
+      assert_select "[data-speaker-recording][data-pronounce-src-value=?]", "https://clips.test/fine.mp3"
+      assert_select "button.tap-icon[aria-label=?]", "Hear Tá sé go breá (recording)"
+      assert_select "[data-synthetic-tag]", count: 0
+    end
+    assert_select "li", text: /Slán abhaile/ do
+      assert_select "[data-controller=pronounce]", count: 0
+    end
+    assert_select "audio", count: 0
+  end
 end

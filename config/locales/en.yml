@@ -1342,6 +1342,7 @@ en:
     show:
       back: "← Today"
       eyebrow: Progress
+      hear: Hear %{phrase} (recording)
       known:
         one: phrase known
         other: phrases known
@@ -1358,7 +1359,8 @@ en:
       summary: The whole phrases you have started in the review, lesson by lesson.
         A phrase counts as known once you know it both ways round, Irish to English
         and English to Irish, and it has stayed with you for a week or more; until
-        then it is on its way.
+        then it is on its way. Tap the speaker to hear a phrase where the course has
+        a recording of it.
       title: Your phrases
   proposal_comments:
     create:

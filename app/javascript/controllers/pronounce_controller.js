@@ -2,8 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 import { t } from "translations"
 import { applySpeed } from "playback_speed"
 
-// Plays audio from a URL: synthetic speech, or a speaker's recording on Your
-// words (see shared/_speak_button). The first play fetches it (and the browser
+// Plays audio from a URL: synthetic speech, or a recording on Your words and
+// Your phrases (see shared/_speak_button). The first play fetches it (and the browser
 // keeps it), so the button shows a busy state while it loads. With autoplay it
 // plays once on its own; if the browser won't allow that, the button still works.
 // It plays at the learner's saved listening speed (see playback_speed.js).

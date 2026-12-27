@@ -456,3 +456,9 @@
     there is one, with the speaker's name, and ABAIR's synthetic voice (marked
     Synthetic) where there isn't yet.
   path: /words
+- id: 84
+  date: 2026-12-27
+  title: Hear your phrases
+  body: On Your phrases, a phrase the course has a recording of now has a speaker
+    button, so you can hear it while you check your progress, as on Your words.
+  path: /phrases
