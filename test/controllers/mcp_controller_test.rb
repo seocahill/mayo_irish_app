@@ -391,6 +391,21 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an editor can search Abairt" do
+    use_editor_token
+    stub_request(:get, %r{\Ahttps://abairt\.com/api/transcriptions})
+      .to_return(status: 200, body: { entries: [ { id: 4, word_or_phrase: "Tá an madra amuigh", audio_url: "https://clips.test/4" } ] }.to_json)
+
+    with_abairt_token do
+      post mcp_path, headers: auth_headers, params: rpc("tools/call", { name: "search_abairt", arguments: { query: "madra" } }).to_json
+    end
+
+    assert_response :success
+    result = JSON.parse(@response.body)["result"]
+    assert_not result["isError"]
+    assert_equal [ "Tá an madra amuigh" ], JSON.parse(result["content"].first["text"])["entries"].map { |e| e["irish"] }
+  end
+
   test "an editor can use a course-design tool" do
     use_editor_token
 
