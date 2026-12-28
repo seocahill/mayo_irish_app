@@ -95,6 +95,38 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "Show everything"
   end
 
+  test "Today says how much of the time picked is done, and when it all is" do
+    learner = users(:two)
+    learner.update!(daily_minutes: 10)
+    sign_in_as(learner)
+
+    get root_path
+    assert_select "#today-minutes", count: 0
+
+    ListeningDay.add(learner, 7 * 60)
+    get root_path
+    assert_select "#today-minutes", text: "About 7 of your 10 minutes today"
+
+    SpeakingDay.add(learner, 30)
+    ListeningDay.add(learner, 150)
+    get root_path
+    assert_select "#today-minutes", text: "That's your 10 minutes for today. Anything more is extra."
+    assert_select "a[href=?]", lesson_path(lessons(:one)) # the list stays usable
+
+    get root_path(minutes: 20)
+    assert_select "#today-minutes", text: "About 10 of your 20 minutes today"
+  end
+
+  test "with no time picked, Today says only how many minutes so far" do
+    learner = users(:two)
+    sign_in_as(learner)
+    ListeningDay.add(learner, 60)
+
+    get root_path
+
+    assert_select "#today-minutes", text: "About 1 minute today"
+  end
+
   test "the time chosen is kept for the next visit, and Show everything forgets it" do
     sign_in_as(users(:two))
     patch daily_time_path, params: { minutes: 5 }

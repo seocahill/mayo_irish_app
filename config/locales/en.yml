@@ -585,6 +585,11 @@ en:
       time_choice: "%{count} min"
       time_label: Time today?
       title: Your day
+      today_done: That's your %{goal} minutes for today. Anything more is extra.
+      today_minutes:
+        one: About 1 minute today
+        other: About %{count} minutes today
+      today_minutes_of: About %{count} of your %{goal} minutes today
       up_next: Up next
       welcome_back: Welcome back
       words_known:

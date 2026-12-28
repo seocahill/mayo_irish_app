@@ -48,6 +48,7 @@
         <%= t(".nothing_due_html", link: link_to(t(".pick_a_lesson"), lessons_path, class: "text-foghlaim underline underline-offset-2")) %>
       </div>
     <% end %>
+    <%= render "home/today_minutes", today: @today_minutes, goal: @minutes %>
   </section>
 
   <section aria-labelledby="progress-heading" class="flex flex-col gap-3">
