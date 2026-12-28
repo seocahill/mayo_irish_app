@@ -127,6 +127,26 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "#today-minutes", text: "About 1 minute today"
   end
 
+  test "Today greets a learner back after a break of four days or more, and no one else" do
+    learner = users(:two)
+    sign_in_as(learner)
+
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      get root_path
+      assert_select "header p", text: "Good to see you again", count: 0
+      assert_select "header p", text: "Welcome back", count: 0
+
+      ListeningDay.add(learner, 60, on: Date.new(2026, 10, 27))
+      get root_path
+      assert_select "header p", text: "Good to see you again", count: 0
+
+      learner.listening_days.delete_all
+      ListeningDay.add(learner, 60, on: Date.new(2026, 10, 23))
+      get root_path
+      assert_select "header p", text: "Good to see you again"
+    end
+  end
+
   test "the time chosen is kept for the next visit, and Show everything forgets it" do
     sign_in_as(users(:two))
     patch daily_time_path, params: { minutes: 5 }

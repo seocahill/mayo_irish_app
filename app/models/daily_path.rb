@@ -80,13 +80,22 @@ class DailyPath
     (due_count * REVIEW_SECONDS_PER_CARD / 60.0).ceil.clamp(1, 10)
   end
 
+  # Back after a break with more due than one round holds, the step asks for
+  # one round, timed as one round, and says the rest can wait.
   def review_item
     count = due_count
     return unless count.positive?
 
+    if count > ReviewsController::ROUND_SIZE && LearnerGap.new(user).back_after_break?
+      return Item.new(minutes: round_minutes, level: :foghlaim, label: I18n.t("daily_path.review_label", count: count),
+                      title: I18n.t("daily_path.review_after_break_title", count: count), path: review_path)
+    end
+
     Item.new(minutes: review_minutes, level: :foghlaim, label: I18n.t("daily_path.review_label", count: count),
              title: I18n.t("daily_path.review_title"), path: review_path)
   end
+
+  def round_minutes = (ReviewsController::ROUND_SIZE * REVIEW_SECONDS_PER_CARD / 60.0).ceil
 
   def lesson_item
     return unless current_lesson

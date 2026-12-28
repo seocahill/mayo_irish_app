@@ -1,5 +1,7 @@
-# One daily review across every lesson the learner has started: the words that
-# are most overdue first, then a few new ones from the current lesson.
+# One daily review across every lesson the learner has started: the due words
+# the learner is most likely to have forgotten first (so after a break, one
+# round takes the ones that matter most), then a few new ones from the current
+# lesson.
 class ReviewsController < ApplicationController
   ROUND_SIZE = 20
   NEW_WORDS = 3
@@ -112,7 +114,7 @@ class ReviewsController < ApplicationController
     due_ids = QuizReview.due.where(user: current_user)
                         .joins(:quiz_question).where(quiz_questions: { lesson_id: visible })
                         .merge(QuizQuestion.still_answerable)
-                        .order(:due_at).limit(ROUND_SIZE).pluck(:quiz_question_id)
+                        .order(QuizReview.most_forgotten_first, :due_at).limit(ROUND_SIZE).pluck(:quiz_question_id)
     due_ids += new_ids(ROUND_SIZE - due_ids.size) if due_ids.size < ROUND_SIZE
     due_ids.first(ROUND_SIZE)
   end

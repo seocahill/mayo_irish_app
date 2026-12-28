@@ -25,6 +25,21 @@ class ReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_operator session[ReviewsController::ROUND_KEY]["ids"].size, :<=, ReviewsController::ROUND_SIZE
   end
 
+  test "the due words most likely forgotten come first, not only the most overdue" do
+    sign_in_as(@user)
+    fresh, fading = @lesson.quiz_questions.order(:id).first(2)
+    # Due longer ago, but reviewed recently against a long memory: still likely remembered.
+    QuizReview.create!(user: @user, quiz_question: fresh, box: 3, fsrs_state: 2, stability: 30.0, difficulty: 5.0,
+                       last_reviewed_at: 10.days.ago, due_at: 3.days.ago)
+    # Due more recently, but a short memory, long since reviewed: most likely forgotten.
+    QuizReview.create!(user: @user, quiz_question: fading, box: 2, fsrs_state: 2, stability: 2.0, difficulty: 5.0,
+                       last_reviewed_at: 8.days.ago, due_at: 1.day.ago)
+
+    get review_path
+
+    assert_equal [ fading.id, fresh.id ], session[ReviewsController::ROUND_KEY]["ids"].first(2)
+  end
+
   test "words from other lessons are included" do
     sign_in_as(@user)
     other = Lesson.create!(number: 99, title: "Other", lesson_type: "curriculum")
