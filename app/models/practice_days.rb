@@ -14,7 +14,9 @@ class PracticeDays
 
   def first_day = today - (DAYS - 1)
 
-  def days = (first_day..today).map { |date| Day.new(date: date, practised: practised_dates.include?(date)) }
+  def days
+    @days ||= (first_day..today).map { |date| Day.new(date: date, practised: practised_dates.include?(date)) }
+  end
 
   def count = days.count(&:practised)
 
@@ -37,8 +39,7 @@ class PracticeDays
       user.listening_days.where(day: first_day..today, seconds: 1..).pluck(:day) +
       user.speaking_days.where(day: first_day..today, seconds: 1..).pluck(:day) +
       dates_of(user.review_logs.where(answered_at: times).pluck(:answered_at)) +
-      dates_of(ChatMessage.where(role: "user").joins(:chat_session).merge(user.chat_sessions)
-                          .where(created_at: times).pluck(:created_at))
+      dates_of(ChatMessage.turns_by(user).where(created_at: times).pluck(:created_at))
     )
   end
 

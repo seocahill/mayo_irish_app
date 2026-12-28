@@ -16,14 +16,15 @@ class PracticeDaysTest < ActiveSupport::TestCase
       chat.chat_messages.create!(role: "user", content: "dia dhuit", created_at: Time.zone.parse("2026-10-05 19:00"))
       chat.chat_messages.create!(role: "assistant", content: "a reply", created_at: Time.zone.parse("2026-10-06 19:00"))
       answered(at: Time.zone.parse("2026-09-30 12:00")) # 29 days ago: outside
+      answered(at: Time.zone.parse("2026-10-01 00:30")) # the first day, 23:30 UTC on 30 September
 
       practice = PracticeDays.new(@learner)
 
       assert_equal 28, practice.days.size
       assert_equal [ Date.new(2026, 10, 1), Date.new(2026, 10, 28) ], [ practice.days.first.date, practice.days.last.date ]
-      assert_equal [ Date.new(2026, 10, 5), Date.new(2026, 10, 12), Date.new(2026, 10, 20), Date.new(2026, 10, 28) ],
+      assert_equal [ Date.new(2026, 10, 1), Date.new(2026, 10, 5), Date.new(2026, 10, 12), Date.new(2026, 10, 20), Date.new(2026, 10, 28) ],
                    practice.days.select(&:practised).map(&:date)
-      assert_equal 4, practice.count
+      assert_equal 5, practice.count
     end
   end
 
@@ -32,6 +33,14 @@ class PracticeDaysTest < ActiveSupport::TestCase
       answered(at: Time.zone.parse("2026-07-01 00:30")) # 23:30 UTC on 30 June
 
       assert_equal [ Date.new(2026, 7, 1) ], PracticeDays.new(@learner).days.select(&:practised).map(&:date)
+    end
+  end
+
+  test "practice late tonight counts today, not tomorrow" do
+    travel_to Time.zone.parse("2026-10-28 23:45") do # 22:45 UTC, after the clocks went back
+      answered(at: Time.zone.parse("2026-10-28 23:40"))
+
+      assert PracticeDays.new(@learner).days.last.practised
     end
   end
 

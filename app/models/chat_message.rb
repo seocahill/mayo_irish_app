@@ -8,7 +8,8 @@ class ChatMessage < ApplicationRecord
   validates :spoken_seconds, numericality: { only_integer: true, in: SPOKEN_SECONDS }, allow_nil: true
 
   scope :flagged, -> { where.not(flagged_at: nil) }
-  scope :spoken_by, ->(user) { where(role: "user").where.not(spoken_seconds: nil).joins(:chat_session).merge(user.chat_sessions) }
+  scope :turns_by, ->(user) { where(role: "user").joins(:chat_session).merge(user.chat_sessions) }
+  scope :spoken_by, ->(user) { turns_by(user).where.not(spoken_seconds: nil) }
   scope :conversation_replies_to, ->(user) { where(role: "assistant").joins(:chat_session).merge(user.chat_sessions.conversation) }
 
   # A turn the learner recorded rather than typed: its words are what ABAIR's

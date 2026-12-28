@@ -71,6 +71,8 @@ class WeeksControllerTest < ActionDispatch::IntegrationTest
       assert_select "ol[aria-labelledby=days-heading] > li .sr-only", text: "Tuesday 20 October: practised"
       assert_select "ol[aria-labelledby=days-heading] > li .sr-only", text: "Wednesday 28 October: practised"
       assert_select "ol[aria-labelledby=days-heading] > li .sr-only", text: "Monday 19 October: not practised"
+      assert_select "ol[aria-labelledby=days-heading] > li[aria-current=date] .sr-only", text: "Wednesday 28 October: practised"
+      assert_select "li[aria-current]", 1
       assert_select "#practice-count", "You practised on 2 of the last 28 days."
       assert_no_match(/streak/i, response.body)
     end
