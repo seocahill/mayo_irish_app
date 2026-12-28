@@ -37,25 +37,47 @@ class TodayMinutesTest < ActiveSupport::TestCase
   end
 
   test "rounds down, and is done only once the picked minutes are reached" do
-    ListeningDay.add(@learner, 599)
-    today = TodayMinutes.new(@learner)
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      ListeningDay.add(@learner, 45)
+      assert_equal 0, TodayMinutes.new(@learner).minutes
 
-    assert_equal 9, today.minutes
-    assert_not today.done?(10)
-    assert today.done?(5)
-    assert_not today.done?(nil)
+      ListeningDay.add(@learner, 554)
+      today = TodayMinutes.new(@learner)
 
-    ListeningDay.add(@learner, 1)
-    assert TodayMinutes.new(@learner).done?(10)
+      assert_equal 9, today.minutes
+      assert_not today.done?(10)
+      assert today.done?(5)
+      assert_not today.done?(nil)
+
+      ListeningDay.add(@learner, 1)
+      assert TodayMinutes.new(@learner).done?(10)
+    end
   end
 
   test "only the learner's own activity" do
-    ListeningDay.add(users(:admin), 600)
-    SpeakingDay.add(users(:admin), 30)
-    users(:admin).review_logs.create!(quiz_question: @question, prompt: "x", correct: true, box_before: 1, box_after: 1,
-                                      answered_at: Time.current)
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      ListeningDay.add(users(:admin), 600)
+      SpeakingDay.add(users(:admin), 30)
+      users(:admin).review_logs.create!(quiz_question: @question, prompt: "x", correct: true, box_before: 1, box_after: 1,
+                                        answered_at: Time.current)
 
-    assert_equal 0, TodayMinutes.new(@learner).seconds
+      assert_equal 0, TodayMinutes.new(@learner).seconds
+    end
+  end
+
+  test "agrees with Your weeks for a day's listening, speaking and answers, within 2 minutes" do
+    travel_to Time.zone.parse("2026-10-26 18:00") do # a Monday, so the week is this one day
+      ListeningDay.add(@learner, 410)
+      ListeningDay.add(@learner, 95, clip: true)
+      SpeakingDay.add(@learner, 25)
+      @chat.chat_messages.create!(role: "user", content: "spoken", spoken_seconds: 28)
+      13.times { answered }
+
+      week = LearnerWeeks.new(@learner, weeks: 1).weeks.first
+      from_weeks = week.minutes_listened + week.minutes_spoken + (week.answers * DailyPath::REVIEW_SECONDS_PER_CARD / 60.0)
+
+      assert_in_delta from_weeks, TodayMinutes.new(@learner).minutes, 2
+    end
   end
 
   private

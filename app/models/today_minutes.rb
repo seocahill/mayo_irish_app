@@ -2,7 +2,8 @@
 # zone), from what the app already keeps: listening (whole recordings, clips
 # and lesson audio, per day), speaking (comhrá turns and recording yourself)
 # and answers, each answer costed as DailyPath reckons a review card. Today
-# uses it to say when the minutes the learner picked are done.
+# uses it to say when the minutes the learner picked are done. It is a rough
+# figure: a Say it card the learner also recorded on counts both ways.
 class TodayMinutes
   def initialize(user, day: Time.zone.today)
     @user = user
