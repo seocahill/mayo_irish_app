@@ -49,11 +49,22 @@ class LearnerGapTest < ActiveSupport::TestCase
     end
   end
 
-  test "an answer late in the evening counts on its own day, in Dublin time" do
+  test "an answer just after midnight counts on its Dublin day, not the UTC one" do
     travel_to Time.zone.parse("2026-07-05 12:00") do
       answered(at: Time.zone.parse("2026-07-01 00:30")) # 23:30 UTC on 30 June
 
       assert_equal 4, LearnerGap.new(@learner).days
+    end
+  end
+
+  test "a turn in a chat or comhrá counts as practice" do
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      ListeningDay.add(@learner, 60, on: Date.new(2026, 10, 10))
+      chat = @learner.chat_sessions.create!(lesson: lessons(:one), kind: :conversation)
+      chat.chat_messages.create!(role: "user", content: "typed", created_at: Time.zone.parse("2026-10-26 20:00"))
+      chat.chat_messages.create!(role: "assistant", content: "a reply", created_at: Time.zone.parse("2026-10-27 20:00"))
+
+      assert_equal 2, LearnerGap.new(@learner).days
     end
   end
 

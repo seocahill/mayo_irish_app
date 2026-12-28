@@ -7,7 +7,7 @@ class HomeController < ApplicationController
 
     @whats_new = current_user.whats_new_unseen
     @daily_path = DailyPath.new(current_user)
-    @back_after_break = LearnerGap.new(current_user).back_after_break?
+    @back_after_break = @daily_path.back_after_break?
     @minutes = params.key?(:minutes) ? params[:minutes].to_s.to_i : current_user.daily_minutes
     @minutes = @minutes&.presence_in(DailyPath::TIME_CHOICES)
     @today_minutes = TodayMinutes.new(current_user)

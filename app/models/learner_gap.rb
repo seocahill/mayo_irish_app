@@ -1,6 +1,6 @@
 # How long a learner was away before today: the days between their last
-# practice before today (an answer, listening or speaking) and today, in the
-# app's time zone. Today greets a learner back after a break with this, and
+# practice before today (an answer, listening, speaking, or a turn in a tutor
+# chat or comhrá) and today, in the app's time zone. Today greets a learner back after a break with this, and
 # keeps the greeting for the rest of that day, however much they then do.
 class LearnerGap
   BREAK_DAYS = 4
@@ -27,7 +27,9 @@ class LearnerGap
     [
       user.review_logs.where(answered_at: ...today.in_time_zone.beginning_of_day).maximum(:answered_at)&.in_time_zone&.to_date,
       user.listening_days.where(day: ...today).maximum(:day),
-      user.speaking_days.where(day: ...today).maximum(:day)
+      user.speaking_days.where(day: ...today).maximum(:day),
+      ChatMessage.where(role: "user").joins(:chat_session).merge(user.chat_sessions)
+                 .where(created_at: ...today.in_time_zone.beginning_of_day).maximum(:created_at)&.in_time_zone&.to_date
     ].compact.max
   end
 end

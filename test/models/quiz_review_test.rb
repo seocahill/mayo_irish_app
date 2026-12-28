@@ -134,4 +134,20 @@ class QuizReviewTest < ActiveSupport::TestCase
     assert_empty QuizReview.due_counts_by_lesson(@user, [ lessons(:one).id ])
     assert_equal 0, DailyPath.new(@user).due_count
   end
+
+  test "most forgotten first: by days since review against stability, then unreviewed or zero-stability cards, ties by due date" do
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      a, b, c, d, e = QuizQuestion.order(:id).first(5)
+      make = ->(q, **attrs) { QuizReview.create!(user: @user, quiz_question: q, box: 2, fsrs_state: 2, difficulty: 5.0, **attrs) }
+      make.(a, stability: 10.0, last_reviewed_at: 5.days.ago, due_at: 5.days.ago) # 0.5
+      make.(b, stability: 2.0, last_reviewed_at: 4.days.ago, due_at: 1.day.ago)   # 2.0
+      make.(c, stability: 0.0, last_reviewed_at: 4.days.ago, due_at: 3.days.ago)  # no stability
+      make.(d, stability: 3.0, last_reviewed_at: nil, due_at: 2.days.ago)         # never reviewed
+      make.(e, stability: 1.0, last_reviewed_at: 2.days.ago, due_at: 2.hours.ago) # 2.0, due later than b
+
+      order = QuizReview.where(user: @user).order(QuizReview.most_forgotten_first, :due_at).pluck(:quiz_question_id)
+
+      assert_equal [ b, e, a, c, d ].map(&:id), order
+    end
+  end
 end

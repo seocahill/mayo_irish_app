@@ -3,7 +3,7 @@
 # round takes the ones that matter most), then a few new ones from the current
 # lesson.
 class ReviewsController < ApplicationController
-  ROUND_SIZE = 20
+  ROUND_SIZE = DailyPath::REVIEW_ROUND_SIZE
   NEW_WORDS = 3
   NEW_EXERCISES = 1
   NEW_FORMS = 1
