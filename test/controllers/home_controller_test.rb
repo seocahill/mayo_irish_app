@@ -127,6 +127,49 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "#today-minutes", text: "About 1 minute today"
   end
 
+  test "Today greets a learner back after a break of four days or more, and no one else" do
+    learner = users(:two)
+    sign_in_as(learner)
+
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      get root_path
+      assert_select "header p", text: "Good to see you again", count: 0
+      assert_select "header p", text: "Welcome back", count: 0
+
+      ListeningDay.add(learner, 60, on: Date.new(2026, 10, 27))
+      get root_path
+      assert_select "header p", text: "Good to see you again", count: 0
+
+      learner.listening_days.delete_all
+      ListeningDay.add(learner, 60, on: Date.new(2026, 10, 23))
+      get root_path
+      assert_select "header p", text: "Good to see you again"
+    end
+  end
+
+  test "back after a break with a big backlog, Today asks for one review round" do
+    learner = users(:two)
+    sign_in_as(learner)
+    QuizQuestion.sync_for(lessons(:one))
+    questions = lessons(:one).quiz_questions.merge(QuizQuestion.still_answerable).to_a
+    assert_operator questions.size, :>, 2
+
+    travel_to Time.zone.parse("2026-10-28 12:00")
+    ListeningDay.add(learner, 60, on: Date.new(2026, 10, 20))
+    questions.each do |q|
+      QuizReview.create!(user: learner, quiz_question: q, box: 2, fsrs_state: 2, stability: 1.0, difficulty: 5.0,
+                         last_reviewed_at: 9.days.ago, due_at: 3.days.ago)
+    end
+
+    # The fixtures hold fewer cards than a real round, so the round is made smaller.
+    stub_const(DailyPath, :REVIEW_ROUND_SIZE, 2) { get root_path }
+
+    assert_select "a[href=?]", review_path, text: /#{questions.size} reviews waited for you\. One round today is plenty; the rest can wait\./
+    assert_select "a[href=?]", review_path, text: /Review · one round/
+  ensure
+    travel_back
+  end
+
   test "the time chosen is kept for the next visit, and Show everything forgets it" do
     sign_in_as(users(:two))
     patch daily_time_path, params: { minutes: 5 }

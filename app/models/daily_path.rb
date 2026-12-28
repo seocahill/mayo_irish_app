@@ -9,6 +9,7 @@ class DailyPath
   # Rough minutes each kind of step takes; reviews scale with how many are due.
   MINUTES = { answer: 2, listen: 3, clip: 2, recording: 5, lesson: 10, tutor: 5, conversation: 5, start: 5 }.freeze
   REVIEW_SECONDS_PER_CARD = 15
+  REVIEW_ROUND_SIZE = 20 # cards in one daily review round (ReviewsController)
   TIME_CHOICES = [ 5, 10, 20 ].freeze
 
   # word_counts and known_by_lesson can be passed in by a page that has already
@@ -51,6 +52,13 @@ class DailyPath
     (start_item || lesson_item)&.path
   end
 
+  # Away four days or more before today (see LearnerGap); Today greets them.
+  def back_after_break?
+    return @back_after_break if defined?(@back_after_break)
+
+    @back_after_break = LearnerGap.new(user).back_after_break?
+  end
+
   def known_words
     known_by_lesson.values.sum
   end
@@ -80,13 +88,22 @@ class DailyPath
     (due_count * REVIEW_SECONDS_PER_CARD / 60.0).ceil.clamp(1, 10)
   end
 
+  # Back after a break with more due than one round holds, the step asks for
+  # one round, timed as one round, and says the rest can wait.
   def review_item
     count = due_count
     return unless count.positive?
 
+    if count > REVIEW_ROUND_SIZE && back_after_break?
+      return Item.new(minutes: round_minutes, level: :foghlaim, label: I18n.t("daily_path.review_round_label"),
+                      title: I18n.t("daily_path.review_after_break_title", count: count), path: review_path)
+    end
+
     Item.new(minutes: review_minutes, level: :foghlaim, label: I18n.t("daily_path.review_label", count: count),
              title: I18n.t("daily_path.review_title"), path: review_path)
   end
+
+  def round_minutes = (REVIEW_ROUND_SIZE * REVIEW_SECONDS_PER_CARD / 60.0).ceil
 
   def lesson_item
     return unless current_lesson

@@ -97,6 +97,36 @@ class DailyPathTest < ActiveSupport::TestCase
 
     assert_nil DailyPath.new(@user).current_lesson
   end
+
+  test "back after a break with more due than a round, the review asks for one round" do
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      ListeningDay.add(@user, 60, on: Date.new(2026, 10, 20))
+      path = DailyPath.new(@user)
+      path.define_singleton_method(:due_count) { 130 }
+
+      review = path.send(:review_item)
+
+      assert_equal "130 reviews waited for you. One round today is plenty; the rest can wait.", review.title
+      assert_equal 5, review.minutes
+      assert_equal "Review · one round", review.label
+    end
+  end
+
+  test "without a break, or with no more than a round due, the review step is as usual" do
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      ListeningDay.add(@user, 60, on: Date.new(2026, 10, 27))
+      path = DailyPath.new(@user)
+      path.define_singleton_method(:due_count) { 130 }
+      assert_equal "Review the words that are due, from every lesson", path.send(:review_item).title
+      assert_equal 10, path.send(:review_item).minutes
+
+      ListeningDay.add(@user, 60, on: Date.new(2026, 10, 1))
+      @user.listening_days.where(day: Date.new(2026, 10, 27)).delete_all
+      path = DailyPath.new(@user)
+      path.define_singleton_method(:due_count) { 20 }
+      assert_equal "Review the words that are due, from every lesson", path.send(:review_item).title
+    end
+  end
 end
 
 class DailyPathListeningTest < ActiveSupport::TestCase

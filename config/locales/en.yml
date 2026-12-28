@@ -228,7 +228,10 @@ en:
       other: Hear %{count} words from Lesson %{number} said by Mayo speakers
     recording_label: Listen · conversation
     recording_title: 'A few minutes of Mayo speakers talking: %{title}'
+    review_after_break_title: "%{count} reviews waited for you. One round today is
+      plenty; the rest can wait."
     review_label: Review · %{count} due
+    review_round_label: Review · one round
     review_title: Review the words that are due, from every lesson
     start_label: Start here · Lesson %{number}
     theme_listen_title: "%{title}: hear the words said by Mayo speakers"
@@ -569,6 +572,7 @@ en:
         other: review answers this week
       change: Change
       classed_1926: How was this area classed in 1926?
+      good_to_see_you: Good to see you again
       how_it_works: How this course works
       minutes_listened:
         one: minute listened
@@ -591,7 +595,6 @@ en:
         other: About %{count} minutes today
       today_minutes_of: About %{count} of your %{goal} minutes today
       up_next: Up next
-      welcome_back: Welcome back
       words_known:
         one: word known
         other: words known

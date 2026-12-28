@@ -39,6 +39,18 @@ class QuizReview < ApplicationRecord
        .group("quiz_questions.lesson_id").count
   end
 
+  # An ORDER BY for due cards, lowest FSRS retrievability first: the cards most
+  # likely to have been forgotten. Retrievability falls as the days since the
+  # last review grow against the card's stability, so ordering by that ratio
+  # (largest first) is the same order; nothing stored is changed. A card with no
+  # review time or stability goes after those that have one.
+  def self.most_forgotten_first(now: Time.current)
+    Arel.sql(sanitize_sql_array([
+      "(julianday(?) - julianday(quiz_reviews.last_reviewed_at)) / NULLIF(quiz_reviews.stability, 0) DESC NULLS LAST",
+      now.utc.strftime("%Y-%m-%d %H:%M:%S.%6N")
+    ]))
+  end
+
   # Counts for the line under the review button: still to do today (including
   # anything overdue), due tomorrow, and due in the following days.
   def self.forecast_for(user, now: Time.current)
