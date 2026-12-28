@@ -28,8 +28,7 @@ class LearnerGap
       user.review_logs.where(answered_at: ...today.in_time_zone.beginning_of_day).maximum(:answered_at)&.in_time_zone&.to_date,
       user.listening_days.where(day: ...today).maximum(:day),
       user.speaking_days.where(day: ...today).maximum(:day),
-      ChatMessage.where(role: "user").joins(:chat_session).merge(user.chat_sessions)
-                 .where(created_at: ...today.in_time_zone.beginning_of_day).maximum(:created_at)&.in_time_zone&.to_date
+      ChatMessage.turns_by(user).where(created_at: ...today.in_time_zone.beginning_of_day).maximum(:created_at)&.in_time_zone&.to_date
     ].compact.max
   end
 end

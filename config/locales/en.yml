@@ -237,6 +237,9 @@ en:
     theme_listen_title: "%{title}: hear the words said by Mayo speakers"
     tutor_label: Practise · text chat
     tutor_title: Talk it through with the tutor
+  date:
+    formats:
+      weekday: "%A %-d %B"
   devices:
     browser_on_system: "%{browser} on %{system}"
     destroy:
@@ -1870,6 +1873,24 @@ en:
       rejected: Rejected
       unavailable: Abairt couldn't be reached. Try again later.
   weeks:
+    practice_days:
+      count:
+        one: You practised on 1 of the last %{days} days.
+        other: You practised on %{count} of the last %{days} days.
+        zero: The days you practise will fill in here.
+      heading: The last four weeks
+      legend_other: Other days
+      legend_practised: A day you practised
+      not_practised: "%{date}: not practised"
+      practised: "%{date}: practised"
+      weekdays:
+      - Mon
+      - Tue
+      - Wed
+      - Thu
+      - Fri
+      - Sat
+      - Sun
     show:
       answers:
         one: review answer

@@ -1,0 +1,32 @@
+<%# The last 28 days, Monday first: filled on a day with any practice, outlined
+    otherwise. Days, not a run of them: no streak, nothing marked as missed. %>
+<section aria-labelledby="days-heading" class="flex flex-col gap-3">
+  <h2 id="days-heading" class="font-mono text-xs uppercase tracking-wider text-muted"><%= t(".heading") %></h2>
+  <div class="bg-surface border border-line rounded-sm px-4 py-4 flex flex-col gap-3">
+    <div class="w-full max-w-sm flex flex-col gap-1.5">
+      <div class="grid grid-cols-7 gap-1.5 text-center font-mono text-[11px] uppercase text-muted" aria-hidden="true">
+        <% t(".weekdays").each do |name| %>
+          <span><%= name %></span>
+        <% end %>
+      </div>
+      <ol class="grid grid-cols-7 gap-1.5" aria-labelledby="days-heading">
+        <% practice.weeks.flatten.each do |day| %>
+          <% if day %>
+            <li <%= tag.attributes(aria: { current: ("date" if day.date == Time.zone.today) }) %> class="aspect-square rounded-sm border flex items-center justify-center font-mono text-xs <%= day.practised ? 'bg-foghlaim border-foghlaim text-canvas' : 'border-line text-muted' %>">
+              <span aria-hidden="true"><%= day.date.day %></span>
+              <% date = l(day.date, format: :weekday) %>
+              <span class="sr-only"><%= day.practised ? t(".practised", date: date) : t(".not_practised", date: date) %></span>
+            </li>
+          <% else %>
+            <li class="aspect-square" aria-hidden="true"></li>
+          <% end %>
+        <% end %>
+      </ol>
+    </div>
+    <p class="text-sm" id="practice-count"><%= t(".count", count: practice.count, days: PracticeDays::DAYS) %></p>
+    <p class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-hidden="true">
+      <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded-sm bg-foghlaim border border-foghlaim"></span><%= t(".legend_practised") %></span>
+      <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded-sm border border-line"></span><%= t(".legend_other") %></span>
+    </p>
+  </div>
+</section>
