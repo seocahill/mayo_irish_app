@@ -24,6 +24,7 @@ search:
 # validation messages Rails looks up itself (errors.add(:field, :symbol)) are not
 # visible to the scanner.
 ignore_unused:
+  - date.formats.* # used through l(date, format: :name)
   - course_proposals.update.*
   - activerecord.attributes.*
   - errors.messages.*

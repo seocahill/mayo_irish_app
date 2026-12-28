@@ -7,6 +7,8 @@
     <p class="text-muted text-sm"><%= t(".summary") %></p>
   </header>
 
+  <%= render "weeks/practice_days", practice: @practice %>
+
   <ol class="bg-surface border border-line rounded-sm divide-y divide-line" aria-labelledby="weeks-heading">
     <% @weeks.each_with_index do |week, index| %>
       <li class="px-4 py-4 flex flex-col gap-2">

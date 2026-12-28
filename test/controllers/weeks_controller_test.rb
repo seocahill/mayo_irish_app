@@ -27,7 +27,7 @@ class WeeksControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "h1", "Your weeks"
-      assert_select "ol > li", 8
+      assert_select "ol[aria-labelledby=weeks-heading] > li", 8
       assert_select "ol > li:first-child h2", "This week"
       assert_select "ol > li:first-child", text: /review answers\s+3\s+2 right/
       assert_select "ol > li:nth-child(2) h2", /Week of/
@@ -56,6 +56,32 @@ class WeeksControllerTest < ActionDispatch::IntegrationTest
       assert_select "ol > li:first-child p", text: /new words? practised/, count: 0
       assert_select "ol > li:nth-child(2) p", text: /new phrases? practised/, count: 0
     end
+  end
+
+  test "shows the last four weeks as a calendar of days practised, with no streak" do
+    travel_to Time.zone.parse("2026-10-28 12:00") do
+      ListeningDay.add(@learner, 60, on: Date.new(2026, 10, 20))
+      SpeakingDay.add(@learner, 10)
+      sign_in_as(@learner)
+
+      get weeks_path
+
+      assert_select "h2#days-heading", "The last four weeks"
+      assert_select "ol[aria-labelledby=days-heading] > li .sr-only", 28
+      assert_select "ol[aria-labelledby=days-heading] > li .sr-only", text: "Tuesday 20 October: practised"
+      assert_select "ol[aria-labelledby=days-heading] > li .sr-only", text: "Wednesday 28 October: practised"
+      assert_select "ol[aria-labelledby=days-heading] > li .sr-only", text: "Monday 19 October: not practised"
+      assert_select "#practice-count", "You practised on 2 of the last 28 days."
+      assert_no_match(/streak/i, response.body)
+    end
+  end
+
+  test "a learner who hasn't practised yet sees where the days will fill in" do
+    sign_in_as(@learner)
+
+    get weeks_path
+
+    assert_select "#practice-count", "The days you practise will fill in here."
   end
 
   test "Today links to Your weeks under So far" do
