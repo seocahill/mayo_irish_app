@@ -1,0 +1,13 @@
+<%# How much of today's chosen time is done: nothing until there is some, and a
+    quiet line once it's all done, with no count to keep up. %>
+<% if today.minutes.positive? %>
+  <p class="text-sm text-muted" id="today-minutes">
+    <% if today.done?(goal) %>
+      <%= t("home.show.today_done", goal: goal) %>
+    <% elsif goal %>
+      <%= t("home.show.today_minutes_of", count: today.minutes, goal: goal) %>
+    <% else %>
+      <%= t("home.show.today_minutes", count: today.minutes) %>
+    <% end %>
+  </p>
+<% end %>

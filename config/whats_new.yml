@@ -462,3 +462,8 @@
   body: On Your phrases, a phrase the course has a recording of now has a speaker
     button, so you can hear it while you check your progress, as on Your words.
   path: /phrases
+- id: 85
+  date: 2026-12-28
+  title: Today says when your time is done
+  body: 'Under "Up next" on Today, a short line now says roughly how many minutes you have practised today (listening, speaking and answers), out of the 5, 10 or 20 you picked. Once you reach them it says so, and anything more is extra. There is no streak and nothing to keep up.'
+  path: /
