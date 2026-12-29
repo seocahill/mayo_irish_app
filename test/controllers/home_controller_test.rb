@@ -317,6 +317,24 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "Today says what the learner can do, once a first step is reached, and not before" do
+    ListeningClip.create!(vocabulary_item: vocabulary_items(:dog), abairt_entry_id: 251, irish: "one madra two", english: "a phrase",
+                          audio_url: "https://clips.test/251", word_count: 3, abairt_recording_id: 15)
+    sign_in_as(users(:two))
+
+    get root_path
+    assert_select "#can-do-heading", count: 0
+
+    users(:two).listening_times.create!(abairt_recording_id: 15, seconds: 300, followed: true)
+    get root_path
+
+    assert_select "#can-do-heading", text: "What you can do"
+    assert_select "section[aria-labelledby=can-do-heading] li", count: 1 do
+      assert_select "span", text: "Listening"
+      assert_select "span", text: "You can follow a whole conversation from Mayo speakers, by your own word"
+    end
+  end
+
   test "shows minutes listened this week" do
     ListeningDay.add(users(:two), 150)
     sign_in_as(users(:two))

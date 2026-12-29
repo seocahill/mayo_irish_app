@@ -38,6 +38,8 @@ ignore_unused:
   - course_proposals.index.kinds.*
   - course_proposals.index.statuses.*
   - milestones.*
+  - can_do.lines.*
+  - can_do.skills.*
   - history.kinds.*
   - versions.index.events.*
   - usage.show.figures.*

@@ -477,3 +477,8 @@
   title: The days you practised
   body: 'Your weeks now starts with a calendar of the last four weeks, Monday first, with each day you practised filled in. It is there to show the habit you are building. There is no streak to keep up, and nothing is marked as missed.'
   path: /weeks
+- id: 88
+  date: 2026-12-29
+  title: What you can do
+  body: 'Today now has a short "What you can do" list: one line each for listening, speaking, words and grammar, saying in plain words what you can now do, from what you have actually done (for example the conversations you followed, or the words you can recall). A skill shows once you reach its first milestone. There are no levels or scores.'
+  path: /

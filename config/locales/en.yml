@@ -28,6 +28,47 @@ en:
         phonetic: Phonetic
         plural: Plural
   app_name: Gaeilge Mhaigh Eo
+  can_do:
+    heading: What you can do
+    lines:
+      conversation:
+        one: You can keep a spoken conversation going with the tutor for a minute
+        other: You can keep a spoken conversation going with the tutor for %{count}
+          minutes
+      followed:
+        one: You can follow a whole conversation from Mayo speakers, by your own word
+        other: 'You can follow whole conversations from Mayo speakers: you followed
+          %{count}, by your own word'
+      genders:
+        one: You can tell the gender of 1 noun from your review, as the course gives
+          it
+        other: You can tell the gender of %{count} nouns from your review, as the
+          course gives them
+      grammar:
+        one: The tutor saw you use the grammar of 1 lesson in conversation
+        other: The tutor saw you use the grammar of %{count} lessons in conversation
+      noun_forms:
+        one: You know 1 plural or genitive from your review, by your own rating
+        other: You know %{count} plurals and genitives from your review, by your own
+          rating
+      phrases:
+        one: You know 1 whole phrase from the lessons, both ways round
+        other: You know %{count} whole phrases from the lessons, both ways round
+      speaking:
+        one: You've spoken Irish for a minute, with the tutor or recording yourself
+        other: You've spoken Irish for %{count} minutes, with the tutor or recording
+          yourself
+      understood:
+        one: You can make out a phrase from Mayo speakers, by your own word
+        other: You can make out %{count} phrases from Mayo speakers, by your own word
+      words:
+        one: You can recall 1 word from the course in your review
+        other: You can recall %{count} words from the course in your review
+    skills:
+      grammar: Grammar
+      listening: Listening
+      speaking: Speaking
+      vocabulary: Words
   chat_message_flags:
     create:
       flagged: Thanks. An editor will check that reply.

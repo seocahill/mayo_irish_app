@@ -53,6 +53,10 @@
     <%= render "home/today_minutes", today: @today_minutes, goal: @minutes %>
   </section>
 
+  <% if @can_do.any? %>
+    <%= render "home/can_do", lines: @can_do %>
+  <% end %>
+
   <section aria-labelledby="progress-heading" class="flex flex-col gap-3">
     <h2 id="progress-heading" class="font-mono text-xs uppercase tracking-wider text-muted"><%= t(".so_far") %></h2>
     <div class="flex flex-wrap gap-x-8 gap-y-2">
