@@ -21,6 +21,7 @@ class HomeController < ApplicationController
     @course_words = @daily_path.course_words
     @milestones = Milestones.new(current_user, known_words: @daily_path.known_words, listening_minutes: @listening_minutes,
                                                 spoken_minutes: @spoken_time.minutes)
+    @can_do = CanDo.new(@milestones.strands).lines
   end
 
   private
