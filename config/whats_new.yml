@@ -485,5 +485,5 @@
 - id: 89
   date: 2026-12-29
   title: Check what you can do
-  body: 'Each line under "What you can do" on Today now links to the page that shows where its number comes from: Your listening, Your words, Your phrases, Your weeks or your lessons.'
+  body: 'The listening, words and phrases lines under "What you can do" on Today now link to the page that lists each one, so you can see what they count: Your listening, Your words or Your phrases.'
   path: /

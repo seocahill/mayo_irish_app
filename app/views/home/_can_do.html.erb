@@ -1,16 +1,23 @@
 <%# What the learner can now do, one line per skill, from the milestones they have reached. Facts only: no levels or scores.
-    Each line links to the page that shows its evidence. %>
-<% evidence_paths = { listens: listens_path, weeks: weeks_path, words: words_path, phrases: phrases_path, lessons: lessons_path } %>
+    A line links to the page that lists what it counts, where there is one. %>
+<% evidence_paths = { listens: listens_path, words: words_path, phrases: phrases_path } %>
 <section aria-labelledby="can-do-heading" class="flex flex-col gap-3">
   <h2 id="can-do-heading" class="font-mono text-xs uppercase tracking-wider text-muted"><%= t("can_do.heading") %></h2>
   <ul class="bg-surface border border-line rounded-sm divide-y divide-line">
     <% lines.each do |line| %>
       <li>
-        <a href="<%= evidence_paths.fetch(line.evidence) %>" class="px-4 py-3 flex flex-col gap-0.5 hover:bg-canvas transition-colors focus-visible:outline focus-visible:outline-2">
+        <% content = capture do %>
           <span class="font-mono text-[11px] uppercase tracking-wider text-muted"><%= t("can_do.skills.#{line.skill}") %></span>
           <span class="leading-snug"><%= t("can_do.lines.#{line.key}", count: line.count) %></span>
-          <span class="text-xs text-muted underline underline-offset-2"><%= t("can_do.evidence.#{line.evidence}") %></span>
-        </a>
+        <% end %>
+        <% if line.evidence %>
+          <a href="<%= evidence_paths.fetch(line.evidence) %>" class="px-4 py-3 flex flex-col gap-0.5 hover:bg-canvas transition-colors focus-visible:outline focus-visible:outline-2">
+            <%= content %>
+            <span class="text-xs text-muted underline underline-offset-2"><%= t("can_do.evidence.#{line.evidence}") %></span>
+          </a>
+        <% else %>
+          <div class="px-4 py-3 flex flex-col gap-0.5"><%= content %></div>
+        <% end %>
       </li>
     <% end %>
   </ul>

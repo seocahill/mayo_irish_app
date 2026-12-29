@@ -332,7 +332,20 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-labelledby=can-do-heading] li", count: 1 do
       assert_select "span", text: "Listening"
       assert_select "span", text: "You can follow a whole conversation from Mayo speakers, by your own word"
-      assert_select "a[href=?]", listens_path, text: /See it on Your listening/
+      assert_select "a[href=?]", listens_path, text: /See each one on Your listening/
+    end
+  end
+
+  test "a can-do line with no page listing its items has no link" do
+    chat = users(:two).chat_sessions.create!(lesson: lessons(:one), kind: :conversation)
+    4.times { chat.chat_messages.create!(role: "user", content: "a", spoken_seconds: 30) }
+    sign_in_as(users(:two))
+
+    get root_path
+
+    assert_select "section[aria-labelledby=can-do-heading] li", count: 1 do
+      assert_select "span", text: "Speaking"
+      assert_select "a", count: 0
     end
   end
 
