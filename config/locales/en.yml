@@ -32,31 +32,38 @@ en:
     heading: What you can do
     lines:
       conversation:
-        one: You can speak Irish with the tutor for a minute in one conversation
-        other: You can speak Irish with the tutor for %{count} minutes in one conversation
+        one: You can keep a spoken conversation going with the tutor for a minute
+        other: You can keep a spoken conversation going with the tutor for %{count}
+          minutes
       followed:
         one: You can follow a whole conversation from Mayo speakers, by your own word
-        other: You can follow whole conversations from Mayo speakers, by your own
-          word (%{count} so far)
+        other: 'You can follow whole conversations from Mayo speakers: you followed
+          %{count}, by your own word'
       genders:
-        one: You can tell the gender of 1 noun, as the course gives it
-        other: You can tell the gender of %{count} nouns, as the course gives them
+        one: You can tell the gender of 1 noun from your review, as the course gives
+          it
+        other: You can tell the gender of %{count} nouns from your review, as the
+          course gives them
       grammar:
-        one: You can use the grammar of 1 lesson in conversation with the tutor
-        other: You can use the grammar of %{count} lessons in conversation with the
-          tutor
+        one: The tutor saw you use the grammar of 1 lesson in conversation
+        other: The tutor saw you use the grammar of %{count} lessons in conversation
       noun_forms:
-        one: You know 1 plural or genitive, as the course gives it
-        other: You know %{count} plurals and genitives, as the course gives them
+        one: You know 1 plural or genitive from your review, by your own rating
+        other: You know %{count} plurals and genitives from your review, by your own
+          rating
       phrases:
-        one: You can say 1 whole phrase from the lessons, both ways round
-        other: You can say %{count} whole phrases from the lessons, both ways round
+        one: You know 1 whole phrase from the lessons, both ways round
+        other: You know %{count} whole phrases from the lessons, both ways round
+      speaking:
+        one: You've spoken Irish for a minute, with the tutor or recording yourself
+        other: You've spoken Irish for %{count} minutes, with the tutor or recording
+          yourself
       understood:
         one: You can make out a phrase from Mayo speakers, by your own word
         other: You can make out %{count} phrases from Mayo speakers, by your own word
       words:
-        one: You can recall 1 word from the course
-        other: You can recall %{count} words from the course
+        one: You can recall 1 word from the course in your review
+        other: You can recall %{count} words from the course in your review
     skills:
       grammar: Grammar
       listening: Listening
