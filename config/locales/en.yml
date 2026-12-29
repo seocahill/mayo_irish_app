@@ -29,6 +29,12 @@ en:
         plural: Plural
   app_name: Gaeilge Mhaigh Eo
   can_do:
+    evidence:
+      lessons: See it in your lessons
+      listens: See it on Your listening
+      phrases: See it on Your phrases
+      weeks: See it on Your weeks
+      words: See it on Your words
     heading: What you can do
     lines:
       conversation:

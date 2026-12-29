@@ -40,6 +40,7 @@ ignore_unused:
   - milestones.*
   - can_do.lines.*
   - can_do.skills.*
+  - can_do.evidence.*
   - history.kinds.*
   - versions.index.events.*
   - usage.show.figures.*

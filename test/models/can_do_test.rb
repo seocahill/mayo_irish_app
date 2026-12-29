@@ -57,4 +57,13 @@ class CanDoTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "every line names the page that shows its evidence, with wording for it" do
+    CanDo::SKILLS.values.flatten.each do |key|
+      page = CanDo::Line.new(skill: :any, key: key, count: 1).evidence
+
+      assert_includes %i[listens weeks words phrases lessons], page, key
+      assert I18n.exists?("can_do.evidence.#{page}"), key
+    end
+  end
 end

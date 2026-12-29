@@ -482,3 +482,8 @@
   title: What you can do
   body: 'Today now has a short "What you can do" list: one line each for listening, speaking, words and grammar, saying in plain words what you can now do, from what you have actually done (for example the conversations you followed, or the words you can recall). A skill shows once you reach its first milestone. There are no levels or scores.'
   path: /
+- id: 89
+  date: 2026-12-29
+  title: Check what you can do
+  body: 'Each line under "What you can do" on Today now links to the page that shows where its number comes from: Your listening, Your words, Your phrases, Your weeks or your lessons.'
+  path: /

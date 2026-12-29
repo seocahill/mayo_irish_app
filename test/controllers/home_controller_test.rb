@@ -332,6 +332,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-labelledby=can-do-heading] li", count: 1 do
       assert_select "span", text: "Listening"
       assert_select "span", text: "You can follow a whole conversation from Mayo speakers, by your own word"
+      assert_select "a[href=?]", listens_path, text: /See it on Your listening/
     end
   end
 

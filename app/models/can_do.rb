@@ -15,7 +15,18 @@ class CanDo
     grammar: %i[grammar genders noun_forms]
   }.freeze
 
-  Line = Data.define(:skill, :key, :count)
+  # The page where the learner can see each line's evidence for themselves.
+  EVIDENCE = {
+    followed: :listens, understood: :listens,
+    conversation: :weeks, speaking: :weeks,
+    words: :words, genders: :words, noun_forms: :words,
+    phrases: :phrases,
+    grammar: :lessons
+  }.freeze
+
+  Line = Data.define(:skill, :key, :count) do
+    def evidence = EVIDENCE.fetch(key)
+  end
 
   def initialize(strands)
     @strands = strands.index_by(&:key)
