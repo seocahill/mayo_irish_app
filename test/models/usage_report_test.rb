@@ -121,13 +121,16 @@ class UsageReportTest < ActiveSupport::TestCase
     end
   end
 
-  test "new learners back within 7 days count another practice day within a week of the first" do
-    travel_to Time.zone.parse("2026-10-30 12:00") do
-      answer(users(:two), at: 17.days.ago, correct: true)   # first day: Tuesday 13 October
-      answer(users(:two), at: 12.days.ago, correct: true)   # back on the 18th, within a week
-      answer(users(:newcomer), at: 16.days.ago, correct: true) # first day: Wednesday 14 October
-      answer(users(:newcomer), at: 16.days.ago + 2.hours, correct: true) # same day doesn't count
-      answer(users(:newcomer), at: 2.days.ago, correct: true) # back, but after more than a week
+  test "new learners are those who joined that week, back if they practised on another day within 7 days of joining" do
+    travel_to Time.zone.parse("2026-10-30 12:00") do # a Friday
+      User.update_all(created_at: 1.year.ago)
+      users(:two).update_column(:created_at, Time.zone.parse("2026-10-13 09:00"))      # joined Tuesday 13 October
+      answer(users(:two), at: Time.zone.parse("2026-10-20 20:00"), correct: true)     # back on day 7: counts
+      users(:newcomer).update_column(:created_at, Time.zone.parse("2026-10-14 09:00")) # joined Wednesday 14 October
+      answer(users(:newcomer), at: Time.zone.parse("2026-10-14 10:00"), correct: true) # the same day doesn't count
+      answer(users(:newcomer), at: Time.zone.parse("2026-10-22 10:00"), correct: true) # day 8: too late
+      users(:admin).update_column(:created_at, Time.zone.parse("2026-10-14 09:00"))
+      answer(users(:admin), at: Time.zone.parse("2026-10-15 10:00"), correct: true)
 
       weeks = UsageReport.new.weeks
       week = weeks.find { |w| w.starts_on == Date.new(2026, 10, 12) }
@@ -137,9 +140,24 @@ class UsageReportTest < ActiveSupport::TestCase
     end
   end
 
-  test "a learner who practised before the weeks shown is not new" do
+  test "any kind of practice brings a new learner back, by the day in the app's time zone" do
+    travel_to Time.zone.parse("2026-07-15 12:00") do # summer time in Dublin
+      User.update_all(created_at: 1.year.ago)
+      [ :two, :newcomer ].each { |name| users(name).update_column(:created_at, Time.zone.parse("2026-07-06 09:00")) }
+      ListeningDay.add(users(:two), 60, on: Date.new(2026, 7, 8))
+      # 23:30 UTC on Monday 6 July is already Tuesday the 7th in Dublin
+      users(:newcomer).chat_sessions.create!(lesson: lessons(:one), kind: :tutor)
+                      .chat_messages.create!(role: "user", content: "hello", created_at: Time.utc(2026, 7, 6, 23, 30))
+
+      week = UsageReport.new.weeks.find { |w| w.starts_on == Date.new(2026, 7, 6) }
+
+      assert_equal [ 2, 2 ], [ week.new_learners, week.new_back ]
+    end
+  end
+
+  test "a learner who joined before the weeks shown is not new, whenever they first practised" do
     travel_to Time.zone.parse("2026-10-30 12:00") do
-      answer(users(:two), at: 20.weeks.ago, correct: true)
+      User.update_all(created_at: 20.weeks.ago)
       answer(users(:two), at: 1.hour.ago, correct: true)
       answer(users(:two), at: 1.day.ago, correct: true)
 
@@ -147,13 +165,13 @@ class UsageReportTest < ActiveSupport::TestCase
     end
   end
 
-  test "a chat turn counts as a practice day" do
+  test "a typed chat turn counts as practice and as active" do
     travel_to Time.zone.parse("2026-10-30 12:00") do
       users(:two).chat_sessions.create!(lesson: lessons(:one), kind: :tutor).chat_messages.create!(role: "user", content: "dia dhuit")
 
       week = UsageReport.new.weeks.last
 
-      assert_equal [ 1, 1, 0 ], [ week.days_practised, week.new_learners, week.new_back ]
+      assert_equal [ 1, 1 ], [ week.active, week.days_practised ]
     end
   end
 

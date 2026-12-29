@@ -51,7 +51,7 @@ class UsageReport
              days_practised: median(practice_days_by_week.fetch(key, {}).values.map(&:size)),
              minutes_listened: minutes(listening_seconds[key]),
              new_learners: new_by_week.fetch(key, []).size,
-             new_back: new_by_week.fetch(key, []).count { |user| back_within_a_week?(user) })
+             new_back: new_by_week.fetch(key, []).count { |user, joined| came_back?(user, joined) })
   end
 
   def median(counts)
@@ -71,7 +71,7 @@ class UsageReport
   end
 
   # The days each learner practised from the first week shown onwards, as
-  # user => Set of dates. A new learner's first day is always in that range.
+  # user => Set of dates.
   def practice_dates
     @practice_dates ||= begin
       dates = Hash.new { |h, k| h[k] = Set.new }
@@ -84,8 +84,9 @@ class UsageReport
     end
   end
 
+  # Every learner turn in a tutor chat or comhrá, typed or spoken, as [user, when].
   def chat_turns
-    ChatMessage.where(role: "user").joins(:chat_session)
+    @chat_turns ||= ChatMessage.where(role: "user").joins(:chat_session)
                .where(chat_sessions: { user_id: @learners }, created_at: @first..).pluck("chat_sessions.user_id", :created_at)
   end
 
@@ -96,32 +97,16 @@ class UsageReport
     end
   end
 
-  # Learners whose first ever practice day falls in each week shown, by week.
+  # Learners who joined (signed up) in each week shown, as user => the day they joined, by week.
   def new_by_week
-    @new_by_week ||= first_practice_days.select { |_, day| day >= @first.to_date }
-                                        .group_by { |_, day| bucket(day) }.transform_values { |pairs| pairs.map(&:first) }
+    @new_by_week ||= User.where(id: @learners, created_at: @first..).pluck(:id, :created_at)
+                         .map { |user, at| [ user, at.in_time_zone.to_date ] }
+                         .group_by { |_, day| bucket(day) }
   end
 
-  def back_within_a_week?(user)
-    first = first_practice_days[user]
-    practice_dates[user].any? { |date| date > first && date <= first + RETURN_DAYS }
-  end
-
-  # Each learner's first practice day ever (not only within the weeks shown),
-  # so someone who practised before the window isn't counted as new.
-  def first_practice_days
-    @first_practice_days ||= begin
-      firsts = [
-        ReviewLog.where(user_id: @learners).group(:user_id).minimum(:answered_at).transform_values { |at| at.in_time_zone.to_date },
-        ListeningDay.where(user_id: @learners, seconds: 1..).group(:user_id).minimum(:day),
-        SpeakingDay.where(user_id: @learners, seconds: 1..).group(:user_id).minimum(:day),
-        ChatMessage.where(role: "user").joins(:chat_session).where(chat_sessions: { user_id: @learners })
-                   .group("chat_sessions.user_id").minimum(:created_at).transform_values { |at| at.in_time_zone.to_date }
-      ]
-      firsts.each_with_object({}) do |hash, all|
-        hash.each { |user, day| all[user] = [ all[user], day ].compact.min }
-      end
-    end
+  # Practised on a day after the one they joined, within RETURN_DAYS of it.
+  def came_back?(user, joined)
+    practice_dates.fetch(user, Set.new).any? { |date| date > joined && date <= joined + RETURN_DAYS }
   end
 
   def bucket(time) = time.to_date.beginning_of_week
@@ -165,6 +150,7 @@ class UsageReport
       ListeningTime.where(user_id: @learners, updated_at: @first..).pluck(:user_id, :updated_at).each { |user, at| seen[bucket(at)] << user }
       ListeningDay.where(user_id: @learners, updated_at: @first..).pluck(:user_id, :updated_at).each { |user, at| seen[bucket(at)] << user }
       spoken_rows.each { |user, at, _| seen[bucket(at)] << user }
+      chat_turns.each { |user, at| seen[bucket(at)] << user }
       LessonVisit.where(user_id: @learners, created_at: @first..).pluck(:user_id, :created_at).each { |user, at| seen[bucket(at)] << user }
       NativeQuestion.where(user_id: @learners, created_at: @first..).pluck(:user_id, :created_at).each { |user, at| seen[bucket(at)] << user }
       seen
