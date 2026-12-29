@@ -20,7 +20,10 @@
                  [ :accuracy, week.accuracy ? t(".percent", count: week.accuracy) : t(".none") ],
                  [ :spoken, t(".minutes", count: week.minutes_spoken) ],
                  [ :lessons, week.lessons_started ],
-                 [ :questions, week.questions ] ].each do |key, value| %>
+                 [ :questions, week.questions ],
+                 [ :days_practised, week.days_practised ? t(".days", count: week.days_practised) : t(".none") ],
+                 [ :listened, t(".minutes", count: week.minutes_listened) ],
+                 [ :new_back, week.new_learners.positive? ? t(".new_back", back: week.new_back, count: week.new_learners) : t(".none") ] ].each do |key, value| %>
               <div>
                 <dt class="text-xs text-muted"><%= t(".figures.#{key}") %></dt>
                 <dd><%= value %></dd>
