@@ -1651,12 +1651,18 @@ en:
     words_known: Words known
   usage:
     show:
+      days:
+        one: 1 day
+        other: "%{count} days"
       eyebrow: Admin
       figures:
         accuracy: Answers right
         active: Active learners
         answers: Quiz answers
+        days_practised: Days practised (median)
         lessons: Lessons started
+        listened: Listened
+        new_back: New learners back within 7 days
         questions: Questions to native speakers
         returning: Came back
         spoken: Spoken
@@ -1665,6 +1671,9 @@ en:
       minutes:
         one: 1 min
         other: "%{count} min"
+      new_back:
+        one: "%{back} of 1"
+        other: "%{back} of %{count}"
       none: "-"
       percent: "%{count}%"
       stage: "%{opened} opened, %{quizzed} answered its quiz"
@@ -1674,7 +1683,11 @@ en:
       substitutions: Mayo forms
       summary: Weekly figures from what learners already do in the course. Nothing
         is sent to any other service. "Came back" is the share of last week's active
-        learners who were active again.
+        learners who were active again. "Days practised" is the middle number of days
+        that week's practising learners practised on (an answer, listening, recording
+        themselves or a chat turn). "New learners back within 7 days" counts learners
+        whose first practice was that week and who practised again on another day
+        within a week; the latest week can still go up.
       title: How the course is used
       week_of: Week of %{date}
       weeks: The last %{count} weeks
