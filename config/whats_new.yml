@@ -490,5 +490,5 @@
 - id: 90
   date: 2026-12-30
   title: Words coming back for review
-  body: 'Your words now shows how many of your words come back for review on each of the next seven days, today first. Words you know well come back less often, and new ones sooner, so you can see the spacing at work. Days with nothing due just show 0.'
+  body: 'Your words now shows how many of your word cards (each word both ways round, and a noun's gender, plural and genitive) come back for review on each of the next seven days, today first. Words you know well come back less often, and new ones sooner, so you can see the spacing at work. Days with nothing due just show 0.'
   path: /words

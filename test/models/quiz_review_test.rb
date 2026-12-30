@@ -172,6 +172,24 @@ class QuizReviewTest < ActiveSupport::TestCase
     end
   end
 
+  test "word forecast counts a noun's gender, plural and genitive cards, by the day they fall on in Irish summer time" do
+    item = vocabulary_items(:dog)
+    item.update!(part_of_speech: "noun", gender: "m", plural: "dog-pl", genitive: "dog-gen")
+    QuizQuestion.sync_for(lessons(:one).reload)
+    travel_to Time.zone.parse("2026-07-01 10:00") do
+      cards = QuizQuestion.grammar_of_word_cards.where(source: item).index_by(&:direction)
+      make = ->(q, due) { QuizReview.create!(user: @user, quiz_question: q, box: 2, due_at: due) }
+      make.(cards.fetch("plural"), Time.zone.parse("2026-07-02 00:30"))   # 23:30 UTC on the 1st
+      make.(cards.fetch("genitive"), Time.zone.parse("2026-07-07 23:30")) # 22:30 UTC, day seven
+      make.(cards.fetch("gender"), Time.zone.parse("2026-07-03 09:00"))
+
+      assert_equal [ 0, 1, 1, 0, 0, 0, 1 ], QuizReview.word_forecast_for(@user).map(&:count)
+
+      item.update!(part_of_speech: nil)
+      assert_equal [ 0, 1, 0, 0, 0, 0, 1 ], QuizReview.word_forecast_for(@user).map(&:count)
+    end
+  end
+
   test "word forecast leaves out exercise cards and cards in lessons the learner can't see" do
     exercise = exercises(:one)
     exercise.update!(answer: "Dia dhuit")

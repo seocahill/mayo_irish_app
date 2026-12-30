@@ -68,7 +68,9 @@ class QuizReview < ApplicationRecord
   # A learner's word cards (a word's meaning, and a noun's gender, plural and
   # genitive) coming back for review on each of the next `days` days, today
   # first. Today counts anything already overdue too. Only answerable cards in
-  # lessons the learner can see, as Your words lists them. Read-only.
+  # lessons the learner can see, as Your words lists them. A noun's form cards
+  # still count when the word itself has dropped off Your words (its English now
+  # only a note), as Today's counts do. Read-only.
   def self.word_forecast_for(user, days: 7, today: Time.zone.today)
     last = today + (days - 1)
     dues = where(user: user, due_at: ..last.in_time_zone.end_of_day)
