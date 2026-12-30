@@ -125,4 +125,31 @@ class WordsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a[href=?]", words_path, text: "Your words"
   end
+
+  test "shows how many word cards come back on each of the next seven days" do
+    travel_to Time.zone.parse("2026-12-30 10:00") do
+      QuizReview.create!(user: @learner, quiz_question: QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:dog)),
+                         box: 1, fsrs_state: 1, stability: 1.0, due_at: 1.day.ago)
+      QuizReview.create!(user: @learner, quiz_question: QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:house)),
+                         box: 1, fsrs_state: 1, stability: 1.0, due_at: 2.days.from_now)
+      sign_in_as(@learner)
+
+      get words_path
+
+      assert_select "h2#forecast-heading", "Coming back for review"
+      assert_select "ol[aria-labelledby=forecast-heading] > li", 7
+      assert_select "ol[aria-labelledby=forecast-heading] > li[aria-current=date]", 1
+      assert_select "ol[aria-labelledby=forecast-heading] .sr-only", text: "Today: 1 word card due"
+      assert_select "ol[aria-labelledby=forecast-heading] .sr-only", text: "Friday 1 January: 1 word card due"
+      assert_select "ol[aria-labelledby=forecast-heading] .sr-only", text: "Thursday 31 December: 0 word cards due"
+    end
+  end
+
+  test "no forecast before any word is in the review" do
+    sign_in_as(@learner)
+
+    get words_path
+
+    assert_select "#forecast-heading", 0
+  end
 end
