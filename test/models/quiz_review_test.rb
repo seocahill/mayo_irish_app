@@ -150,4 +150,38 @@ class QuizReviewTest < ActiveSupport::TestCase
       assert_equal [ b, e, a, c, d ].map(&:id), order
     end
   end
+
+  test "word forecast: word cards due on each of the next seven days, overdue counted today" do
+    travel_to Time.zone.parse("2026-12-30 10:00") do
+      dog = QuizQuestion.meaning_cards.where(source: vocabulary_items(:dog)).order(:id).to_a
+      house = QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:house))
+      water = QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:water))
+      make = ->(q, due) { QuizReview.create!(user: @user, quiz_question: q, box: 2, fsrs_state: 2, stability: 3.0, due_at: due) }
+      make.(dog.first, 3.days.ago)                           # overdue: today
+      make.(dog.last, Time.zone.parse("2026-12-30 23:30"))   # later today
+      make.(house, Time.zone.parse("2026-12-31 08:00"))      # tomorrow
+      make.(water, Time.zone.parse("2027-01-06 00:10"))      # eighth day: not shown
+      QuizReview.create!(user: users(:admin), quiz_question: house, box: 2, due_at: 1.hour.from_now)
+
+      forecast = QuizReview.word_forecast_for(@user)
+
+      assert_equal 7, forecast.size
+      assert_equal Date.new(2026, 12, 30), forecast.first.date
+      assert_equal Date.new(2027, 1, 5), forecast.last.date
+      assert_equal [ 2, 1, 0, 0, 0, 0, 0 ], forecast.map(&:count)
+    end
+  end
+
+  test "word forecast leaves out exercise cards and cards in lessons the learner can't see" do
+    exercise = exercises(:one)
+    exercise.update!(answer: "Dia dhuit")
+    QuizQuestion.sync_for(lessons(:one))
+    QuizReview.create!(user: @user, quiz_question: QuizQuestion.find_by!(source: exercise), due_at: 1.hour.ago)
+    QuizReview.create!(user: @user, quiz_question: QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:dog)), due_at: 1.hour.ago)
+
+    assert_equal 1, QuizReview.word_forecast_for(@user).first.count
+
+    lessons(:one).update!(published: false)
+    assert_equal 0, QuizReview.word_forecast_for(@user).first.count
+  end
 end

@@ -25,6 +25,7 @@ search:
 # visible to the scanner.
 ignore_unused:
   - date.formats.weekday # used through l(date, format: :weekday)
+  - date.formats.weekday_short # used through l(date, format: :weekday_short)
   - course_proposals.update.*
   - activerecord.attributes.*
   - errors.messages.*

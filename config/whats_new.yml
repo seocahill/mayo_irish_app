@@ -487,3 +487,8 @@
   title: Check what you can do
   body: 'The listening, words and phrases lines under "What you can do" on Today now link to the page that lists each one, so you can see what they count: Your listening, Your words or Your phrases.'
   path: /
+- id: 90
+  date: 2026-12-30
+  title: Words coming back for review
+  body: 'Your words now shows how many of your words come back for review on each of the next seven days, today first. Words you know well come back less often, and new ones sooner, so you can see the spacing at work. Days with nothing due just show 0.'
+  path: /words

@@ -1,0 +1,17 @@
+<%# Word cards due on each of the next seven days, today first (today includes
+    anything overdue). A plain count per day: nothing is marked as missed. %>
+<section aria-labelledby="forecast-heading" class="flex flex-col gap-3">
+  <h2 id="forecast-heading" class="font-mono text-xs uppercase tracking-wider text-muted"><%= t(".heading") %></h2>
+  <div class="bg-surface border border-line rounded-sm px-4 py-4 flex flex-col gap-3">
+    <ol class="grid grid-cols-7 gap-1.5 w-full max-w-sm" aria-labelledby="forecast-heading">
+      <% forecast.each_with_index do |day, index| %>
+        <li <%= tag.attributes(aria: { current: ("date" if index.zero?) }) %> class="flex flex-col items-center gap-1">
+          <span class="font-mono text-[11px] uppercase text-muted" aria-hidden="true"><%= index.zero? ? t(".today") : l(day.date, format: :weekday_short) %></span>
+          <span class="w-full aspect-square rounded-sm border flex items-center justify-center font-mono text-sm tabular-nums <%= day.count.positive? ? 'border-foghlaim text-ink' : 'border-line text-muted' %>" aria-hidden="true"><%= day.count %></span>
+          <span class="sr-only"><%= t(".day", date: index.zero? ? t(".today") : l(day.date, format: :weekday), count: day.count) %></span>
+        </li>
+      <% end %>
+    </ol>
+    <p class="text-sm text-muted"><%= t(".note") %></p>
+  </div>
+</section>

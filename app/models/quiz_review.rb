@@ -63,6 +63,22 @@ class QuizReview < ApplicationRecord
       week: scope.where(due_at: tomorrow.begin..later.end).count }
   end
 
+  ForecastDay = Data.define(:date, :count)
+
+  # A learner's word cards (a word's meaning, and a noun's gender, plural and
+  # genitive) coming back for review on each of the next `days` days, today
+  # first. Today counts anything already overdue too. Only answerable cards in
+  # lessons the learner can see, as Your words lists them. Read-only.
+  def self.word_forecast_for(user, days: 7, today: Time.zone.today)
+    last = today + (days - 1)
+    dues = where(user: user, due_at: ..last.in_time_zone.end_of_day)
+             .joins(:quiz_question).merge(QuizQuestion.still_answerable)
+             .where(quiz_questions: { source_type: "VocabularyItem", lesson_id: Lesson.visible_to(user).select(:id) })
+             .pluck(:due_at)
+    counts = dues.map { |at| [ at.in_time_zone.to_date, today ].max }.tally
+    (today..last).map { |date| ForecastDay.new(date: date, count: counts.fetch(date, 0)) }
+  end
+
   # Apply an answer outcome (a rating of :again, :hard, :good or :easy, or just
   # correct/wrong from multiple choice), reschedule the next review with FSRS,
   # and log the answer. The Leitner box is still updated alongside.
