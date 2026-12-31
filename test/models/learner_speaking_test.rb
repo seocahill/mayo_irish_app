@@ -57,4 +57,21 @@ class LearnerSpeakingTest < ActiveSupport::TestCase
     assert_not speaking.any?
     assert_empty speaking.chats
   end
+
+  test "the split always adds up to the total" do
+    speak(@learner.chat_sessions.create!(lesson: @lesson, kind: :tutor), 20)
+    SpeakingDay.add(@learner, 20)
+
+    speaking = LearnerSpeaking.new(@learner)
+
+    assert_equal 1, speaking.minutes # 40 s
+    assert_equal 1, speaking.tutor_minutes + speaking.recording_minutes
+
+    SpeakingDay.add(@learner, 10, on: Date.yesterday)
+    speak(@learner.chat_sessions.find_by!(kind: :tutor), 10) # 30 s with the tutor, 30 s recording
+    speaking = LearnerSpeaking.new(@learner)
+
+    assert_equal 1, speaking.minutes
+    assert_equal [ 1, 0 ], [ speaking.tutor_minutes, speaking.recording_minutes ]
+  end
 end

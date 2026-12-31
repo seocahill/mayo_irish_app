@@ -14,9 +14,11 @@ class LearnerSpeaking
     @user = user
   end
 
-  def minutes = SpokenTime.new(@user).minutes
-  def tutor_minutes = in_minutes(chat_seconds.values.sum)
-  def recording_minutes = in_minutes(@user.speaking_days.sum(:seconds))
+  def minutes = @minutes ||= SpokenTime.new(@user).minutes
+  # The two parts add up to the total: the tutor's share is rounded, and
+  # recording yourself is the rest.
+  def tutor_minutes = [ in_minutes(chat_seconds.values.sum), minutes ].min
+  def recording_minutes = minutes - tutor_minutes
   def any? = chat_seconds.any? || @user.speaking_days.where(seconds: 1..).exists?
 
   def chats

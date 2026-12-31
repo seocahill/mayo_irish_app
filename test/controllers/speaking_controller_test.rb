@@ -24,7 +24,7 @@ class SpeakingControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", lessons_path, text: "Pick a lesson"
   end
 
-  test "shows minutes spoken and each spoken chat, linking to it, with the longest marked" do
+  test "shows minutes spoken and each spoken chat, linking to its lesson's chat, with the longest marked" do
     conversation = @learner.chat_sessions.create!(lesson: @lesson, kind: :conversation)
     practice = @learner.chat_sessions.create!(lesson: @lesson, kind: :tutor)
     4.times { conversation.chat_messages.create!(role: "user", content: "a", spoken_seconds: 30, created_at: 2.days.ago) }
