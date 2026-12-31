@@ -33,6 +33,7 @@ en:
       grammar: See each one on Your grammar
       listens: See each one on Your listening
       phrases: See each one on Your phrases
+      speaking: See each one on Your speaking
       words: See each one on Your words
     heading: What you can do
     lines:
@@ -674,6 +675,7 @@ en:
       your_listening: Your listening
       your_phrases: Your phrases
       your_place: Your place
+      your_speaking: Your speaking
       your_weeks: Your weeks
       your_words: Your words
     welcome:
@@ -1734,6 +1736,40 @@ en:
     video:
       title: Lesson video
     words_known: Words known
+  speaking:
+    show:
+      back: "← Today"
+      chat_minutes:
+        one: 1 minute of your speech
+        other: "%{count} minutes of your speech"
+      chats: Your spoken chats with the tutor
+      conversation: Conversation
+      eyebrow: Progress
+      last_spoken: last spoke %{time} ago
+      longest: Longest
+      minutes:
+        one: minute of Irish spoken
+        other: minutes of Irish spoken
+      no_chats: You haven't spoken in a chat with the tutor yet. Tap the microphone
+        in a lesson's Conversation or Practice to answer aloud.
+      none_yet_html: You haven't spoken any Irish in the app yet. Answer the tutor
+        aloud in a lesson's Conversation or Practice, or record yourself on a Say
+        it card, and it counts here. %{link}
+      pick_a_lesson: Pick a lesson
+      practice: Practice
+      recording_minutes:
+        one: 1 recording yourself
+        other: "%{count} recording yourself"
+      split: "%{tutor}, %{recording} (Say it cards, shadowing and the word list)."
+      summary: How much Irish you have spoken, and the lesson chats where you answered
+        the tutor aloud, newest first. Only the length of your speech is counted.
+        The longest chat is the one "What you can do" on Today counts.
+      title: Your speaking
+      tutor_minutes:
+        one: 1 with the tutor
+        other: "%{count} with the tutor"
+      under_a_minute: Under a minute of your speech
+      unlisted_lesson: A lesson that isn't in the course just now
   usage:
     show:
       days:

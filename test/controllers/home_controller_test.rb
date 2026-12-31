@@ -336,7 +336,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a can-do line with no page listing its items has no link" do
+  test "the speaking can-do line links to Your speaking" do
     chat = users(:two).chat_sessions.create!(lesson: lessons(:one), kind: :conversation)
     4.times { chat.chat_messages.create!(role: "user", content: "a", spoken_seconds: 30) }
     sign_in_as(users(:two))
@@ -345,7 +345,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "section[aria-labelledby=can-do-heading] li", count: 1 do
       assert_select "span", text: "Speaking"
-      assert_select "a", count: 0
+      assert_select "a[href=?]", speaking_path, text: /See each one on Your speaking/
     end
   end
 

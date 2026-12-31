@@ -19,10 +19,11 @@ class CanDo
   # check it: the conversations followed and phrases made out on Your
   # listening, each word (with its gender, plural and genitive) on Your words,
   # each phrase on Your phrases, each lesson whose grammar was used on Your
-  # grammar. The longest conversation and minutes spoken in all have no such
-  # page yet, so those lines have no link.
+  # grammar, the longest conversation and minutes spoken in all on Your
+  # speaking.
   EVIDENCE = {
     followed: :listens, understood: :listens,
+    conversation: :speaking, speaking: :speaking,
     words: :words, genders: :words, noun_forms: :words,
     phrases: :phrases, grammar: :grammar
   }.freeze

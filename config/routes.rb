@@ -46,6 +46,7 @@ Rails.application.routes.draw do
   resource :words, only: :show
   resource :phrases, only: :show
   resource :grammar, only: :show, controller: "grammar"
+  resource :speaking, only: :show, controller: "speaking"
   resources :recordings, only: :show do
     resource :listening_time, only: :update
     resource :follow, only: :update, controller: "recording_follows"
