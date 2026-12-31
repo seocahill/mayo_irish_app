@@ -52,6 +52,7 @@ class GrammarControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "p", text: /1\s+lesson's grammar used in conversation/
     assert_select "a[href=?]", lesson_path(@lesson), count: 0
+    assert_select "ul[aria-label]", count: 0
     assert_select "p", text: "1 more is counted from a lesson that isn't in the course just now."
   end
 
@@ -72,5 +73,15 @@ class GrammarControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select "a[href=?]", grammar_path, text: "Your grammar"
+  end
+
+  test "the day it was marked is the Irish day, in summer time too" do
+    SectionProgress.create!(user: @learner, lesson: @lesson, section_type: "grammar",
+                            completed_at: Time.utc(2026, 7, 1, 23, 30)) # 00:30 on 2 July in Irish summer time
+    sign_in_as(@learner)
+
+    get grammar_path
+
+    assert_select "span", text: "Used on 2 July 2026"
   end
 end

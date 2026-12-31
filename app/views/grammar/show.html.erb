@@ -16,23 +16,25 @@
       <span class="stat-figure text-3xl text-ink"><%= @grammar.count %></span> <%= t(".used", count: @grammar.count) %>
     </p>
 
-    <ul class="flex flex-col gap-4" aria-label="<%= t(".list_label") %>">
-      <% @grammar.entries.each do |entry| %>
-        <li class="bg-surface border border-line rounded-sm px-4 py-3 flex flex-col gap-2">
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <%= link_to entry.lesson.display_title, lesson_path(entry.lesson), class: "tap-link font-semibold underline underline-offset-2 hover:text-foghlaim" %>
-            <span class="text-xs text-muted"><%= t(".used_on", date: l(entry.used_at.to_date, format: :day_month_year)) %></span>
-          </div>
-          <% if entry.rules.any? %>
-            <ul class="flex flex-col gap-1 text-sm">
-              <% entry.rules.each do |rule| %>
-                <li><%= link_to rule.title, lesson_path(entry.lesson, anchor: "grammar-rule-#{rule.id}"), class: "tap-link text-muted underline underline-offset-2 hover:text-ink" %></li>
-              <% end %>
-            </ul>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
+    <% if @grammar.entries.any? %>
+      <ul class="flex flex-col gap-4" aria-label="<%= t(".list_label") %>">
+        <% @grammar.entries.each do |entry| %>
+          <li class="bg-surface border border-line rounded-sm px-4 py-3 flex flex-col gap-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <%= link_to entry.lesson.display_title, lesson_path(entry.lesson), class: "tap-link font-semibold underline underline-offset-2 hover:text-foghlaim" %>
+              <span class="text-xs text-muted"><%= t(".used_on", date: l(entry.used_at.to_date, format: :day_month_year)) %></span>
+            </div>
+            <% if entry.rules.any? %>
+              <ul class="flex flex-col gap-1 text-sm">
+                <% entry.rules.each do |rule| %>
+                  <li><%= link_to rule.title, lesson_path(entry.lesson, anchor: "grammar-rule-#{rule.id}"), class: "tap-link text-muted underline underline-offset-2 hover:text-ink" %></li>
+                <% end %>
+              </ul>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
 
     <% if @grammar.unlisted_count.positive? %>
       <p class="text-sm text-muted"><%= t(".unlisted", count: @grammar.unlisted_count) %></p>
