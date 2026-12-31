@@ -492,3 +492,8 @@
   title: Words coming back for review
   body: 'Your words now shows how many of your word cards (each word both ways round, and a noun''s gender, plural and genitive) come back for review on each of the next seven days, today first. Words you know well come back less often, and new ones sooner, so you can see the spacing at work. Days with nothing due just show 0.'
   path: /words
+- id: 91
+  date: 2026-12-31
+  title: Phrases coming back for review
+  body: 'Your phrases now shows how many of your phrase cards (each phrase both ways round) come back for review on each of the next seven days, today first, as Your words does for words. Phrases you know well come back less often, and new ones sooner. Days with nothing due just show 0.'
+  path: /phrases

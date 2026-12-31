@@ -202,4 +202,28 @@ class QuizReviewTest < ActiveSupport::TestCase
     lessons(:one).update!(published: false)
     assert_equal 0, QuizReview.word_forecast_for(@user).first.count
   end
+
+  test "phrase forecast counts a learner's phrase cards by day, today including overdue ones" do
+    lesson = lessons(:one)
+    fine = lesson.phrases.create!(irish: "Tá sé go breá", english: "It is fine", position: 1)
+    QuizQuestion.sync_for(lesson)
+    travel_to Time.zone.parse("2026-12-30 10:00") do
+      cards = QuizQuestion.phrase_cards.where(source: fine).to_a
+      assert_equal 2, cards.size
+      QuizReview.create!(user: @user, quiz_question: cards.first, box: 1, due_at: 2.days.ago)
+      QuizReview.create!(user: @user, quiz_question: cards.last, box: 1, due_at: Time.zone.parse("2027-01-02 09:00"))
+      QuizReview.create!(user: users(:admin), quiz_question: cards.first, box: 1, due_at: 1.hour.ago)
+      QuizReview.create!(user: @user, quiz_question: QuizQuestion.meaning_cards.find_by!(source: vocabulary_items(:dog)),
+                         box: 1, due_at: 1.hour.ago)
+
+      forecast = QuizReview.phrase_forecast_for(@user)
+
+      assert_equal Date.new(2026, 12, 30), forecast.first.date
+      assert_equal [ 1, 0, 0, 1, 0, 0, 0 ], forecast.map(&:count), "word cards and other learners left out"
+      assert_equal [ 1, 0, 0, 0, 0, 0, 0 ], QuizReview.word_forecast_for(@user).map(&:count), "phrase cards left out of words"
+
+      lesson.update!(published: false)
+      assert_equal [ 0 ] * 7, QuizReview.phrase_forecast_for(@user).map(&:count), "lessons the learner can't see"
+    end
+  end
 end

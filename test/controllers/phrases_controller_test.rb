@@ -89,4 +89,33 @@ class PhrasesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "audio", count: 0
   end
+
+  test "shows how many phrase cards come back on each of the next seven days" do
+    add_phrases
+    travel_to Time.zone.parse("2026-12-30 10:00") do
+      QuizReview.create!(user: @learner, quiz_question: QuizQuestion.phrase_cards.where(source: @fine).first,
+                         box: 1, fsrs_state: 1, stability: 1.0, due_at: 1.day.ago)
+      QuizReview.create!(user: @learner, quiz_question: QuizQuestion.phrase_cards.where(source: @home).first,
+                         box: 1, fsrs_state: 1, stability: 1.0, due_at: 2.days.from_now)
+      sign_in_as(@learner)
+
+      get phrases_path
+
+      assert_select "h2#forecast-heading", "Coming back for review"
+      assert_select "ol[aria-labelledby=forecast-heading] > li", 7
+      assert_select "ol[aria-labelledby=forecast-heading] > li[aria-current=date]", 1
+      assert_select "ol[aria-labelledby=forecast-heading] .sr-only", text: "Today: 1 phrase card due"
+      assert_select "ol[aria-labelledby=forecast-heading] .sr-only", text: "Friday 1 January: 1 phrase card due"
+      assert_select "ol[aria-labelledby=forecast-heading] .sr-only", text: "Thursday 31 December: 0 phrase cards due"
+      assert_select "p", text: /phrase cards come back/
+    end
+  end
+
+  test "no forecast before any phrase is in the review" do
+    sign_in_as(@learner)
+
+    get phrases_path
+
+    assert_select "#forecast-heading", 0
+  end
 end

@@ -72,14 +72,25 @@ class QuizReview < ApplicationRecord
   # still count when the word itself has dropped off Your words (its English now
   # only a note), as Today's counts do. Read-only.
   def self.word_forecast_for(user, days: 7, today: Time.zone.today)
+    daily_forecast(user, QuizQuestion.where(source_type: "VocabularyItem"), days: days, today: today)
+  end
+
+  # The same for a learner's phrase cards (a whole phrase, either way round),
+  # as Your phrases lists them. Read-only.
+  def self.phrase_forecast_for(user, days: 7, today: Time.zone.today)
+    daily_forecast(user, QuizQuestion.phrase_cards, days: days, today: today)
+  end
+
+  def self.daily_forecast(user, cards, days:, today:)
     last = today + (days - 1)
     dues = where(user: user, due_at: ..last.in_time_zone.end_of_day)
-             .joins(:quiz_question).merge(QuizQuestion.still_answerable)
-             .where(quiz_questions: { source_type: "VocabularyItem", lesson_id: Lesson.visible_to(user).select(:id) })
+             .joins(:quiz_question).merge(QuizQuestion.still_answerable).merge(cards)
+             .where(quiz_questions: { lesson_id: Lesson.visible_to(user).select(:id) })
              .pluck(:due_at)
     counts = dues.map { |at| [ at.in_time_zone.to_date, today ].max }.tally
     (today..last).map { |date| ForecastDay.new(date: date, count: counts.fetch(date, 0)) }
   end
+  private_class_method :daily_forecast
 
   # Apply an answer outcome (a rating of :again, :hard, :good or :easy, or just
   # correct/wrong from multiple choice), reschedule the next review with FSRS,
