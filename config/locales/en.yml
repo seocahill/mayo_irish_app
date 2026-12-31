@@ -1711,6 +1711,21 @@ en:
       play_recording: Play your recording
       record: Record
       title: Record yourself
+    review_forecast:
+      heading: Coming back for review
+      phrase_day:
+        one: "%{date}: 1 phrase card due"
+        other: "%{date}: %{count} phrase cards due"
+      phrase_note: How many of your phrase cards come back on each of the next seven
+        days. Today includes any you haven't got to yet. Phrases you know well come
+        back less often; new ones sooner.
+      today: Today
+      word_day:
+        one: "%{date}: 1 word card due"
+        other: "%{date}: %{count} word cards due"
+      word_note: How many of your word cards come back on each of the next seven days.
+        Today includes any you haven't got to yet. Words you know well come back less
+        often; new ones sooner.
     save: Save
     speak_button:
       label: "%{label} (synthetic voice)"
@@ -2068,15 +2083,6 @@ en:
       too_short: Type at least %{count} letters.
       words_heading: In lesson word lists
   words:
-    forecast:
-      day:
-        one: "%{date}: 1 word card due"
-        other: "%{date}: %{count} word cards due"
-      heading: Coming back for review
-      note: How many of your word cards come back on each of the next seven days.
-        Today includes any you haven't got to yet. Words you know well come back less
-        often; new ones sooner.
-      today: Today
     hear:
       hear: Hear %{word}
       recorded_by: Hear %{word}, recorded by %{name}

@@ -17,6 +17,8 @@
       <span><span class="stat-figure text-3xl text-ink"><%= @phrases.learning_count %></span> <%= t(".learning", count: @phrases.learning_count) %></span>
     </p>
 
+    <%= render "shared/review_forecast", forecast: @forecast, kind: :phrases %>
+
     <% @phrases.groups.each do |group| %>
       <section class="flex flex-col gap-2" aria-labelledby="phrases-lesson-<%= group.lesson.id %>">
         <h2 id="phrases-lesson-<%= group.lesson.id %>" class="flex flex-wrap items-baseline justify-between gap-x-4">
