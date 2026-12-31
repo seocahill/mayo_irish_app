@@ -18,12 +18,13 @@ class CanDo
   # The page that lists, item by item, what a line counts, so the learner can
   # check it: the conversations followed and phrases made out on Your
   # listening, each word (with its gender, plural and genitive) on Your words,
-  # each phrase on Your phrases. Grammar used, the longest conversation and
-  # minutes spoken in all have no such page yet, so those lines have no link.
+  # each phrase on Your phrases, each lesson whose grammar was used on Your
+  # grammar. The longest conversation and minutes spoken in all have no such
+  # page yet, so those lines have no link.
   EVIDENCE = {
     followed: :listens, understood: :listens,
     words: :words, genders: :words, noun_forms: :words,
-    phrases: :phrases
+    phrases: :phrases, grammar: :grammar
   }.freeze
 
   Line = Data.define(:skill, :key, :count) do

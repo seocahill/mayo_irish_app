@@ -26,6 +26,7 @@ search:
 ignore_unused:
   - date.formats.weekday # used through l(date, format: :weekday)
   - date.formats.weekday_short # used through l(date, format: :weekday_short)
+  - date.formats.day_month_year # used through l(date, format: :day_month_year)
   - course_proposals.update.*
   - activerecord.attributes.*
   - errors.messages.*
