@@ -30,6 +30,7 @@ en:
   app_name: Gaeilge Mhaigh Eo
   can_do:
     evidence:
+      grammar: See each one on Your grammar
       listens: See each one on Your listening
       phrases: See each one on Your phrases
       words: See each one on Your words
@@ -284,6 +285,7 @@ en:
     tutor_title: Talk it through with the tutor
   date:
     formats:
+      day_month_year: "%-d %B %Y"
       weekday: "%A %-d %B"
       weekday_short: "%a"
   devices:
@@ -452,6 +454,27 @@ en:
       summary: AI replies that learners thought had wrong Irish. Check each one, then
         dismiss it.
       title: Flagged replies
+  grammar:
+    show:
+      back: "← Today"
+      eyebrow: Progress
+      list_label: Lessons whose grammar you used
+      none_yet_html: The tutor hasn't seen you use a lesson's grammar yet. Open a
+        lesson's Chat and try out its grammar in conversation; when the tutor sees
+        you use it well, the lesson is listed here. %{link}
+      pick_a_lesson: Pick a lesson
+      summary: The lessons whose grammar the tutor saw you use in your conversation
+        with it, in course order, with the day it was marked. Tap a rule to read it
+        again in its lesson.
+      title: Your grammar
+      unlisted:
+        one: 1 more is counted from a lesson that isn't in the course just now.
+        other: "%{count} more are counted from lessons that aren't in the course just
+          now."
+      used:
+        one: lesson's grammar used in conversation
+        other: lessons' grammar used in conversation
+      used_on: Used on %{date}
   grammar_rules:
     edit:
       title_placeholder: Rule title…
@@ -647,6 +670,7 @@ en:
       words_known:
         one: word known
         other: words known
+      your_grammar: Your grammar
       your_listening: Your listening
       your_phrases: Your phrases
       your_place: Your place
