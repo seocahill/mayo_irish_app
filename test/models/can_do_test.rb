@@ -62,7 +62,7 @@ class CanDoTest < ActiveSupport::TestCase
     pages = CanDo::SKILLS.values.flatten.index_with { |key| CanDo::Line.new(skill: :any, key: key, count: 1).evidence }
 
     assert_equal({ followed: :listens, understood: :listens, conversation: :speaking, speaking: :speaking, words: :words, phrases: :phrases,
-                   grammar: nil, genders: :words, noun_forms: :words }, pages)
+                   grammar: :grammar, genders: :words, noun_forms: :words }, pages)
     pages.values.compact.uniq.each { |page| assert I18n.exists?("can_do.evidence.#{page}"), page }
   end
 end

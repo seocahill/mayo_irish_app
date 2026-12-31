@@ -497,6 +497,11 @@
   title: Phrases coming back for review
   body: 'Your phrases now shows how many of your phrase cards (each phrase both ways round) come back for review on each of the next seven days, today first, as Your words does for words. Phrases you know well come back less often, and new ones sooner. Days with nothing due just show 0.'
   path: /phrases
+- id: 92
+  date: 2026-12-31
+  title: Your grammar
+  body: 'A new page, Your grammar, lists the lessons whose grammar the tutor saw you use in conversation, with the day it was marked and a link to each rule. The grammar line under "What you can do" on Today links to it, so you can check what it counts.'
+  path: /grammar
 - id: 93
   date: 2026-12-31
   title: Your speaking
