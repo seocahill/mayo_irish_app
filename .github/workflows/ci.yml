@@ -82,7 +82,7 @@ jobs:
       # Each group runs even when an earlier one fails, so the log lists everything.
       - name: Editor pages
         if: ${{ !cancelled() }}
-        run: node script/a11y_audit.js admin@example.com password /lessons/1/edit
+        run: node script/a11y_audit.js admin@example.com password /lessons/1/edit "/abairt_usage?q=madra"
 
       - name: Signed-out pages
         if: ${{ !cancelled() }}

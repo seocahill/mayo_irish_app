@@ -14,6 +14,7 @@ class WhereTaughtControllerTest < ActionDispatch::IntegrationTest
       assert_select "span[lang=ga]", text: "madra"
       assert_select "a[href='#{lesson_path(item.lesson)}']"
       assert_select "a[href='#{edit_lesson_path(item.lesson)}']"
+      assert_select "a#where-taught-abairt-#{item.id}[href='#{abairt_usage_path(q: "madra")}'][data-turbo-prefetch=false]", text: "How Mayo speakers say it"
       assert_select "p", text: /Recorded/
       assert_select "p", text: /No listening clips/
       assert_select "p", text: /1 review question/
