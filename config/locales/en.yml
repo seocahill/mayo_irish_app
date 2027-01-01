@@ -21,7 +21,7 @@ en:
         one: 1 entry from Mayo speakers
         other: "%{count} entries from Mayo speakers"
         zero: No entries from Mayo speakers
-      hear: Hear %{speaker} say it
+      hear: Hear %{speaker} say “%{irish}”
       label: Irish word or phrase to search Abairt for
       no_speaker: Speaker not named
       none_html: Abairt has no recording by a Mayo speaker whose Irish contains “%{query}”.

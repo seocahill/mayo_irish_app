@@ -32,7 +32,7 @@ class AbairtUsage
     def ok? = error.nil?
   end
 
-  def self.search(query, user:, abairt: nil)
+  def self.search(query, user:)
     text = query.to_s.squish
     return failure(text, :too_short) if text.length < MIN_LENGTH
     return failure(text, :too_long) if text.length > MAX_LENGTH
@@ -43,7 +43,7 @@ class AbairtUsage
     if raw.nil?
       return failure(text, :hourly_limit) unless within_hourly_limit?(user)
 
-      raw = Array((abairt || AbairtClient.new).recordings_of(text, limit: MAX_ENTRIES))
+      raw = Array(AbairtClient.new.recordings_of(text, limit: MAX_ENTRIES))
       Rails.cache.write(key, raw, expires_in: 1.day)
     end
     entries = raw.grep(Hash).filter_map { |entry| entry_for(entry) }

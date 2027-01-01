@@ -26,7 +26,7 @@ class AbairtUsageControllerTest < ActionDispatch::IntegrationTest
       assert_select "span[lang=ga]", text: "Chonaic mé madra"
       assert_select "p", text: /Speaker not named/
       assert_select ".chip", count: 0
-      assert_select "audio[src='https://clips.test/2'][preload=none]"
+      assert_select "audio[src='https://clips.test/2'][preload=none][aria-label='Hear Speaker not named say “Chonaic mé madra”']"
     end
     assert_select "#abairt-entry-1" do
       assert_select "span[lang=ga]", text: "Tá an madra amuigh"
@@ -74,6 +74,27 @@ class AbairtUsageControllerTest < ActionDispatch::IntegrationTest
     with_abairt_token { get abairt_usage_path(q: "madra") }
     assert_response :success
     assert_select "#abairt-usage-problem", text: /couldn't be searched just now/
+  end
+
+  test "says so when this person has used up their hourly searches, or Abairt's limit is used up" do
+    sign_in_as(users(:admin))
+    previous = Rails.cache
+    Rails.cache = ActiveSupport::Cache::MemoryStore.new
+    Rails.cache.write([ "mcp-search-abairt-uses", users(:admin).id ], AbairtUsage::HOURLY_SEARCHES, raw: true)
+
+    with_abairt_token { get abairt_usage_path(q: "madra") }
+    assert_select "#abairt-usage-problem", text: /30 new Abairt searches this hour/
+    assert_not_requested :get, ABAIRT
+
+    Rails.cache.clear
+    stub_request(:get, ABAIRT).to_return(status: 429)
+    with_abairt_token { get abairt_usage_path(q: "madra") }
+    assert_select "#abairt-usage-problem", text: /Abairt's hourly limit is used up/
+
+    with_abairt_token { get abairt_usage_path(q: "a" * 101) }
+    assert_select "#abairt-usage-problem", text: /too long/
+  ensure
+    Rails.cache = previous
   end
 
   test "with no query it shows only the search box" do

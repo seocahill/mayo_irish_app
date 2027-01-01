@@ -35,7 +35,7 @@
               </p>
               <% if entry.playable? %>
                 <audio controls data-saved-speed preload="none" src="<%= entry.audio_url %>" class="h-8 w-full max-w-xs"
-                       aria-label="<%= t(".hear", speaker: entry.speaker_name || t(".no_speaker")) %>"></audio>
+                       aria-label="<%= t(".hear", irish: entry.irish, speaker: entry.speaker_name || t(".no_speaker")) %>"></audio>
               <% end %>
             </li>
           <% end %>
