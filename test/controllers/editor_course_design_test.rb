@@ -5,7 +5,7 @@ require "test_helper"
 # changes the course or shows learners stays admin-only (#455).
 class EditorCourseDesignTest < ActionDispatch::IntegrationTest
   REPORTS = %i[
-    where_taught_path repeated_words_path hard_words_path hard_phrases_path hard_exercises_path
+    where_taught_path abairt_usage_path repeated_words_path hard_words_path hard_phrases_path hard_exercises_path
     hard_genders_path hard_noun_forms_path hard_clips_path hard_recordings_path
   ].freeze
 

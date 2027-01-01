@@ -1,0 +1,50 @@
+<% content_for :title, t(".title") %>
+<div class="max-w-2xl mx-auto flex flex-col gap-6">
+  <header>
+    <p class="eyebrow"><%= link_to t(".eyebrow"), course_tools_path, class: "hover:underline" %></p>
+    <h1 class="font-display text-3xl leading-tight"><%= t(".title") %></h1>
+    <p class="text-muted mt-1 text-sm"><%= t(".summary") %></p>
+  </header>
+
+  <%= form_with url: abairt_usage_path, method: :get, class: "flex gap-2", role: "search" do |f| %>
+    <%= f.label :q, t(".label"), class: "sr-only" %>
+    <%= f.search_field :q, value: @query, autofocus: true, autocomplete: "off", lang: "ga",
+          maxlength: AbairtUsage::MAX_LENGTH, placeholder: t(".placeholder"), class: "field flex-1 min-h-12" %>
+    <%= f.submit t(".search"), name: nil, class: "btn-solid min-h-12" %>
+  <% end %>
+
+  <% if @result && !@result.ok? %>
+    <p class="text-sm text-muted" id="abairt-usage-problem" role="status">
+      <%= t(".errors.#{@result.error}", min: AbairtUsage::MIN_LENGTH, max: AbairtUsage::MAX_LENGTH, count: AbairtUsage::HOURLY_SEARCHES) %>
+    </p>
+  <% elsif @result %>
+    <section aria-labelledby="abairt-usage-heading">
+      <h2 id="abairt-usage-heading" class="eyebrow mb-3"><%= t(".found", count: @result.entries.size) %></h2>
+      <% if @result.entries.empty? %>
+        <p class="text-sm text-muted" id="abairt-usage-none"><%= t(".none_html", query: tag.span(@result.query, lang: "ga")) %></p>
+      <% else %>
+        <ul class="flex flex-col gap-3" id="abairt-usage-entries">
+          <% @result.entries.each do |entry| %>
+            <li class="card px-4 py-3 text-sm flex flex-col gap-2" id="abairt-entry-<%= entry.abairt_entry_id %>">
+              <p><span lang="ga" class="font-semibold"><%= entry.irish %></span>
+                <% if entry.english %><span class="text-muted">· <%= entry.english %></span><% end %></p>
+              <p class="text-xs text-muted flex flex-wrap gap-x-3 gap-y-1">
+                <span><%= entry.speaker_name || t(".no_speaker") %><% if entry.dialect %> · <%= entry.dialect %><% end %></span>
+                <% unless entry.confirmed %><span class="chip text-[10px]"><%= t(".unconfirmed") %></span><% end %>
+                <span><%= t(".entry", id: entry.abairt_entry_id) %></span>
+              </p>
+              <% if entry.playable? %>
+                <audio controls data-saved-speed preload="none" src="<%= entry.audio_url %>" class="h-8 w-full max-w-xs"
+                       aria-label="<%= t(".hear", speaker: entry.speaker_name || t(".no_speaker")) %>"></audio>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <% if @result.truncated %>
+          <p class="text-xs text-muted mt-2" id="abairt-usage-more"><%= t(".first_only", count: AbairtUsage::MAX_ENTRIES) %></p>
+        <% end %>
+      <% end %>
+      <p class="text-xs text-muted mt-3"><%= t(".as_given") %></p>
+    </section>
+  <% end %>
+</div>

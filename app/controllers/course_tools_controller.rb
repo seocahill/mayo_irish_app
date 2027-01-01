@@ -8,6 +8,7 @@ class CourseToolsController < ApplicationController
   TOOLS = {
     gaps: :vocabulary_gaps_path,
     where_taught: :where_taught_path,
+    abairt_usage: :abairt_usage_path,
     repeated_words: :repeated_words_path,
     hard_words: :hard_words_path,
     hard_phrases: :hard_phrases_path,
@@ -25,7 +26,7 @@ class CourseToolsController < ApplicationController
   }.freeze
 
   EDITOR_TOOLS = %i[
-    where_taught repeated_words hard_words hard_phrases hard_exercises
+    where_taught abairt_usage repeated_words hard_words hard_phrases hard_exercises
     hard_genders hard_noun_forms hard_clips hard_recordings
   ].freeze
 

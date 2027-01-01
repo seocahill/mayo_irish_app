@@ -1,5 +1,39 @@
 ---
 en:
+  abairt_usage:
+    show:
+      as_given: The Irish and English are exactly as Abairt gives them. Quote them
+        word for word, with the speaker and entry number.
+      entry: Abairt entry %{id}
+      errors:
+        hourly_limit: You've sent %{count} new Abairt searches this hour (here and
+          from the connector together). Try again later.
+        not_configured: Abairt isn't connected on this server, so it can't be searched.
+        rate_limited: Abairt's hourly limit is used up. Try again in an hour.
+        too_long: That is too long to search for. Type a word or a short phrase (up
+          to %{max} letters).
+        too_short: Type an Irish word or phrase of at least %{min} letters.
+        unavailable: Abairt couldn't be searched just now. Try again in a while.
+      eyebrow: Course tools
+      first_only: Showing the first %{count} entries Abairt found. Type more of the
+        phrase to narrow it down.
+      found:
+        one: 1 entry from Mayo speakers
+        other: "%{count} entries from Mayo speakers"
+        zero: No entries from Mayo speakers
+      hear: Hear %{speaker} say it
+      label: Irish word or phrase to search Abairt for
+      no_speaker: Speaker not named
+      none_html: Abairt has no recording by a Mayo speaker whose Irish contains “%{query}”.
+        Abairt matches the Irish as it is written, so try another spelling or a shorter
+        part of the word.
+      placeholder: An Irish word or phrase, as written
+      search: Search
+      summary: Type a word or phrase in Irish to hear how Mayo speakers say it, from
+        the recordings on Abairt. Confirmed transcriptions come first. Nothing is
+        saved.
+      title: How Mayo speakers say it
+      unconfirmed: Transcription not yet confirmed
   activerecord:
     attributes:
       action_text/rich_text:
@@ -168,6 +202,10 @@ en:
       summary: Everything for designing and looking after the course, in one place.
       title: Course tools
       tools:
+        abairt_usage:
+          description: Type an Irish word or phrase to hear how Mayo speakers say
+            it, from their recordings on Abairt.
+          name: How Mayo speakers say it
         flagged_replies:
           description: Tutor replies that learners flagged as wrong, to review and
             clear.
@@ -2090,6 +2128,7 @@ en:
       first_rules_only: Showing the first %{count} rules.
       found_for_html: found for %{word} in %{lesson}
       grammar_heading: In grammar
+      hear_speakers: How Mayo speakers say it
       hidden: Hidden from learners
       known_by:
         one: known by 1

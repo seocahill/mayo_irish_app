@@ -48,6 +48,7 @@ ignore_unused:
   - usage.show.figures.*
   - course_tools.show.tools.*
   - course_tools.show.waiting.*
+  - abairt_usage.show.errors.* # used through t(".errors.#{@result.error}")
   - lessons.parts_of_speech.*
   - search.types.*
   - daily_path.*

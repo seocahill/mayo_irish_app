@@ -72,6 +72,7 @@ Rails.application.routes.draw do
   end
   resource :course_tools, only: :show
   resource :where_taught, only: :show, controller: "where_taught"
+  resource :abairt_usage, only: :show, controller: "abairt_usage"
   resource :hard_words, only: :show
   resource :hard_phrases, only: :show
   resource :hard_exercises, only: :show

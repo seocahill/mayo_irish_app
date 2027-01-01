@@ -7,13 +7,10 @@ module Mcp
     # like the lesson pages' Abairt lookups, to spare Abairt's hourly limit.
     class SearchAbairt < Base
       DEFAULT_LIMIT = 10
-      MAX_LIMIT = 20
-      MIN_LENGTH = 2
-      MAX_LENGTH = 100
-      # Searches one person may send to Abairt an hour (cached repeats don't
-      # count). The Abairt token and its hourly limit are shared with the lesson
-      # pages' recording, form and clip lookups, so a looping chat can't use it up.
-      HOURLY_SEARCHES = 30
+      MAX_LIMIT = ::AbairtUsage::MAX_ENTRIES
+      MIN_LENGTH = ::AbairtUsage::MIN_LENGTH
+      MAX_LENGTH = ::AbairtUsage::MAX_LENGTH
+      HOURLY_SEARCHES = ::AbairtUsage::HOURLY_SEARCHES
 
       tool_name "search_abairt"
       description "Search Abairt, the corpus of Mayo Irish recordings, for entries by Mayo speakers whose Irish " \
@@ -43,52 +40,37 @@ module Mcp
       )
 
       def self.call(query:, server_context:, limit: nil)
-        text = query.to_s.squish
-        return error("Give an Irish word or phrase of at least #{MIN_LENGTH} letters to search for.") if text.length < MIN_LENGTH
-        return error("That is too long to search for; give a word or a short phrase (up to #{MAX_LENGTH} letters).") if text.length > MAX_LENGTH
-        return error("Abairt isn't connected on this server (no ABAIRT_API_TOKEN), so it can't be searched.") unless AbairtClient.configured?
+        result = ::AbairtUsage.search(query, user: server_context[:user])
+        return error(message_for(result)) unless result.ok?
 
-        key = [ "mcp-search-abairt", text ]
-        entries = Rails.cache.read(key)
-        if entries.nil?
-          return error("You've sent #{HOURLY_SEARCHES} new Abairt searches this hour; try again later.") unless within_hourly_limit?(server_context[:user])
-
-          entries = Array(AbairtClient.new.recordings_of(text, limit: MAX_LIMIT))
-          Rails.cache.write(key, entries, expires_in: 1.day)
-        end
-        found = entries.grep(Hash).filter_map { |entry| entry_for(entry) }
-                       .sort_by.with_index { |entry, i| [ entry[:confirmed] ? 0 : 1, i ] }
         count = (limit || DEFAULT_LIMIT).to_i.clamp(1, MAX_LIMIT)
-
-        json_response(query: text, total: found.size, truncated: entries.size >= MAX_LIMIT, entries: found.first(count))
-      rescue AbairtClient::RateLimited
-        error("Abairt's hourly limit is used up; try again in an hour.")
-      rescue AbairtClient::Error => e
-        error("Abairt couldn't be searched just now (#{e.message}).")
+        json_response(query: result.query, total: result.entries.size, truncated: result.truncated,
+                      entries: result.entries.first(count).map { |entry| json_for(entry) })
       end
 
-      def self.within_hourly_limit?(user)
-        uses = Rails.cache.increment([ "mcp-search-abairt-uses", user&.id ], 1, expires_in: 1.hour)
-        uses.nil? || uses <= HOURLY_SEARCHES
+      def self.message_for(result)
+        case result.error
+        when :too_short then "Give an Irish word or phrase of at least #{MIN_LENGTH} letters to search for."
+        when :too_long then "That is too long to search for; give a word or a short phrase (up to #{MAX_LENGTH} letters)."
+        when :not_configured then "Abairt isn't connected on this server (no ABAIRT_API_TOKEN), so it can't be searched."
+        when :hourly_limit then "You've sent #{HOURLY_SEARCHES} new Abairt searches this hour; try again later."
+        when :rate_limited then "Abairt's hourly limit is used up; try again in an hour."
+        else "Abairt couldn't be searched just now (#{result.detail})."
+        end
       end
-      private_class_method :within_hourly_limit?
+      private_class_method :message_for
 
-      def self.entry_for(entry)
-        irish = entry["word_or_phrase"].to_s.squish
-        return if irish.blank?
-
-        speaker = entry["speaker"].is_a?(Hash) ? entry["speaker"] : {}
-
+      def self.json_for(entry)
         {
-          abairt_entry_id: entry["id"],
-          irish: irish,
-          english: entry["translation"].to_s.squish.presence,
-          speaker: { name: speaker["name"].to_s.squish.presence, dialect: speaker["dialect"].to_s.presence },
-          confirmed: entry["status"].to_s != "unconfirmed",
-          audio_url: entry["audio_url"].to_s.presence
+          abairt_entry_id: entry.abairt_entry_id,
+          irish: entry.irish,
+          english: entry.english,
+          speaker: { name: entry.speaker_name, dialect: entry.dialect },
+          confirmed: entry.confirmed,
+          audio_url: entry.audio_url
         }
       end
-      private_class_method :entry_for
+      private_class_method :json_for
     end
   end
 end
