@@ -510,5 +510,5 @@
 - id: 94
   date: 2027-01-01
   title: Chats done for the day
-  body: 'Once you have answered the tutor today, the "Talk it through with the tutor" step on Today rests until tomorrow, and the same goes for the out-loud conversation once you have said something in it. The other steps fill the minutes you picked instead. You can still open either chat from the lesson whenever you like.'
+  body: 'Once you have answered the tutor today, the tutor step on Today rests for the day, and so does the out-loud conversation once you have said something in it, so the other steps fill the minutes you picked. Either chat is still on the lesson page whenever you want it.'
   path: /
