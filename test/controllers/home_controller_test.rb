@@ -236,6 +236,32 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", OnboardingsHelper::GAELTACHT_1926_URL
   end
 
+  test "the tutor step rests on Today once the learner has answered the tutor today; the comhrá stays" do
+    chat = users(:two).chat_sessions.create!(lesson: lessons(:one), kind: :tutor)
+    chat.chat_messages.create!(role: "user", content: "an answer")
+    sign_in_as(users(:two))
+
+    get root_path
+
+    assert_response :success
+    assert_select "a[href=?]", lesson_chat_path(lessons(:one)), count: 0
+    assert_select "a[href=?]", lesson_conversation_path(lessons(:one))
+  end
+
+  test "a turn just after midnight in Dublin rests the step for that Dublin day only" do
+    chat = users(:two).chat_sessions.create!(lesson: lessons(:one), kind: :tutor)
+    travel_to Time.utc(2026, 7, 1, 23, 30) do # 00:30 on 2 July in Dublin
+      chat.chat_messages.create!(role: "user", content: "an answer")
+      assert_not_includes DailyPath.new(users(:two)).items.map(&:path), lesson_chat_path(lessons(:one))
+    end
+    travel_to Time.utc(2026, 7, 2, 22, 30) do # 23:30 on 2 July in Dublin, still the same day (not by UTC)
+      assert_not_includes DailyPath.new(users(:two)).items.map(&:path), lesson_chat_path(lessons(:one))
+    end
+    travel_to Time.utc(2026, 7, 2, 23, 30) do # 00:30 on 3 July in Dublin
+      assert_includes DailyPath.new(users(:two)).items.map(&:path), lesson_chat_path(lessons(:one))
+    end
+  end
+
   test "shows where the learner has got to, and what is next" do
     users(:two).listening_times.create!(abairt_recording_id: 1, seconds: 6 * 60)
     sign_in_as(users(:two))

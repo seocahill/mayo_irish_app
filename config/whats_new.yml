@@ -507,3 +507,8 @@
   title: Your speaking
   body: 'A new page, Your speaking, shows how many minutes of Irish you have spoken (with the tutor, and recording yourself) and lists the lesson chats where you answered the tutor aloud, with the minutes of your own speech in each. The speaking line under "What you can do" on Today links to it.'
   path: /speaking
+- id: 94
+  date: 2027-01-01
+  title: Chats done for the day
+  body: 'Once you have answered the tutor today, the tutor step on Today rests for the day, and so does the out-loud conversation once you have said something in it, so the other steps fill the minutes you picked. Either chat is still on the lesson page whenever you want it.'
+  path: /

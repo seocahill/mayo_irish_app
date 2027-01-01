@@ -15,6 +15,34 @@ class DailyPathTest < ActiveSupport::TestCase
     assert_equal [ "/lessons/1", "/lessons/1/chat", "/lessons/1/conversation" ], items.map(&:path)
   end
 
+  test "the tutor and comhrá steps rest for the day once the learner has had that chat today" do
+    travel_to Time.zone.parse("2027-01-01 12:00") do
+      tutor = @user.chat_sessions.create!(lesson: lessons(:one), kind: :tutor)
+      tutor.chat_messages.create!(role: "assistant", content: "a question")
+      assert_equal [ "/lessons/1", "/lessons/1/chat", "/lessons/1/conversation" ], DailyPath.new(@user).items.map(&:path),
+                   "opening a chat without answering doesn't count"
+
+      tutor.chat_messages.create!(role: "user", content: "an answer")
+      assert_equal [ "/lessons/1", "/lessons/1/conversation" ], DailyPath.new(@user).items.map(&:path)
+
+      comhra = @user.chat_sessions.create!(lesson: lessons(:one), kind: :conversation)
+      comhra.chat_messages.create!(role: "user", content: "said aloud")
+      assert_equal [ "/lessons/1" ], DailyPath.new(@user).items.map(&:path)
+    end
+
+    travel_to Time.zone.parse("2027-01-02 09:00") do
+      assert_equal [ "/lessons/1", "/lessons/1/chat", "/lessons/1/conversation" ], DailyPath.new(@user).items.map(&:path),
+                   "they come back the next day"
+    end
+  end
+
+  test "another learner's chats today don't rest this learner's steps" do
+    chat = users(:admin).chat_sessions.create!(lesson: lessons(:one), kind: :tutor)
+    chat.chat_messages.create!(role: "user", content: "an answer")
+
+    assert_includes DailyPath.new(@user).items.map(&:path), "/lessons/1/chat"
+  end
+
   test "offers the lesson's words from Mayo speakers when there are recordings" do
     vocabulary_items(:dog).update!(audio_url: "https://abairt.com/madra.mp3")
 
