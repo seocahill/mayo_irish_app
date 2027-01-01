@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 160
+next_lesson_number: 161
 
 units:
   - id: erris-initial-mutation
@@ -1290,7 +1290,15 @@ units:
   # already in the course (search_course), note "also in lesson N".
 
   - id: erris-sandhi-elision
-    status: pending
+    status: done
+    completed_at: "2027-01-01"
+    created_lesson_id: 172
+    created_records:
+      lesson_blocks: "346-348"
+      grammar_rules: "263-266"
+      grammar_sections: "714-730"
+      vocabulary_items: "4789-4793"
+      phrases: "204-213"
     lesson_title: "The Sound System of Erris IV: sandhi (cont.) & elision"
     lesson_type: dias_material
     source: "IE"
