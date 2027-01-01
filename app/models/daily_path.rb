@@ -115,16 +115,21 @@ class DailyPath
              path: lesson_path(current_lesson))
   end
 
+  # Rests for the day once the learner has taken a turn in a tutor chat today
+  # (on any lesson), like the one clip a day.
   def tutor_item
     return unless current_lesson
+    return if chatted_today?(:tutor)
 
     Item.new(minutes: MINUTES[:tutor], level: :cleacht, label: I18n.t("daily_path.tutor_label"),
              title: I18n.t("daily_path.tutor_title"), path: lesson_chat_path(current_lesson))
   end
 
-  # The comhrá on the current lesson: talking, out loud, in Irish.
+  # The comhrá on the current lesson: talking, out loud, in Irish. Rests for the
+  # day once the learner has said something in a comhrá today (on any lesson).
   def conversation_item
     return unless current_lesson
+    return if chatted_today?(:conversation)
 
     Item.new(minutes: MINUTES[:conversation], level: :labhair, label: I18n.t("daily_path.conversation_label"),
              title: I18n.t("daily_path.conversation_title", number: current_lesson.number),
@@ -195,6 +200,14 @@ class DailyPath
     Item.new(minutes: MINUTES[:recording], level: :eist, label: I18n.t("daily_path.recording_label"),
              title: I18n.t("daily_path.recording_title", title: clip.abairt_recording_title),
              path: recording_path(clip.abairt_recording_id))
+  end
+
+  # The kinds of chat (tutor, conversation) the learner took a turn in today;
+  # opening a chat without answering doesn't count.
+  def chatted_today?(kind)
+    @chatted_today ||= ChatMessage.turns_by(user).where(created_at: Time.current.all_day)
+                                  .distinct.pluck("chat_sessions.kind")
+    @chatted_today.include?(kind.to_s)
   end
 
   def finished_lessons
