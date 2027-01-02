@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 165
+next_lesson_number: 166
 
 units:
   - id: erris-initial-mutation
@@ -1446,7 +1446,13 @@ units:
       own footnotes.
 
   - id: erris-texts-faulmore-siopadoir-aitheanta
-    status: pending
+    status: done
+    completed_at: "2027-01-02"
+    created_lesson_id: 177
+    created_records:
+      lesson_blocks: "372-379"
+      vocabulary_items: "4833-4845"
+      phrases: "274-279"
     lesson_title: "Erris texts IV: An Siopadóir, An Charraig Bháite & Na Deich nAitheanta"
     lesson_type: dias_material
     source: "IE"
