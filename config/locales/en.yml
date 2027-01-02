@@ -1096,6 +1096,7 @@ en:
         other: "%{count} flagged replies"
       grammar: Grammar
       jump_to_current: 'You''re on lesson %{number}: %{title}'
+      jump_to_start: 'Start here: lesson %{number}, %{title}'
       learners: Learners
       needs_review: Needs review
       new_lesson: New lesson
@@ -1112,6 +1113,7 @@ en:
         thematic_vocab:
           description: Thematic word lists with audio
           label: Mayo Irish vocabulary
+      start_here: Start here
       summary:
         one: "%{count} lesson · Based on the Mayo dialect"
         other: "%{count} lessons · Based on the Mayo dialect"

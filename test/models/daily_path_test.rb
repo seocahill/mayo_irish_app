@@ -120,6 +120,26 @@ class DailyPathTest < ActiveSupport::TestCase
     assert_equal "/lessons/1", DailyPath.new(@user).items.first.path
   end
 
+  test "start_lesson is the unopened lesson with no words that Today says to start with" do
+    @lesson.update!(position: 2)
+    intro = Lesson.create!(number: 0, title: "Background", position: 0)
+    alphabet = Lesson.create!(number: 90, title: "The Alphabet", position: 1)
+
+    assert_equal intro, DailyPath.new(@user).start_lesson
+
+    LessonVisit.record(user: @user, lesson: intro)
+    assert_equal alphabet, DailyPath.new(@user).start_lesson
+
+    LessonVisit.record(user: @user, lesson: alphabet)
+    assert_nil DailyPath.new(@user).start_lesson
+  end
+
+  test "start_lesson skips a lesson with no words that comes after the current lesson" do
+    Lesson.create!(number: 50, title: "Later notes", position: 50)
+
+    assert_nil DailyPath.new(@user).start_lesson
+  end
+
   test "does not suggest draft lessons to learners" do
     @lesson.update!(published: false)
 

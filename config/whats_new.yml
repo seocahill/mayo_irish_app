@@ -512,3 +512,8 @@
   title: Chats done for the day
   body: 'Once you have answered the tutor today, the tutor step on Today rests for the day, and so does the out-loud conversation once you have said something in it, so the other steps fill the minutes you picked. Either chat is still on the lesson page whenever you want it.'
   path: /
+- id: 95
+  date: 2027-01-02
+  title: Where to start, on the Lessons page
+  body: 'If you have not opened the first lessons yet (the background to Mayo Irish and the alphabet), the Lessons page now says "Start here" on the same lesson Today starts you on, as well as the lesson you are working on. Once you have opened them, only your lesson is marked, as before.'
+  path: /lessons
