@@ -21,7 +21,7 @@ module ErrorReporting
 
   def configure(config)
     config.dsn = ENV["SENTRY_DSN"]
-    config.send_default_pii = false
+    collect_no_personal_data(config.data_collection)
     config.breadcrumbs_logger = []
     # No performance tracing: leave traces_sample_rate unset (0.0 would still
     # switch tracing on), and add no trace headers to calls to ABAIR or OpenAI.
@@ -32,6 +32,26 @@ module ErrorReporting
     # The Docker build bakes in the deployed commit (fly-deploy.yml).
     config.release = ENV["GIT_SHA"].presence
     config.before_send = ->(event, _hint) { scrub(event) }
+  end
+
+  # Sentry 7 deprecates send_default_pii in favour of data_collection. Its
+  # defaults are conservative today, but a bare DataCollection would collect
+  # user details, cookies, request bodies and query strings, so say what we
+  # want rather than rely on the deprecated switch: nothing personal, and only
+  # the request headers in HEADERS (scrub below is the second line of defence).
+  def collect_no_personal_data(collection)
+    collection.user_info = false
+    collection.cookies = false
+    collection.http_headers.request.mode = :allow_list
+    collection.http_headers.request.terms = HEADERS
+    collection.http_headers.response = false
+    collection.http_bodies = []
+    collection.url_query_params = false
+    collection.graphql.document = false
+    collection.graphql.variables = false
+    collection.database_query_data = false
+    collection.queues = false # no job arguments (the password-reset job's carry a user)
+    collection.stack_frame_variables = false
   end
 
   # Tag the error with who hit it, by numeric id only.
