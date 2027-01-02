@@ -46,7 +46,7 @@ gem "bcrypt", "~> 3.1"
 
 # MCP server + OAuth 2.1 provider for the claude.ai web connector
 gem "mcp", "~> 1.14.0"
-gem "doorkeeper", "~> 5.9"
+gem "doorkeeper", "~> 6.0"
 gem "paper_trail", "~> 17.0"
 
 gem "fsrs", "~> 0.9.2"
