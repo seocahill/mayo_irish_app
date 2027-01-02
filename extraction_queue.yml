@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 162
+next_lesson_number: 163
 
 units:
   - id: erris-initial-mutation
@@ -1365,7 +1365,13 @@ units:
     notes: "Footnote p.61 (§264 adeir): see also §586."
 
   - id: erris-texts-faulmore-sayings-i
-    status: pending
+    status: done
+    completed_at: "2027-01-02"
+    created_lesson_id: 174
+    created_records:
+      lesson_blocks: "352-357"
+      vocabulary_items: "4807-4811"
+      phrases: "224-242"
     lesson_title: "Erris texts I: Faulmore sayings, proverbs & riddles (1)"
     lesson_type: dias_material
     source: "IE"
