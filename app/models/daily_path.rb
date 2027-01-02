@@ -80,6 +80,16 @@ class DailyPath
     end
   end
 
+  # The lesson with no words to learn (the introduction, the alphabet) that
+  # comes before the current lesson and hasn't been opened yet: where Today
+  # says "Start here". Nil once they've all been opened.
+  def start_lesson
+    return @start_lesson if defined?(@start_lesson)
+
+    @start_lesson = curriculum_lessons.take_while { |l| l != current_lesson }
+                                      .find { |l| words_in(l).zero? && !visited?(l) }
+  end
+
   private
 
   attr_reader :user
@@ -139,8 +149,7 @@ class DailyPath
   # The lessons with no words to learn (the introduction, the alphabet) that come
   # before the current lesson, one at a time, until the learner has opened them.
   def start_item
-    lesson = curriculum_lessons.take_while { |l| l != current_lesson }
-                               .find { |l| words_in(l).zero? && !visited?(l) }
+    lesson = start_lesson
     return unless lesson
 
     Item.new(minutes: MINUTES[:start], level: :foghlaim, label: I18n.t("daily_path.start_label", number: lesson.number),

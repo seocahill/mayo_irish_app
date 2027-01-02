@@ -24,8 +24,11 @@ class LessonsController < ApplicationController
           total: to_know.fetch(lesson.id, 0)
         )
       end
-      # The lesson Today's path is working on, marked "You're here".
-      @current_lesson = DailyPath.new(current_user, word_counts: to_know, known_by_lesson: known).current_lesson
+      # The lesson Today's path is working on, marked "You're here", and an
+      # unopened introduction lesson Today says to start with, marked "Start here".
+      path = DailyPath.new(current_user, word_counts: to_know, known_by_lesson: known)
+      @start_lesson = path.start_lesson
+      @current_lesson = path.current_lesson
     end
   end
 
