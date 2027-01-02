@@ -15,6 +15,7 @@ module Mcp
         nothing_to_practise: [ "Lessons with words but no exercises and no phrases", :unpractised_lessons ],
         exercises_without_answers: [ "Lessons with exercises that no editor has answered yet; learners only see answered ones (words = how many exercises)", :unanswered_lessons ],
         no_grammar_notes: [ "Lessons with words but no grammar rules", :ungrammared_lessons ],
+        rules_not_in_review: [ "Lessons with grammar rules that never come back in the daily review, because the rule has no example phrase (its own or its sections') that can be a review card: one with English, up to 80 characters in both Irish and English (words = how many rules; rules = their ids and titles)", :unrevised_rule_lessons ],
         no_listening_clips: [ "Lessons where no word has a listed Abairt listening clip", :unlistened_lessons ],
         conversations_without_questions: [ "Whole Abairt conversations behind listed listening clips with no questions to listen for, each under the first lesson that leads to it (words = how many conversations; recordings = their Abairt ids and titles)", :unquestioned_lessons ],
         no_reading_text: [ "Lessons with words but no reading text", :unread_lessons ],
@@ -25,7 +26,7 @@ module Mcp
 
       tool_name "course_gaps"
       description "What the course is missing, from the same report as the Vocabulary gaps page. With no lesson: " \
-                  "each check (no words, no recordings, nothing to practise, exercises with no answer, no grammar notes, no listening clips, " \
+                  "each check (no words, no recordings, nothing to practise, exercises with no answer, no grammar notes, grammar rules not in review, no listening clips, " \
                   "conversations with no questions to listen for, no reading text, recordings with no speaker, words with no source, not reviewed) with the lessons " \
                   "that fail it (up to #{LESSONS_PER_CHECK} each), how many words lack a genitive, plural or recording " \
                   "and in how many lessons, " \
@@ -101,6 +102,7 @@ module Mcp
         lesson = lesson_of(entry)
         found = { number: lesson.number, title: lesson.title, words: entry.is_a?(Lesson) ? 0 : entry.count }
         found[:recordings] = entry.recordings.map { |r| { abairt_recording_id: r.id, title: r.title } } if entry.respond_to?(:recordings)
+        found[:rules] = entry.rules.map { |r| { id: r.id, title: r.title } } if entry.respond_to?(:rules)
         found
       end
 

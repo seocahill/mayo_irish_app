@@ -107,10 +107,7 @@ class QuizQuestion < ApplicationRecord
   MAX_PHRASE_LENGTH = 80
 
   def self.sync_phrases(lesson)
-    phrases = lesson.phrases.to_a.select do |ph|
-      ph.irish.present? && ph.english.present? &&
-        ph.irish.length <= MAX_PHRASE_LENGTH && ph.english.length <= MAX_PHRASE_LENGTH
-    end
+    phrases = lesson.phrases.to_a.select(&:reviewable?)
     keep_ids = []
 
     phrases.each do |phrase|

@@ -25,6 +25,18 @@ class Mcp::CourseGapsTest < ActiveSupport::TestCase
     assert_kind_of Array, data["thin_themes"]
   end
 
+  test "rules not in the review list each rule's id and title" do
+    GrammarRule.destroy_all
+    rule = GrammarRule.create!(lesson: @one, number: 1, title: "Rule")
+
+    _, data = call
+    entry = data["checks"]["rules_not_in_review"]["lessons"].first
+
+    assert_equal({ "number" => 1, "title" => "Lesson One", "words" => 1, "rules" => [ { "id" => rule.id, "title" => "Rule" } ] }, entry)
+    _, one = call(lesson: 1)
+    assert_includes one["fails"], "rules_not_in_review"
+  end
+
   test "a check that only counts some words gives how many" do
     vocabulary_items(:dog).update!(source: "Irish of Erris, p. 3")
 
