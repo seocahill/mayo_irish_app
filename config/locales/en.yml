@@ -1989,6 +1989,17 @@ en:
       unreviewed_summary: Lessons with words that no editor has marked reviewed yet.
         Open one and mark it reviewed once a speaker has checked it.
       unreviewed_title: Lessons not yet reviewed
+      unrevised_rules_count:
+        one: 1 rule
+        other: "%{count} rules"
+      unrevised_rules_empty: Every grammar rule has at least one example phrase in
+        the daily review.
+      unrevised_rules_summary: Grammar rules that never come back in learners' daily
+        review. A rule is reviewed through its example phrases (its own or its sections'),
+        and only phrases with an English translation, up to 80 characters in both
+        Irish and English, become review cards. Add a short example phrase to the
+        rule, or leave it if it is only for reading.
+      unrevised_rules_title: Grammar rules not in the review
       unsourced_count:
         one: 1 word with no source note
         other: "%{count} words with no source note"

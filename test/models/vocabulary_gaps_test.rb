@@ -125,6 +125,61 @@ class VocabularyGapsTest < ActiveSupport::TestCase
     assert_empty VocabularyGaps.new.ungrammared_lessons
   end
 
+  test "a grammar rule is listed as not in the review until one of its phrases, or its sections', has a card" do
+    GrammarRule.destroy_all
+    lesson = Lesson.first
+    rule = GrammarRule.create!(lesson: lesson, number: 1, title: "Rule", position: 1)
+    other = GrammarRule.create!(lesson: lesson, number: 2, title: "Other", position: 2)
+    gaps = -> { VocabularyGaps.new.unrevised_rule_lessons.map { |u| [ u.lesson, u.rules ] } }
+
+    assert_equal [ [ lesson, [ rule, other ] ] ], gaps.call
+
+    rule.phrases.create!(lesson: lesson, irish: "a" * 81, english: "too long to be a card")
+    rule.phrases.create!(lesson: lesson, irish: "ef", english: nil)
+    rule.phrases.create!(lesson: lesson, irish: "gh", english: "  ")
+    QuizQuestion.sync_for(lesson)
+    assert_equal [ [ lesson, [ rule, other ] ] ], gaps.call
+
+    # No learner has opened the lesson, so no card exists yet: a short phrase is enough.
+    rule.phrases.create!(lesson: lesson, irish: "ab", english: "short")
+    section = other.grammar_sections.create!(label: "A", position: 1)
+    section.phrases.create!(lesson: Lesson.create!(number: 77, title: "Elsewhere", position: 77), irish: "cd", english: "also short")
+    assert_empty gaps.call
+  end
+
+  test "a rule whose phrase already has a card stays out of the list after the phrase grows too long" do
+    GrammarRule.destroy_all
+    lesson = Lesson.first
+    rule = GrammarRule.create!(lesson: lesson, number: 1, title: "Rule")
+    phrase = rule.phrases.create!(lesson: lesson, irish: "ab", english: "short")
+    QuizQuestion.sync_for(lesson)
+    phrase.update!(english: "b" * 81)
+
+    assert_empty VocabularyGaps.new.unrevised_rule_lessons
+  end
+
+  test "Phrase.reviewable and reviewable? agree" do
+    lesson = Lesson.first
+    phrases = [ [ "ab", "short" ], [ "a" * 80, "b" * 80 ], [ "a" * 81, "b" ], [ "a", "b" * 81 ], [ "a", nil ], [ "a", "" ], [ "a", " " ] ]
+              .map { |irish, english| lesson.phrases.create!(irish: irish, english: english) }
+
+    assert_equal phrases.select(&:reviewable?).map(&:id).sort, Phrase.reviewable.where(id: phrases).pluck(:id).sort
+    assert_equal 2, phrases.count(&:reviewable?)
+  end
+
+  test "rules not in the review are grouped by lesson in course order" do
+    GrammarRule.destroy_all
+    first = Lesson.create!(number: 90, title: "First", position: -2)
+    second = Lesson.create!(number: 91, title: "Second", position: -1)
+    late = GrammarRule.create!(lesson: second, number: 1, title: "Late")
+    early_b = GrammarRule.create!(lesson: first, number: 2, title: "B", position: 2)
+    early_a = GrammarRule.create!(lesson: first, number: 1, title: "A", position: 1)
+
+    rows = VocabularyGaps.new.unrevised_rule_lessons
+
+    assert_equal [ [ first, [ early_a, early_b ], 2 ], [ second, [ late ], 1 ] ], rows.map { |u| [ u.lesson, u.rules, u.count ] }
+  end
+
   test "a lesson is listed as having no listening clips unless a word has a listed clip" do
     ListeningClip.delete_all
     VocabularyItem.delete_all

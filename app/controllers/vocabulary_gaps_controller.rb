@@ -11,6 +11,7 @@ class VocabularyGapsController < ApplicationController
     @unpractised_lessons = report.unpractised_lessons
     @unanswered_lessons = report.unanswered_lessons
     @ungrammared_lessons = report.ungrammared_lessons
+    @unrevised_rule_lessons = report.unrevised_rule_lessons
     @unlistened_lessons = report.unlistened_lessons
     @unquestioned_lessons = report.unquestioned_lessons
     @uncredited_lessons = report.uncredited_lessons

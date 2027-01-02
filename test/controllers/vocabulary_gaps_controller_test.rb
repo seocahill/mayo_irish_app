@@ -242,6 +242,20 @@ class VocabularyGapsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#ungrammared-lessons", count: 0
   end
 
+  test "admins see grammar rules not in the review, each linking to its editor; learners don't" do
+    GrammarRule.destroy_all
+    lesson = Lesson.first
+    rule = GrammarRule.create!(lesson: lesson, number: 1, title: "Rule with no phrases")
+    sign_in_as(users(:admin))
+    get vocabulary_gaps_path
+    assert_select "#unrevised-rules a[href=?]", edit_lesson_path(lesson)
+    assert_select "#unrevised-rules a[href=?]", edit_grammar_rule_path(rule), text: "Rule with no phrases"
+    assert_select "#unrevised-rules", text: /1 rule/
+    delete session_path
+    get vocabulary_gaps_path
+    assert_select "#unrevised-rules", count: 0
+  end
+
   test "admins see lessons with no listening clips; a lesson with a listed clip is not listed" do
     ListeningClip.delete_all
     VocabularyItem.delete_all

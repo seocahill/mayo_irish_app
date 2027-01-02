@@ -181,6 +181,28 @@
     <% end %>
   </section>
 
+  <section id="unrevised-rules" class="flex flex-col gap-3">
+    <h2 class="font-display text-2xl"><%= t(".unrevised_rules_title") %></h2>
+    <p class="text-muted text-sm"><%= t(".unrevised_rules_summary") %></p>
+    <% if @unrevised_rule_lessons.empty? %>
+      <p class="text-sm text-muted"><%= t(".unrevised_rules_empty") %></p>
+    <% else %>
+      <ul class="flex flex-col gap-2">
+        <% @unrevised_rule_lessons.each do |row| %>
+          <li class="card px-4 py-3 text-sm">
+            <%= link_to row.lesson.display_title, edit_lesson_path(row.lesson), class: "underline font-medium" %>
+            <span class="text-muted">· <%= t(".unrevised_rules_count", count: row.count) %></span>
+            <ul class="mt-1 flex flex-col">
+              <% row.rules.each do |rule| %>
+                <li><%= link_to rule.title, edit_grammar_rule_path(rule), class: "underline inline-block py-1.5" %></li>
+              <% end %>
+            </ul>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
   <section id="unlistened-lessons" class="flex flex-col gap-3">
     <h2 class="font-display text-2xl"><%= t(".unlistened_title") %></h2>
     <p class="text-muted text-sm"><%= t(".unlistened_summary") %></p>
