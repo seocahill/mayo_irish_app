@@ -34,20 +34,20 @@ group :development do
   gem 'web-console'
 end
 
-gem "lexxy", "~> 1.0.4"
+gem "lexxy", "~> 1.0.7"
 
 gem "dockerfile-rails", ">= 1.7", group: :development
 
 gem "litestream", "~> 0.17.0"
 
-gem "aws-sdk-s3", "~> 1.250", require: false
+gem "aws-sdk-s3", "~> 1.251", require: false
 
 gem "bcrypt", "~> 3.1"
 
 # MCP server + OAuth 2.1 provider for the claude.ai web connector
-gem "mcp", "~> 1.14.0"
+gem "mcp", "~> 1.15.0"
 gem "doorkeeper", "~> 5.9"
-gem "paper_trail", "~> 17.0"
+gem "paper_trail", "~> 17.1"
 
 gem "fsrs", "~> 0.9.2"
 
