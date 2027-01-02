@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 164
+next_lesson_number: 165
 
 units:
   - id: erris-initial-mutation
@@ -1421,7 +1421,13 @@ units:
       reproduce it, do not resolve it.
 
   - id: erris-texts-faulmore-tales
-    status: pending
+    status: done
+    completed_at: "2027-01-02"
+    created_lesson_id: 176
+    created_records:
+      lesson_blocks: "364-371"
+      vocabulary_items: "4820-4832"
+      phrases: "267-273"
     lesson_title: "Erris texts III: Faulmore tales (Beirt Dearbh-bhráithreacha, Súgh na nGéadha Glas)"
     lesson_type: dias_material
     source: "IE"
