@@ -119,19 +119,12 @@ class VocabularyGaps
     def count = rules.size
   end
 
-  # Grammar rules that never come back in the daily review: none of their
-  # example phrases (the rule's own, or its sections') is one that becomes a
-  # review card (Phrase.reviewable: English given, both short enough) or
-  # already has one. Cards are built when a learner opens the lesson, so this
-  # asks whether a phrase qualifies, not whether its card exists yet.
-  # Lesson by lesson, rules in the lesson's order. Read-only.
+  # Grammar rules that never come back in the daily review (see
+  # GrammarRule.not_in_review), lesson by lesson, rules in the lesson's order.
+  # Read-only.
   def unrevised_rule_lessons
     @unrevised_rule_lessons ||= begin
-      reviewed = Phrase.reviewable.or(Phrase.where(id: QuizQuestion.phrase_cards.select(:source_id)))
-                       .where.not(source_id: nil)
-      by_section = GrammarSection.where(id: reviewed.where(source_type: "GrammarSection").select(:source_id)).select(:grammar_rule_id)
-      GrammarRule.where.not(id: reviewed.where(source_type: "GrammarRule").select(:source_id))
-                 .where.not(id: by_section).joins(:lesson).includes(:lesson)
+      GrammarRule.not_in_review.joins(:lesson).includes(:lesson)
                  .order("lessons.position", "lessons.number", :position, :number)
                  .group_by(&:lesson).map { |lesson, rules| Unrevised.new(lesson: lesson, rules: rules) }
     end

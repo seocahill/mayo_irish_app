@@ -1,6 +1,7 @@
 class LessonsController < ApplicationController
   before_action :set_lesson, only: [:show, :edit, :update]
   before_action :require_admin, only: [:new, :create, :edit, :update]
+  before_action :load_rule_phrases, only: [:edit, :update]
 
   def index
     @lessons = Lesson.visible_to(current_user).ordered
@@ -102,6 +103,24 @@ class LessonsController < ApplicationController
 
   def set_lesson
     @lesson = Lesson.find_by!(number: params[:id])
+  end
+
+  # Each grammar rule's example phrases (its own, then its sections'), which of
+  # them already have a review card, and the rules not in the review
+  # (GrammarRule.not_in_review, worked out from the same phrases), in a few
+  # queries for the whole editor (#514).
+  def load_rule_phrases
+    rules = @lesson.grammar_rules.includes(:grammar_sections).to_a
+    sections = rules.flat_map(&:grammar_sections)
+    phrases = Phrase.where(source_type: "GrammarRule", source_id: rules.map(&:id))
+                    .or(Phrase.where(source_type: "GrammarSection", source_id: sections.map(&:id)))
+                    .order(:position, :id).group_by { |p| [ p.source_type, p.source_id ] }
+    @carded_phrase_ids = QuizQuestion.phrase_cards.where(source_id: phrases.values.flatten.map(&:id)).distinct.pluck(:source_id).to_set
+    @rule_phrases = rules.to_h do |rule|
+      [ rule.id, phrases.fetch([ "GrammarRule", rule.id ], []) +
+                 rule.grammar_sections.flat_map { |s| phrases.fetch([ "GrammarSection", s.id ], []) } ]
+    end
+    @not_in_review_ids = @rule_phrases.reject { |_, list| list.any? { |p| p.reviewable? || @carded_phrase_ids.include?(p.id) } }.keys.to_set
   end
 
   def require_admin

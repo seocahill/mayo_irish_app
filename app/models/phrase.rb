@@ -1,5 +1,9 @@
 class Phrase < ApplicationRecord
   include Searchable
+  include EditHistory
+
+  # In the lesson's history, so a phrase added in the editor can be undone.
+  tracked_in_lesson_history lesson_id: ->(p) { p.lesson_id }, label: ->(p) { p.irish }
 
   belongs_to :lesson
   belongs_to :source, polymorphic: true, optional: true
