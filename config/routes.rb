@@ -53,6 +53,9 @@ Rails.application.routes.draw do
     resources :questions, only: :create, controller: "recording_questions"
   end
   resources :recording_questions, only: :destroy
+  resources :grammar_rules, only: [] do
+    resources :phrases, only: :create, controller: "grammar_rule_phrases"
+  end
   resources :exercises, only: [] do
     resource :attempt, only: :create, controller: "exercise_attempts"
   end

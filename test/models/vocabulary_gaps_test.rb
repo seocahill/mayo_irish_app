@@ -167,6 +167,20 @@ class VocabularyGapsTest < ActiveSupport::TestCase
     assert_equal 2, phrases.count(&:reviewable?)
   end
 
+  test "GrammarRule.not_in_review leaves out a rule with a reviewable phrase or a phrase with a card" do
+    GrammarRule.destroy_all
+    lesson = Lesson.first
+    bare = GrammarRule.create!(lesson: lesson, number: 1, title: "Bare")
+    short = GrammarRule.create!(lesson: lesson, number: 2, title: "Short")
+    carded = GrammarRule.create!(lesson: lesson, number: 3, title: "Carded")
+    short.phrases.create!(lesson: lesson, irish: "ab", english: "short")
+    phrase = carded.phrases.create!(lesson: lesson, irish: "cd", english: "card")
+    QuizQuestion.sync_for(lesson)
+    phrase.update!(english: nil)
+
+    assert_equal [ bare ], GrammarRule.not_in_review.to_a
+  end
+
   test "rules not in the review are grouped by lesson in course order" do
     GrammarRule.destroy_all
     first = Lesson.create!(number: 90, title: "First", position: -2)
