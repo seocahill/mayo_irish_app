@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 167
+next_lesson_number: 168
 
 units:
   - id: erris-initial-mutation
@@ -1499,7 +1499,13 @@ units:
       Aughleam." English lines in B(3) xviii are italic in the source.
 
   - id: erris-texts-doohoma
-    status: pending
+    status: done
+    completed_at: "2027-01-02"
+    created_lesson_id: 179
+    created_records:
+      lesson_blocks: "388-393"
+      vocabulary_items: "4870-4893"
+      phrases: "286-290"
     lesson_title: "Erris texts VI: Doohoma songs (An Abhainn Mhór, Tomás Ó Fíonáidh)"
     lesson_type: dias_material
     source: "IE"
