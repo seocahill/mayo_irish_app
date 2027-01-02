@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 161
+next_lesson_number: 162
 
 units:
   - id: erris-initial-mutation
@@ -1332,7 +1332,15 @@ units:
       the gloss from p.50 so a person can fix 460 (do not update 460).
 
   - id: erris-length-syllable-stress
-    status: pending
+    status: done
+    completed_at: "2027-01-02"
+    created_lesson_id: 173
+    created_records:
+      lesson_blocks: "349-351"
+      grammar_rules: "267-269"
+      grammar_sections: "731-741"
+      vocabulary_items: "4794-4806"
+      phrases: "214-223"
     lesson_title: "The Sound System of Erris V: vowel length, syllables & stress"
     lesson_type: dias_material
     source: "IE"
