@@ -4,7 +4,7 @@
 # On completion the routine sets status: done, records created ids, and
 # increments next_lesson_number if a new lesson was created.
 
-next_lesson_number: 166
+next_lesson_number: 167
 
 units:
   - id: erris-initial-mutation
@@ -1469,7 +1469,13 @@ units:
     notes: "Stanza v of A(6) is dots in the source: do not reconstruct it."
 
   - id: erris-texts-morahan
-    status: pending
+    status: done
+    completed_at: "2027-01-02"
+    created_lesson_id: 178
+    created_records:
+      lesson_blocks: "380-387"
+      vocabulary_items: "4846-4869"
+      phrases: "280-285"
     lesson_title: "Erris texts V: Morahan songs (Seachain an tÍsleán, Bhí Meise Lá, Tarraingt na Mónadh)"
     lesson_type: dias_material
     source: "IE"
